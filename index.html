@@ -10,6 +10,7 @@
 </head>
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div class="bg-vignette" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -38,6 +39,72 @@
   </header>
 
   <main class="shell">
+    <section class="swarm-desk glass" id="swarm-desk" aria-label="Swarm Desk del taller">
+      <div class="swarm-head">
+        <div>
+          <p class="panel-kicker">SWARM DESK DEL TALLER</p>
+          <h2>Núcleo en vivo</h2>
+          <p class="swarm-copy">El bot jefe vigila equipos, citas y mensajes. Cada evento dispara un rayo neón hacia el nodo correspondiente.</p>
+        </div>
+        <div class="live-controls">
+          <div class="chamba-dial" id="chamba-dial" data-level="estable">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="dial-track" cx="60" cy="60" r="46"></circle>
+              <circle class="dial-arc" id="chamba-arc" cx="60" cy="60" r="46"></circle>
+            </svg>
+            <div class="chamba-readout">
+              <span>NIVEL DE CHAMBA</span>
+              <strong id="chamba-score">0</strong>
+              <em id="chamba-mode">MODO SUAVE</em>
+            </div>
+          </div>
+          <button type="button" class="btn btn-cyan is-on" id="live-toggle" aria-pressed="true">Taller en vivo: suave</button>
+          <button type="button" class="btn btn-green" id="fire-event">Disparar evento en vivo</button>
+        </div>
+      </div>
+      <div class="swarm-stage" id="swarm-stage">
+        <canvas id="swarm-canvas" aria-hidden="true"></canvas>
+        <button type="button" class="orbit-node node-equipos" data-orbit="equipos">
+          <span>Equipos</span>
+          <strong id="orbit-equipos">0</strong>
+        </button>
+        <button type="button" class="orbit-node node-citas" data-orbit="citas">
+          <span>Citas</span>
+          <strong id="orbit-citas">0</strong>
+        </button>
+        <button type="button" class="orbit-node node-tiktok" data-orbit="tiktok">
+          <span>TikTok</span>
+          <strong id="orbit-tiktok">0</strong>
+        </button>
+        <button type="button" class="orbit-node node-whatsapp" data-orbit="whatsapp">
+          <span>WhatsApp</span>
+          <strong id="orbit-whatsapp">0</strong>
+        </button>
+        <div class="boss-bot" id="boss-bot" aria-hidden="true">
+          <div class="boss-halo"></div>
+          <div class="boss-radar"></div>
+          <svg class="boss-svg" viewBox="0 0 160 160">
+            <ellipse cx="80" cy="142" rx="34" ry="7" fill="rgba(0,0,0,0.35)"/>
+            <rect x="38" y="42" width="84" height="78" rx="28" fill="#f4fbff"/>
+            <rect x="50" y="56" width="60" height="42" rx="16" fill="#0b1220"/>
+            <g class="boss-eye">
+              <ellipse cx="68" cy="76" rx="9" ry="11" fill="#f7fbff"/>
+              <circle class="boss-pupil" cx="68" cy="77" r="4.2" fill="#081018"/>
+            </g>
+            <g class="boss-eye">
+              <ellipse cx="92" cy="76" rx="9" ry="11" fill="#f7fbff"/>
+              <circle class="boss-pupil" cx="92" cy="77" r="4.2" fill="#081018"/>
+            </g>
+            <path d="M66 96c6 8 22 8 28 0" fill="none" stroke="#39ff88" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="72" y="24" width="16" height="20" rx="6" fill="#22e6ff"/>
+            <circle cx="80" cy="20" r="7" fill="#39ff88"/>
+            <circle cx="52" cy="104" r="5" fill="#ff3ad8" opacity="0.8"/>
+            <circle cx="108" cy="104" r="5" fill="#ff3ad8" opacity="0.8"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
     <section class="command-deck">
       <article class="dial-card glass">
         <p class="panel-kicker">Dial de alerta del taller</p>
@@ -168,7 +235,7 @@
       <div class="section-head">
         <div>
           <h2>Mensajes pendientes</h2>
-          <p>TikTok <strong>@reparaiphone</strong> y WhatsApp. El botito cambia de color y expresión según el tiempo sin respuesta.</p>
+          <p>TikTok <strong>@reparaiphone</strong> y WhatsApp. El botito cambia de color y expresión según el tiempo sin respuesta. Usa <strong>Atender ahora</strong> para celebrar y bajar el pendiente.</p>
         </div>
         <p class="filter-count" id="mensajes-count">0 pendientes</p>
       </div>

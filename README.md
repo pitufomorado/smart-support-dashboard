@@ -21,3 +21,4 @@ Luego visita `http://localhost:8080`.
 - Seguimiento por cliente con el paso obligatorio: Cotizado, Esperando respuesta o Agendado
 - Controles para simular el avance del tiempo y marcar mensajes como respondidos
 - Fondo con partículas y órbitas sutiles, odómetros, dial de alerta y feed de actividad en vivo
+- Swarm Desk del taller: bot jefe, rayos neón, modo en vivo y efectos al avanzar etapas o atender mensajes

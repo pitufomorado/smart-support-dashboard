@@ -6,8 +6,12 @@
   const HOUR = 60 * 60 * 1000;
   const MINUTE = 60 * 1000;
   const DIAL_LENGTH = 389.6;
+  const CHAMBA_LENGTH = 289;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const nowReal = Date.now();
+  const pointer = { x: window.innerWidth / 2, y: 180, active: false };
+  const fx = { particles: [], bursts: [] };
+  const swarm = { pulses: [], look: "equipos" };
 
   const CREW = [
     { name: "Téc. Raúl Méndez", role: "Pantallas" },
@@ -34,6 +38,8 @@
     channelFilter: "todos",
     stepFilter: "todos",
     timeOffsetMs: 0,
+    liveMode: true,
+    celebratingId: null,
     log: [],
     devices: [
       device("eq-01", "Apple", "iPhone 14 Pro", "Pantalla estrellada y táctil intermitente", "En reparación", 8, 6),
@@ -224,18 +230,21 @@
       tranquilo: { body: "#39ff88", cheek: "#1fbf68", eye: "#062214", mouth: "M27 48c5 7 17 7 22 0" },
       molesto: { body: "#ff9f1c", cheek: "#d47a00", eye: "#2a1600", mouth: "M28 51h20" },
       enojado: { body: "#ff3b5c", cheek: "#c41838", eye: "#2a0610", mouth: "M27 53c5-7 17-7 22 0" },
+      celebrando: { body: "#39ff88", cheek: "#1fbf68", eye: "#062214", mouth: "M26 47c6 9 18 9 24 0" },
     };
-    const p = palette[mood];
-    const brows = mood === "tranquilo"
+    const p = palette[mood] || palette.tranquilo;
+    const brows = mood === "tranquilo" || mood === "celebrando"
       ? '<path d="M24 29c3-2 8-2 11 0M41 29c3-2 8-2 11 0" fill="none" stroke="' + p.eye + '" stroke-width="2" stroke-linecap="round"/>'
       : mood === "molesto"
         ? '<path d="M23 28l12 4M53 28l-12 4" stroke="' + p.eye + '" stroke-width="2.5" stroke-linecap="round"/>'
         : '<path d="M22 27l13 6M54 27l-13 6" stroke="' + p.eye + '" stroke-width="2.7" stroke-linecap="round"/>';
     const extras = mood === "enojado"
-      ? '<circle cx="60" cy="16" r="3.4" fill="#fff4f6"/><circle cx="60" cy="16" r="1.7" fill="#ff3b5c"/>'
+      ? '<circle class="spark" cx="22" cy="14" r="2.2" fill="#ffe08a"/><circle class="spark" cx="56" cy="12" r="1.8" fill="#fff4f6"/><ellipse class="smoke" cx="48" cy="10" rx="4" ry="2.4" fill="rgba(255,255,255,0.35)"/>'
       : mood === "molesto"
-        ? '<path d="M58 18h8" stroke="#2a1600" stroke-width="2" stroke-linecap="round"/>'
-        : '<circle cx="60" cy="17" r="2.2" fill="#d9ffe8"/>';
+        ? '<path class="sweat" d="M60 22c0 3-2.4 5-2.4 5S55 25 55 22a2.5 2.5 0 1 1 5 0z" fill="#7ad7ff"/>'
+        : mood === "celebrando"
+          ? '<circle class="spark" cx="18" cy="18" r="2" fill="#fff7b0"/><circle class="spark" cx="60" cy="16" r="2.2" fill="#22e6ff"/>'
+          : '<circle cx="60" cy="17" r="2.2" fill="#d9ffe8"/>';
 
     return (
       '<svg class="bot ' + mood + '" viewBox="0 0 76 76" role="img" aria-label="Botito ' + mood + '">' +
@@ -248,11 +257,19 @@
         '<path d="' + p.mouth + '" fill="none" stroke="' + p.eye + '" stroke-width="2.4" stroke-linecap="round"/>' +
         '<circle cx="22" cy="45" r="2.5" fill="' + p.cheek + '" opacity="0.75"/>' +
         '<circle cx="54" cy="45" r="2.5" fill="' + p.cheek + '" opacity="0.75"/>' +
-        '<rect x="34" y="8" width="8" height="10" rx="3" fill="' + p.body + '"/>' +
-        '<circle cx="38" cy="7" r="3.4" fill="' + p.body + '"/>' +
+        '<g class="antenna"><rect x="34" y="8" width="8" height="10" rx="3" fill="' + p.body + '"/><circle cx="38" cy="7" r="3.4" fill="' + p.body + '"/></g>' +
         extras +
       "</svg>"
     );
+  }
+
+  function stageProgress(stage) {
+    return { "Diagnóstico": 25, "En reparación": 50, "Esperando refacción": 75, "Listo": 100 }[stage] || 0;
+  }
+
+  function nextStage(stage) {
+    const index = STAGES.indexOf(stage);
+    return STAGES[Math.min(index + 1, STAGES.length - 1)];
   }
 
   function linkSvg(mood) {
@@ -392,6 +409,29 @@
     });
     renderDial(stats.alertScore);
     renderStageChart(stats.stages);
+    renderOrbit(stats);
+    renderChamba(stats);
+  }
+
+  function renderOrbit(stats) {
+    const pending = pendingMessages();
+    document.getElementById("orbit-equipos").textContent = String(stats.activos);
+    document.getElementById("orbit-citas").textContent = String(stats.citas);
+    document.getElementById("orbit-tiktok").textContent = String(pending.filter(function (item) { return item.channel === "tiktok"; }).length);
+    document.getElementById("orbit-whatsapp").textContent = String(pending.filter(function (item) { return item.channel === "whatsapp"; }).length);
+  }
+
+  function renderChamba(stats) {
+    const pending = pendingMessages().length;
+    const score = Math.min(100, stats.alertScore + pending * 3);
+    const level = score >= 70 ? "turbo" : score >= 38 ? "alerta" : "estable";
+    const dial = document.getElementById("chamba-dial");
+    dial.dataset.level = level;
+    document.getElementById("chamba-arc").style.strokeDashoffset = String(CHAMBA_LENGTH - (CHAMBA_LENGTH * score) / 100);
+    document.getElementById("chamba-score").textContent = String(score);
+    document.getElementById("chamba-mode").textContent = level === "turbo" ? "MODO TURBO" : level === "alerta" ? "CHAMBA ALTA" : "MODO SUAVE";
+    document.getElementById("boss-bot").classList.toggle("is-alert", stats.rojo > 0 || pendingMessages().some(function (item) { return messageMood(item) === "enojado"; }));
+    swarm.look = stats.rojo > 0 ? "equipos" : pendingMessages().some(function (item) { return item.channel === "tiktok" && messageMood(item) !== "tranquilo"; }) ? "tiktok" : pendingMessages().length ? "whatsapp" : "citas";
   }
 
   function renderDevices() {
@@ -420,6 +460,12 @@
             "<li>Horas sin avance: <strong>" + (item.stage === "Listo" ? "Listo para entrega" : formatHours(idle)) + "</strong></li>" +
           "</ul>" +
           '<div class="meta-row"><span class="warranty-pill">Garantía de 60 días · ' + warranty.remainingDays + " días restantes</span></div>" +
+          '<div class="progress-track" aria-hidden="true"><i style="width:' + stageProgress(item.stage) + '%"></i></div>' +
+          '<div class="card-actions">' +
+            '<button type="button" class="btn btn-cyan advance-btn" data-advance-stage="' + item.id + '"' + (item.stage === "Listo" ? " disabled" : "") + ">" +
+              (item.stage === "Listo" ? "Equipo listo" : "Avanzar etapa →") +
+            "</button>" +
+          "</div>" +
           '<label class="filter-title" for="stage-' + item.id + '">Cambiar etapa</label>' +
           '<select class="stage-select" id="stage-' + item.id + '" data-stage-id="' + item.id + '">' + options + "</select>" +
         "</article>"
@@ -454,21 +500,22 @@
       return;
     }
     grid.innerHTML = items.map(function (item) {
-      const mood = messageMood(item);
+      const celebrating = state.celebratingId === item.id;
+      const mood = celebrating ? "celebrando" : messageMood(item);
       const channelLabel = item.channel === "tiktok" ? "TikTok · @reparaiphone" : "WhatsApp";
       return (
-        '<article class="message-card glass" data-mood="' + mood + '" data-id="' + item.id + '">' +
+        '<article class="message-card glass' + (celebrating ? " is-celebrating" : "") + '" data-mood="' + (celebrating ? "tranquilo" : mood) + '" data-id="' + item.id + '">' +
           '<div class="bot-stage">' +
-            '<div class="bot-wrap ' + mood + '">' + botSvg(mood) + "</div>" +
+            '<div class="bot-wrap ' + (celebrating ? "tranquilo" : mood) + '">' + botSvg(mood) + "</div>" +
             linkSvg(mood) +
           "</div>" +
           "<div>" +
             '<div class="card-kicker"><span class="channel-pill ' + item.channel + '">' + channelLabel + '</span><span class="light-pill ' +
-              (mood === "enojado" ? "rojo" : mood === "molesto" ? "naranja" : "verde") + '">' + moodCopy(mood) + "</span></div>" +
+              (celebrating || mood === "tranquilo" ? "verde" : mood === "molesto" ? "naranja" : "rojo") + '">' + (celebrating ? "Atendido · celebración" : moodCopy(mood)) + "</span></div>" +
             "<h3>" + item.user + "</h3>" +
             '<p class="msg-summary">' + item.summary + "</p>" +
             '<ul class="meta-list"><li>Sin respuesta: <strong>' + formatMinutes(unansweredMinutes(item)) + "</strong></li></ul>" +
-            '<div class="message-actions"><button type="button" class="btn btn-green" data-respond="' + item.id + '">Marcar como respondido</button></div>' +
+            '<div class="message-actions"><button type="button" class="btn btn-green" data-respond="' + item.id + '"' + (celebrating ? " disabled" : "") + ">Atender ahora</button></div>" +
           "</div>" +
         "</article>"
       );
@@ -493,7 +540,9 @@
           "<h3>" + item.name + "</h3>" +
           '<p class="client-request">' + item.request + "</p>" +
           '<ul class="meta-list"><li>Atiende: <strong>' + item.attendant + "</strong></li></ul>" +
-          '<div class="required-step"><span>Paso obligatorio</span><div class="step-row">' + steps + "</div></div>" +
+          '<div class="required-step"><span>Paso obligatorio</span><div class="step-row">' + steps + "</div>" +
+            (item.step !== "Agendado" ? '<div class="card-actions"><button type="button" class="btn btn-cyan" data-next-client="' + item.id + '">Siguiente paso →</button></div>' : "") +
+          "</div>" +
         "</article>"
       );
     }).join("");
@@ -569,34 +618,63 @@
     document.getElementById("equipos-grid").addEventListener("change", function (event) {
       const select = event.target.closest("[data-stage-id]");
       if (!select) return;
-      const item = state.devices.find(function (deviceItem) { return deviceItem.id === select.dataset.stageId; });
-      if (!item) return;
-      item.stage = select.value;
-      item.lastProgressAt = simulatedNow();
-      pushLog(item.model + " pasó a " + item.stage);
-      renderCounters();
-      renderDevices();
+      applyDeviceStage(select.dataset.stageId, select.value, event.target);
+    });
+
+    document.getElementById("equipos-grid").addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-advance-stage]");
+      if (!btn) return;
+      const item = state.devices.find(function (deviceItem) { return deviceItem.id === btn.dataset.advanceStage; });
+      if (!item || item.stage === "Listo") return;
+      applyDeviceStage(item.id, nextStage(item.stage), btn);
     });
 
     document.getElementById("mensajes-grid").addEventListener("click", function (event) {
       const btn = event.target.closest("[data-respond]");
       if (!btn) return;
-      const item = state.messages.find(function (messageItem) { return messageItem.id === btn.dataset.respond; });
-      if (!item) return;
-      item.responded = true;
-      pushLog("Respondido: " + item.user);
-      renderCounters();
-      renderMessages();
+      attendMessage(btn.dataset.respond, btn);
     });
 
     document.getElementById("clientes-grid").addEventListener("click", function (event) {
+      const nextBtn = event.target.closest("[data-next-client]");
+      if (nextBtn) {
+        const item = state.clients.find(function (clientItem) { return clientItem.id === nextBtn.dataset.nextClient; });
+        if (!item) return;
+        const index = CLIENT_STEPS.indexOf(item.step);
+        applyClientStep(item.id, CLIENT_STEPS[Math.min(index + 1, CLIENT_STEPS.length - 1)], nextBtn);
+        return;
+      }
       const btn = event.target.closest("[data-client-id]");
       if (!btn) return;
-      const item = state.clients.find(function (clientItem) { return clientItem.id === btn.dataset.clientId; });
-      if (!item) return;
-      item.step = btn.dataset.step;
-      pushLog(item.name + " quedó en " + item.step);
-      renderClients();
+      applyClientStep(btn.dataset.clientId, btn.dataset.step, btn);
+    });
+
+    document.querySelectorAll("[data-orbit]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const orbit = btn.dataset.orbit;
+        pulseOrbit(orbit);
+        if (orbit === "equipos" || orbit === "citas") setTab(orbit);
+        if (orbit === "tiktok" || orbit === "whatsapp") {
+          setTab("mensajes");
+          state.channelFilter = orbit;
+          document.querySelectorAll("#channel-filters .chip").forEach(function (chip) {
+            chip.classList.toggle("is-active", chip.dataset.channel === orbit);
+          });
+          renderMessages();
+        }
+      });
+    });
+
+    document.getElementById("live-toggle").addEventListener("click", function () {
+      state.liveMode = !state.liveMode;
+      this.classList.toggle("is-on", state.liveMode);
+      this.setAttribute("aria-pressed", state.liveMode ? "true" : "false");
+      this.textContent = state.liveMode ? "Taller en vivo: suave" : "Taller en vivo: pausa";
+      pushLog(state.liveMode ? "Modo Taller en vivo activado" : "Modo Taller en vivo en pausa");
+    });
+
+    document.getElementById("fire-event").addEventListener("click", function () {
+      fireLiveEvent(true);
     });
 
     document.querySelectorAll("[data-advance]").forEach(function (btn) {
@@ -612,6 +690,114 @@
       pushLog("Reloj simulado reiniciado");
       renderAll();
     });
+  }
+
+  function applyDeviceStage(id, stage, sourceEl) {
+    const item = state.devices.find(function (deviceItem) { return deviceItem.id === id; });
+    if (!item) return;
+    const becameReady = item.stage !== "Listo" && stage === "Listo";
+    item.stage = stage;
+    item.lastProgressAt = simulatedNow();
+    pushLog(item.model + " pasó a " + item.stage);
+    pulseOrbit("equipos");
+    flashCard(sourceEl);
+    if (becameReady) burstFrom(sourceEl, "listo");
+    renderCounters();
+    renderDevices();
+  }
+
+  function attendMessage(id, sourceEl) {
+    const item = state.messages.find(function (messageItem) { return messageItem.id === id; });
+    if (!item || item.responded || state.celebratingId) return;
+    state.celebratingId = id;
+    pulseOrbit(item.channel);
+    burstFrom(sourceEl, "mensaje");
+    renderMessages();
+    window.setTimeout(function () {
+      item.responded = true;
+      state.celebratingId = null;
+      pushLog("Atendido: " + item.user);
+      renderCounters();
+      renderMessages();
+    }, reduceMotion ? 80 : 720);
+  }
+
+  function applyClientStep(id, step, sourceEl) {
+    const item = state.clients.find(function (clientItem) { return clientItem.id === id; });
+    if (!item) return;
+    item.step = step;
+    pushLog(item.name + " quedó en " + item.step);
+    flashCard(sourceEl);
+    burstFrom(sourceEl, "cliente");
+    renderClients();
+  }
+
+  function flashCard(sourceEl) {
+    const card = sourceEl && sourceEl.closest("article, .orbit-node");
+    if (!card) return;
+    card.classList.remove("is-flash");
+    void card.offsetWidth;
+    card.classList.add("is-flash");
+  }
+
+  function pulseOrbit(name) {
+    swarm.pulses.push({ name: name, born: performance.now() });
+    const node = document.querySelector('[data-orbit="' + name + '"]');
+    if (!node) return;
+    node.classList.add("is-hot");
+    window.setTimeout(function () { node.classList.remove("is-hot"); }, 900);
+  }
+
+  function burstFrom(sourceEl, kind) {
+    const rect = sourceEl ? sourceEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 180, width: 0, height: 0 };
+    const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    const targetEl = document.querySelector('[data-counter="mensajes"]') || document.getElementById("boss-bot");
+    const targetRect = targetEl.getBoundingClientRect();
+    const target = { x: targetRect.left + targetRect.width / 2, y: targetRect.top + targetRect.height / 2 };
+    const icons = kind === "listo" ? ["★", "✓", "📱"] : kind === "mensaje" ? ["✦", "💬", "★"] : ["✓", "★", "✦"];
+    for (let i = 0; i < 14; i += 1) {
+      fx.bursts.push({
+        x: origin.x,
+        y: origin.y,
+        tx: target.x + (Math.random() - 0.5) * 30,
+        ty: target.y + (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * 4,
+        vy: -Math.random() * 3 - 1,
+        life: 1,
+        icon: icons[i % icons.length],
+        color: i % 3 === 0 ? "#39ff88" : i % 3 === 1 ? "#22e6ff" : "#ff3ad8",
+      });
+    }
+  }
+
+  function fireLiveEvent(manual) {
+    const pending = pendingMessages();
+    const roll = Math.random();
+    if (roll < 0.34 && pending.length < 11) {
+      const samples = [
+        { channel: "tiktok", user: "@mila.jurica", summary: "¿Me cambian la batería del iPhone XR hoy en Jurica?" },
+        { channel: "whatsapp", user: "Sofía Rangel", summary: "El Galaxy A15 se quedó en logo. ¿Pueden pasar a Candiles?" },
+        { channel: "tiktok", user: "@fix.centro", summary: "Vi el video de Face ID. ¿Atienden en el Centro Histórico?" },
+        { channel: "whatsapp", user: "Marco Peña", summary: "Ya tengo el Redmi listo para diagnóstico a domicilio." },
+      ];
+      const sample = samples[Math.floor(Math.random() * samples.length)];
+      state.messages.unshift(mensaje("msg-live-" + Date.now(), sample.channel, sample.user, sample.summary, 1));
+      pulseOrbit(sample.channel);
+      pushLog("Nuevo mensaje de " + sample.user);
+    } else if (roll < 0.68) {
+      const candidates = state.devices.filter(function (item) { return item.stage !== "Listo"; });
+      if (candidates.length) {
+        const item = candidates[Math.floor(Math.random() * candidates.length)];
+        applyDeviceStage(item.id, nextStage(item.stage), document.getElementById("boss-bot"));
+        return;
+      }
+    } else {
+      pulseOrbit(Math.random() > 0.5 ? "citas" : "equipos");
+      pushLog(manual ? "Evento manual: el núcleo revisó citas y equipos" : "Pulso en vivo del taller");
+    }
+    renderCounters();
+    if (state.tab === "mensajes") renderMessages();
+    if (state.tab === "equipos") renderDevices();
   }
 
   function startBackground() {
@@ -658,6 +844,17 @@
       ctx.restore();
 
       particles.forEach(function (p, i) {
+        if (pointer.active) {
+          const dx = pointer.x - p.x;
+          const dy = pointer.y - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (dist < 140) {
+            p.vx += (dx / dist) * 0.015;
+            p.vy += (dy / dist) * 0.015;
+          }
+        }
+        p.vx *= 0.98;
+        p.vy *= 0.98;
         p.x += p.vx;
         p.y += p.vy;
         if (p.x < 0 || p.x > width) p.vx *= -1;
@@ -695,6 +892,121 @@
     });
   }
 
+  function startSwarmAndFx() {
+    const swarmCanvas = document.getElementById("swarm-canvas");
+    const swarmCtx = swarmCanvas.getContext("2d");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    const stage = document.getElementById("swarm-stage");
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      swarmCanvas.width = Math.max(1, Math.floor(rect.width));
+      swarmCanvas.height = Math.max(1, Math.floor(rect.height));
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+
+    function nodeCenter(name) {
+      const node = document.querySelector('[data-orbit="' + name + '"]');
+      const stageRect = stage.getBoundingClientRect();
+      const rect = node.getBoundingClientRect();
+      return {
+        x: rect.left - stageRect.left + rect.width / 2,
+        y: rect.top - stageRect.top + rect.height / 2,
+      };
+    }
+
+    function drawSwarm(now) {
+      const w = swarmCanvas.width;
+      const h = swarmCanvas.height;
+      swarmCtx.clearRect(0, 0, w, h);
+      const origin = { x: w / 2, y: h / 2 - 6 };
+      ["equipos", "citas", "tiktok", "whatsapp"].forEach(function (name, index) {
+        const end = nodeCenter(name);
+        const cx = (origin.x + end.x) / 2 + (index % 2 === 0 ? -28 : 28);
+        const cy = (origin.y + end.y) / 2 + (index < 2 ? -18 : 18);
+        swarmCtx.beginPath();
+        swarmCtx.moveTo(origin.x, origin.y);
+        swarmCtx.quadraticCurveTo(cx, cy, end.x, end.y);
+        swarmCtx.strokeStyle = index % 2 ? "rgba(255,58,216,0.45)" : "rgba(34,230,255,0.5)";
+        swarmCtx.lineWidth = 2;
+        swarmCtx.stroke();
+
+        const t = ((now / 900) + index * 0.22) % 1;
+        const px = (1 - t) * (1 - t) * origin.x + 2 * (1 - t) * t * cx + t * t * end.x;
+        const py = (1 - t) * (1 - t) * origin.y + 2 * (1 - t) * t * cy + t * t * end.y;
+        swarmCtx.beginPath();
+        swarmCtx.fillStyle = index % 2 ? "#ff3ad8" : "#39ff88";
+        swarmCtx.arc(px, py, 3.2, 0, Math.PI * 2);
+        swarmCtx.fill();
+      });
+
+      swarm.pulses = swarm.pulses.filter(function (pulse) { return now - pulse.born < 900; });
+      swarm.pulses.forEach(function (pulse) {
+        const end = nodeCenter(pulse.name);
+        const t = (now - pulse.born) / 900;
+        swarmCtx.beginPath();
+        swarmCtx.strokeStyle = "rgba(57,255,136," + (1 - t) + ")";
+        swarmCtx.lineWidth = 4;
+        swarmCtx.moveTo(origin.x, origin.y);
+        swarmCtx.lineTo(origin.x + (end.x - origin.x) * t, origin.y + (end.y - origin.y) * t);
+        swarmCtx.stroke();
+      });
+    }
+
+    function drawFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      fx.bursts = fx.bursts.filter(function (p) { return p.life > 0; });
+      fx.bursts.forEach(function (p) {
+        p.x += (p.tx - p.x) * 0.08 + p.vx * 0.2;
+        p.y += (p.ty - p.y) * 0.08 + p.vy * 0.2;
+        p.life -= 0.02;
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.font = "16px sans-serif";
+        fxCtx.fillText(p.icon, p.x, p.y);
+        fxCtx.globalAlpha = 1;
+      });
+    }
+
+    function updateBossGaze() {
+      const boss = document.getElementById("boss-bot");
+      const rect = boss.getBoundingClientRect();
+      let lookX = pointer.x;
+      let lookY = pointer.y;
+      if (!pointer.active) {
+        const node = document.querySelector('[data-orbit="' + swarm.look + '"]');
+        if (node) {
+          const n = node.getBoundingClientRect();
+          lookX = n.left + n.width / 2;
+          lookY = n.top + n.height / 2;
+        }
+      }
+      const dx = Math.max(-4, Math.min(4, (lookX - (rect.left + rect.width / 2)) / 28));
+      const dy = Math.max(-3, Math.min(3, (lookY - (rect.top + rect.height / 2)) / 28));
+      document.querySelectorAll(".boss-pupil").forEach(function (pupil) {
+        pupil.style.transform = "translate(" + dx + "px," + dy + "px)";
+      });
+    }
+
+    function loop(now) {
+      drawSwarm(now);
+      drawFx();
+      updateBossGaze();
+      if (!reduceMotion) requestAnimationFrame(loop);
+    }
+
+    resize();
+    if (reduceMotion) {
+      drawSwarm(0);
+      updateBossGaze();
+    } else {
+      requestAnimationFrame(loop);
+    }
+    window.addEventListener("resize", resize);
+  }
+
   ["Tablero en línea con datos simulados", "Semáforos calculados por horas sin avance", "Citas del día cargadas · 9:00 a 18:00"].forEach(function (text, index) {
     state.log.push({ time: clockStamp(nowReal - (3 - index) * MINUTE), text: text });
   });
@@ -704,15 +1016,29 @@
   renderLog();
   renderAll();
   startBackground();
+  startSwarmAndFx();
+  window.addEventListener("pointermove", function (event) {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.active = true;
+  });
+  window.addEventListener("pointerleave", function () { pointer.active = false; });
   setInterval(updateClock, 1000);
   setInterval(function () {
     const active = document.activeElement;
     const editing = active && (active.tagName === "SELECT" || active.tagName === "BUTTON");
     renderCounters();
-    if (editing) return;
+    if (editing || state.celebratingId) return;
     if (state.tab === "equipos") renderDevices();
     if (state.tab === "mensajes") renderMessages();
   }, 30000);
+  setInterval(function () {
+    pulseOrbit(["equipos", "citas", "tiktok", "whatsapp"][Math.floor(Math.random() * 4)]);
+  }, 2800);
+  setInterval(function () {
+    if (!state.liveMode) return;
+    fireLiveEvent(false);
+  }, 9000);
   setInterval(function () {
     const text = LOG_POOL[Math.floor(Math.random() * LOG_POOL.length)];
     pushLog(text);
