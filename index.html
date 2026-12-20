@@ -78,32 +78,7 @@
         </div>
 
         <div class="nucleus-grid">
-          <aside class="nucleus-left">
-            <div class="subpanel">
-              <div class="subhead">
-                <span>Carga del taller</span>
-                <span class="mono" id="load-traced">0 / 8</span>
-              </div>
-              <div class="load-sliders" id="load-sliders"></div>
-            </div>
-
-            <div class="subpanel grow">
-              <div class="subhead">
-                <span>Tickets activos</span>
-                <span class="mono gold" id="ticket-total">0 tx</span>
-              </div>
-              <ol class="ticket-feed" id="ticket-feed"></ol>
-            </div>
-
-            <div class="subpanel">
-              <div class="subhead">
-                <span>Tiempos · min</span>
-                <span class="mono" id="latency-readout">dx 18 · rsp 9</span>
-              </div>
-              <canvas id="latency-canvas" class="mini-bars" aria-label="Tiempos de diagnóstico y respuesta"></canvas>
-              <div class="stage-pills" id="stage-pills"></div>
-            </div>
-          </aside>
+          <aside class="client-rail" id="client-rail-left" aria-label="Citas confirmadas"></aside>
 
           <div class="radar-stage" id="radar-stage">
             <canvas id="radar-canvas" aria-hidden="true"></canvas>
@@ -138,63 +113,19 @@
             <div class="flight-layer" id="flight-layer"></div>
           </div>
 
-          <aside class="nucleus-right">
-            <div class="subpanel radar-mini-wrap">
-              <div class="subhead">
-                <span>Radar Domicilio Qro</span>
-                <span class="mono" id="radar-blips">0 citas</span>
-              </div>
-              <div class="mini-radar">
-                <canvas id="mini-radar-canvas" aria-hidden="true"></canvas>
-              </div>
-              <p class="mono dim" id="next-cita">siguiente · —</p>
-            </div>
-
-            <div class="gauges">
-              <div class="gauge">
-                <canvas id="gauge-load" aria-hidden="true"></canvas>
-                <p>Carga Taller</p>
-                <strong class="mono" id="gauge-load-val">0%</strong>
-              </div>
-              <div class="gauge">
-                <canvas id="gauge-punctual" aria-hidden="true"></canvas>
-                <p>Puntualidad</p>
-                <strong class="mono" id="gauge-punctual-val">0%</strong>
-              </div>
-            </div>
-
-            <div class="subpanel grow log-wrap">
-              <div class="subhead">
-                <span>Log del Taller</span>
-                <span class="mono green">tty0</span>
-              </div>
-              <ol class="shop-log" id="shop-log"></ol>
-            </div>
-          </aside>
+          <aside class="client-rail" id="client-rail-right" aria-label="Citas confirmadas"></aside>
         </div>
       </section>
 
       <section class="mid-row">
-        <article class="panel ops" aria-label="Equipos en taller">
-          <div class="panel-head compact">
-            <div class="panel-title">
-              <i class="title-dot gold"></i>
-              <h2>Equipos en taller</h2>
-              <span class="mono dim" id="ops-count">0 equipos</span>
-            </div>
-            <span class="mono gold">garantía 60 días</span>
-          </div>
-          <div class="ops-list" id="ops-list"></div>
-        </article>
-
-        <article class="panel wa-strip" aria-label="WhatsApp en espera">
+        <article class="panel wa-strip" aria-label="WhatsApp y TikTok en espera">
           <div class="panel-head compact">
             <div class="panel-title">
               <i class="title-dot green"></i>
-              <h2>WhatsApp · mensajes en espera</h2>
+              <h2>WhatsApp y TikTok · mensajes en espera</h2>
               <span class="mono dim" id="wa-count">0 pendientes</span>
             </div>
-            <span class="mono gold">verde 0–4 h · naranja 4–24 h · rojo &gt;24 h</span>
+            <span class="mono gold">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</span>
           </div>
           <div class="ops-list botcito-grid" id="wa-list"></div>
         </article>
@@ -243,7 +174,7 @@
       <dl class="ficha-grid">
         <div><dt>Cliente</dt><dd id="cita-modal-name">—</dd></div>
         <div><dt>Teléfono</dt><dd id="cita-modal-phone">—</dd></div>
-        <div><dt>Hora</dt><dd id="cita-modal-hora">—</dd></div>
+        <div><dt>Ventana</dt><dd id="cita-modal-hora">—</dd></div>
         <div><dt>Servicio</dt><dd id="cita-modal-service">—</dd></div>
         <div><dt>Precio</dt><dd id="cita-modal-price">—</dd></div>
         <div><dt>Estado</dt><dd id="cita-modal-status">—</dd></div>
@@ -257,7 +188,7 @@
 
   <div class="modal-layer" id="wa-modal" hidden>
     <div class="modal-card wa-card">
-      <p class="ficha-kicker">WhatsApp · Mensaje en espera</p>
+      <p class="ficha-kicker" id="msg-modal-kicker">WhatsApp · Mensaje en espera</p>
       <h3 id="wa-modal-name">—</h3>
       <p class="wa-comment" id="wa-modal-comment">—</p>
       <dl class="ficha-grid">

@@ -36,16 +36,16 @@
     };
   }
 
-  function cita(id, hora, client, phone, deviceName, service, price, paid) {
+  function cita(id, ventana, client, phone, deviceName, service, price, paid) {
     return {
-      id: id, hora: hora, client: client, phone: phone, device: deviceName,
+      id: id, hora: ventana, ventana: ventana, client: client, phone: phone, device: deviceName,
       service: service, price: price, paid: !!paid,
     };
   }
 
-  function mensaje(id, user, phone, deviceName, issue, comment, hoursWaiting) {
+  function mensaje(id, channel, user, phone, deviceName, issue, comment, hoursWaiting) {
     return {
-      id: id, user: user, phone: phone, device: deviceName, issue: issue, comment: comment,
+      id: id, channel: channel, user: user, phone: phone, device: deviceName, issue: issue, comment: comment,
       receivedAt: nowReal - hoursWaiting * HOUR, responded: false,
     };
   }
@@ -83,18 +83,19 @@
       device("eq-08", "Motorola", "Edge 40", "E40", "Reinicios al abrir cámara", "En reparación", "BATERÍA", 28, 25, 770),
     ],
     appointments: [
-      cita("cita-01", "09:00", "María Fernanda López", "442 118 3301", "iPhone 13", "Pantalla", 1800, false),
-      cita("cita-02", "10:30", "Jorge Ramírez", "442 267 4418", "Samsung S23", "Pila", 2500, false),
-      cita("cita-03", "12:00", "Ana Sofía Méndez", "442 390 5520", "iPad Air 5", "Tapa", 1300, false),
-      cita("cita-04", "14:00", "Luis Alberto Cruz", "442 551 7734", "Redmi Note 13 Pro+", "Centro de carga", 1400, false),
-      cita("cita-05", "16:30", "Karla Hernández", "442 704 9182", "iPhone 14 Pro Max", "Batería", 2000, true),
+      cita("cita-01", "09:00 – 12:00", "María Fernanda López", "442 118 3301", "iPhone 13", "Pantalla", 1800, false),
+      cita("cita-02", "10:00 – 13:00", "Jorge Ramírez", "442 267 4418", "Samsung S23", "Pila", 2500, false),
+      cita("cita-03", "12:00 – 15:00", "Ana Sofía Méndez", "442 390 5520", "iPad Air 5", "Tapa", 1300, false),
+      cita("cita-04", "14:00 – 17:00", "Luis Alberto Cruz", "442 551 7734", "Redmi Note 13 Pro+", "Centro de carga", 1400, false),
+      cita("cita-05", "15:00 – 18:00", "Karla Hernández", "442 704 9182", "iPhone 14 Pro Max", "Batería", 2000, true),
     ],
     messages: [
-      mensaje("wa-01", "Paola Núñez", "442 267 8810", "Redmi Note 13 Pro+", "Pantalla", "Se me cayó el Redmi y la pantalla quedó estrellada. ¿Pueden pasar hoy?", 1.6),
-      mensaje("wa-02", "Héctor Salinas", "442 551 0938", "iPad Air 5", "Tapa", "La tapa del iPad se abrió y ya no cierra bien. ¿Tienen refacción?", 5.4),
-      mensaje("wa-03", "Lucía Ortega", "442 812 4490", "Galaxy S24", "Batería", "La batería se infló y el teléfono ya no cierra. Me urge.", 9.2),
-      mensaje("wa-04", "Andrés Villaseñor", "442 933 1506", "iPhone 13", "Centro de carga", "No carga aunque cambie el cable. ¿Van a Centro Sur?", 18.5),
-      mensaje("wa-05", "Sofía Rangel", "442 288 4109", "iPhone 14 Pro Max", "Pila", "La pila dura menos de dos horas. ¿Cuánto sale el cambio?", 28.0),
+      mensaje("wa-01", "whatsapp", "Paola Núñez", "442 267 8810", "Redmi Note 13 Pro+", "Pantalla", "Se me cayó el Redmi y la pantalla quedó estrellada. ¿Pueden pasar hoy?", 1.6),
+      mensaje("tt-01", "tiktok", "Valeria Campos", "442 118 2044", "iPhone 13", "Pantalla", "Vi su video. ¿Reparan pantalla de iPhone 13 a domicilio en Juriquilla?", 2.8),
+      mensaje("wa-02", "whatsapp", "Héctor Salinas", "442 551 0938", "iPad Air 5", "Tapa", "La tapa del iPad se abrió y ya no cierra bien. ¿Tienen refacción?", 5.4),
+      mensaje("tt-02", "tiktok", "Renata Ibarra", "442 704 6621", "iPhone 14 Pro Max", "Centro de carga", "El centro de carga ya no agarra. ¿Atienden en el Centro?", 11.0),
+      mensaje("wa-03", "whatsapp", "Lucía Ortega", "442 812 4490", "Galaxy S24", "Batería", "La batería se infló y el teléfono ya no cierra. Me urge.", 18.5),
+      mensaje("wa-04", "whatsapp", "Sofía Rangel", "442 288 4109", "iPhone 14 Pro Max", "Pila", "La pila dura menos de dos horas. ¿Cuánto sale el cambio?", 28.0),
     ],
   };
 
@@ -200,7 +201,9 @@
   }
 
   function renderLog() {
-    $("shop-log").innerHTML = state.log.map(function (item) {
+    const list = $("shop-log");
+    if (!list) return;
+    list.innerHTML = state.log.map(function (item) {
       return "<li><time>" + item.time + "</time>" + item.text + "</li>";
     }).join("");
   }
@@ -230,37 +233,28 @@
     $("mesa-status").textContent = awayCount ? awayCount + " en vuelo" : BOTS.length + " en puesto";
   }
 
-  function renderLoad() {
-    $("load-sliders").innerHTML = state.load.map(function (row) {
+  function renderClientCards() {
+    const items = state.appointments;
+    const mid = Math.ceil(items.length / 2);
+    function cardHtml(item, index) {
       return (
-        '<div class="load-row"><span>' + row.name + '</span><div class="load-track"><b style="width:' + row.value + '%"></b><i style="left:' + row.value + '%"></i></div><strong>' + row.value + "</strong></div>"
+        '<article class="client-card' + (item.paid ? " is-paid" : "") + '" data-cita-card="' + item.id + '">' +
+          '<div class="client-card-bot" style="' + idleVars(index) + '">' + orbHtml(item.paid ? "gold" : "mint", true) + "<b>" + item.device + "</b></div>" +
+          '<div class="client-card-copy">' +
+            "<strong>" + item.client + "</strong>" +
+            "<span>" + item.phone + "</span>" +
+            "<span>" + item.ventana + "</span>" +
+            "<span>" + item.service + " · " + formatMxn(item.price) + "</span>" +
+          "</div>" +
+          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + item.id + '"' + (item.paid ? " disabled" : "") + ">" +
+            (item.paid ? "Cobrado" : "Cobrar") +
+          "</button>" +
+        "</article>"
       );
-    }).join("");
-    $("load-traced").textContent = state.load.filter(function (r) { return r.value > 50; }).length + " / " + state.load.length;
-  }
-
-  function renderTickets() {
-    const items = activeDevices().slice(0, 8);
-    $("ticket-total").textContent = items.length + " tx";
-    $("ticket-feed").innerHTML = items.map(function (item) {
-      const light = traffic(item);
-      const cls = light === "rojo" ? "bad" : light === "naranja" ? "warn" : "ok";
-      const hue = light === "rojo" ? "#ff4d5e" : light === "naranja" ? "#ff9a2e" : "#3dff86";
-      return (
-        "<li><span class=\"tag\" style=\"background:" + hue + "\">" + item.short.slice(0, 2) + "</span><span>" + item.model + " · " + item.stage + '</span><span class="' + cls + '">' +
-        (item.stage === "Listo" ? "LISTO" : Math.round(hoursIdle(item)) + "h") + "</span></li>"
-      );
-    }).join("");
-  }
-
-  function renderStages() {
-    const counts = {};
-    STAGES.forEach(function (s) { counts[s] = 0; });
-    state.devices.forEach(function (d) { counts[d.stage] += 1; });
-    $("stage-pills").innerHTML = STAGES.filter(function (s) { return s !== "Entregado"; }).map(function (s) {
-      return "<span>" + s + " " + counts[s] + "</span>";
-    }).join("");
-    $("nucleus-meta").textContent = (1.1 + Math.random() * 0.3).toFixed(1) + "k pulsos · " + state.appointments.length + " citas";
+    }
+    $("client-rail-left").innerHTML = items.slice(0, mid).map(cardHtml).join("");
+    $("client-rail-right").innerHTML = items.slice(mid).map(function (item, i) { return cardHtml(item, i + mid); }).join("");
+    $("nucleus-meta").textContent = items.length + " citas confirmadas";
   }
 
   function flankPositions(count, w, h) {
@@ -301,23 +295,6 @@
     }).join("");
   }
 
-  function renderOps() {
-    const items = activeDevices();
-    $("ops-count").textContent = items.length + " equipos";
-    $("ops-list").innerHTML = items.map(function (item) {
-      const light = traffic(item);
-      const color = light === "rojo" ? "#ff4d5e" : light === "naranja" ? "#ff9a2e" : "#3dff86";
-      return (
-        '<article class="ops-row" data-id="' + item.id + '">' +
-          '<div class="ops-icon" style="background:' + color + '">' + item.short.slice(0, 2) + "</div>" +
-          '<div class="ops-copy"><strong>' + item.brand + " " + item.model + "</strong><span>" + item.issue + " · " + item.stage + '</span><span class="warranty-mini">Garantía 60 días</span></div>' +
-          '<div class="ops-metric"><b style="color:' + color + '">' + (item.stage === "Listo" ? "LISTO" : Math.round(hoursIdle(item)) + " h") + "</b><span>" + light + "</span></div>" +
-          '<button type="button" class="btn btn-green" data-advance="' + item.id + '">' + (item.stage === "Listo" ? "Entregar" : "Avanzar →") + "</button>" +
-        "</article>"
-      );
-    }).join("");
-  }
-
   function renderWhatsApp() {
     const items = pendingMessages();
     $("wa-count").textContent = items.length + " pendientes";
@@ -325,13 +302,15 @@
       const m = mood(item);
       const light = messageLight(item);
       const color = m === "enojado" ? "coral" : m === "molesto" ? "orange" : "mint";
+      const channel = item.channel === "tiktok" ? "TikTok" : "WhatsApp";
       return (
         '<button type="button" class="botcito' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-mood="' + m + '" data-light="' + light + '" style="' + idleVars(i + 3) + '">' +
           orbHtml(color, true) +
           "<b>" + item.device + "</b>" +
+          '<em class="channel-tag ' + item.channel + '">' + channel + "</em>" +
         "</button>"
       );
-    }).join("") || '<p class="dim" style="padding:8px">No hay mensajes de WhatsApp en espera.</p>';
+    }).join("") || '<p class="dim" style="padding:8px">No hay mensajes en espera.</p>';
   }
 
   function renderObjetivo() {
@@ -386,19 +365,6 @@
     $("streak-count").textContent = String(state.streak);
   }
 
-  function renderGaugesMeta() {
-    const loadAvg = Math.round(state.load.reduce(function (s, r) { return s + r.value; }, 0) / state.load.length);
-    const delayed = activeDevices().filter(function (d) { return traffic(d) !== "verde"; }).length;
-    const punctual = Math.max(42, 96 - delayed * 8);
-    $("gauge-load-val").textContent = loadAvg + "%";
-    $("gauge-punctual-val").textContent = punctual + "%";
-    $("gauge-load").dataset.value = String(loadAvg);
-    $("gauge-punctual").dataset.value = String(punctual);
-    $("radar-blips").textContent = state.appointments.length + " citas";
-    const next = state.appointments.find(function (item) { return !item.paid; }) || state.appointments[0];
-    $("next-cita").textContent = next ? "siguiente · " + next.hora + " " + next.device : "siguiente · —";
-    $("latency-readout").textContent = "dx " + Math.round(state.latency[state.latency.length - 1]) + " · rsp " + Math.round(6 + Math.random() * 8);
-  }
 
   function renderCitaModal() {
     const item = state.appointments.find(function (c) { return c.id === state.selectedCitaId; });
@@ -411,7 +377,7 @@
     $("cita-modal-device").textContent = item.device;
     $("cita-modal-name").textContent = item.client;
     $("cita-modal-phone").textContent = item.phone;
-    $("cita-modal-hora").textContent = item.hora;
+    $("cita-modal-hora").textContent = item.ventana;
     $("cita-modal-service").textContent = item.service;
     $("cita-modal-price").textContent = formatMxn(item.price) + " MXN";
     $("cita-modal-status").textContent = item.paid ? "Cobrada" : "Confirmada · pendiente de cobro";
@@ -427,6 +393,7 @@
       return;
     }
     modal.hidden = false;
+    $("msg-modal-kicker").textContent = (item.channel === "tiktok" ? "TikTok" : "WhatsApp") + " · Mensaje en espera";
     $("wa-modal-name").textContent = item.user;
     $("wa-modal-comment").textContent = item.comment;
     $("wa-modal-phone").textContent = item.phone;
@@ -438,15 +405,11 @@
 
   function renderAll() {
     renderMesa();
-    renderLoad();
-    renderTickets();
-    renderStages();
+    renderClientCards();
     renderNodes();
-    renderOps();
     renderWhatsApp();
     renderObjetivo();
     renderCaja();
-    renderGaugesMeta();
     renderCitaModal();
     renderWaModal();
     renderLog();
@@ -566,13 +529,13 @@
     if (!item || item.responded) return;
     item.responded = true;
     const price = SERVICE_PRICE[item.issue] || 1500;
-    const hora = ["09:30", "11:00", "13:00", "15:30", "17:00"][state.appointments.length % 5];
-    const newId = "cita-wa-" + Date.now();
-    state.appointments.push(cita(newId, hora, item.user, item.phone, item.device, item.issue, price, false));
+    const ventana = ["09:00 – 12:00", "10:00 – 13:00", "12:00 – 15:00", "14:00 – 17:00", "15:00 – 18:00"][state.appointments.length % 5];
+    const newId = "cita-msg-" + Date.now();
+    state.appointments.push(cita(newId, ventana, item.user, item.phone, item.device, item.issue, price, false));
     state.selectedWaId = null;
-    pushLog("WhatsApp confirmado · " + item.user + " · " + item.device);
-    launchBot("whatsapp", "CITA HOY", nodeCenter(newId));
-    showBanner("¡CITA CONFIRMADA!", { tl: item.user, tr: item.device, bl: hora, br: item.issue });
+    pushLog((item.channel === "tiktok" ? "TikTok" : "WhatsApp") + " confirmado · " + item.user + " · " + item.device);
+    launchBot(item.channel === "tiktok" ? "tiktok" : "whatsapp", "CITA HOY", nodeCenter(newId));
+    showBanner("¡CITA CONFIRMADA!", { tl: item.user, tr: item.device, bl: ventana, br: item.issue });
     renderAll();
     window.setTimeout(function () { playHandYank(newId); }, 40);
   }
@@ -599,15 +562,15 @@
     const roll = Math.random();
     if (roll < 0.4) {
       const samples = [
-        { user: "Mila Jurica", phone: "442 145 7782", device: "iPhone XR", issue: "Batería", comment: "¿Cambian batería de iPhone XR hoy en Jurica?" },
-        { user: "Sofía Rangel", phone: "442 288 4109", device: "Galaxy A15", issue: "Pantalla", comment: "Galaxy A15 en logo. ¿Pasan a Candiles?" },
-        { user: "Iván Centro", phone: "442 619 3304", device: "iPhone 12", issue: "Centro de carga", comment: "El iPhone 12 ya no carga. ¿Atienden en el Centro?" },
+        { channel: "whatsapp", user: "Mila Jurica", phone: "442 145 7782", device: "iPhone XR", issue: "Batería", comment: "¿Cambian batería de iPhone XR hoy en Jurica?" },
+        { channel: "tiktok", user: "Sofía Rangel", phone: "442 288 4109", device: "Galaxy A15", issue: "Pantalla", comment: "Vi su TikTok. Galaxy A15 en logo. ¿Pasan a Candiles?" },
+        { channel: "whatsapp", user: "Iván Centro", phone: "442 619 3304", device: "iPhone 12", issue: "Centro de carga", comment: "El iPhone 12 ya no carga. ¿Atienden en el Centro?" },
       ];
       const sample = samples[Math.floor(Math.random() * samples.length)];
-      state.messages.unshift(mensaje("wa-live-" + Date.now(), sample.user, sample.phone, sample.device, sample.issue, sample.comment, 0.2));
-      pushLog("Nuevo WhatsApp de " + sample.user);
-      launchBot("whatsapp", "NUEVO WA", nodeCenter(state.reticleId));
-      if (manual) showBanner("¡NUEVO WHATSAPP!", { tl: sample.user, tr: sample.device, bl: "MENSAJE EN ESPERA", br: "TALLER · QRO" });
+      state.messages.unshift(mensaje("msg-live-" + Date.now(), sample.channel, sample.user, sample.phone, sample.device, sample.issue, sample.comment, 0.2));
+      pushLog("Nuevo " + (sample.channel === "tiktok" ? "TikTok" : "WhatsApp") + " de " + sample.user);
+      launchBot(sample.channel === "tiktok" ? "tiktok" : "whatsapp", "NUEVO MSG", nodeCenter(state.reticleId));
+      if (manual) showBanner("¡NUEVO MENSAJE!", { tl: sample.user, tr: sample.device, bl: "MENSAJE EN ESPERA", br: "TALLER · QRO" });
       renderAll();
       return;
     }
@@ -668,9 +631,19 @@
       pushLog(bot.label + " salió de la mesa");
     });
 
-    $("ops-list").addEventListener("click", function (event) {
-      const adv = event.target.closest("[data-advance]");
-      if (adv) advanceDevice(adv.dataset.advance);
+    document.querySelector(".nucleus-grid").addEventListener("click", function (event) {
+      const collectBtn = event.target.closest("[data-collect]");
+      if (collectBtn) {
+        collectCita(collectBtn.dataset.collect);
+        return;
+      }
+      const card = event.target.closest("[data-cita-card]");
+      if (!card) return;
+      state.selectedCitaId = card.dataset.citaCard;
+      state.reticleId = card.dataset.citaCard;
+      renderNodes();
+      renderCitaModal();
+      playHandYank(card.dataset.citaCard);
     });
 
     $("wa-list").addEventListener("click", function (event) {
@@ -730,22 +703,12 @@
     const bg = $("bg-canvas");
     const radar = $("radar-canvas");
     const flight = $("flight-canvas");
-    const mini = $("mini-radar-canvas");
     const wave = $("brainwave-canvas");
-    const latency = $("latency-canvas");
-    const gLoad = $("gauge-load");
-    const gPun = $("gauge-punctual");
     const particles = [];
-    const blips = [];
     let frame = 0;
-    let needleLoad = 40;
-    let needlePun = 80;
 
     for (let i = 0; i < 48; i += 1) {
       particles.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, a: Math.random() });
-    }
-    for (let i = 0; i < 5; i += 1) {
-      blips.push({ a: Math.random() * Math.PI * 2, r: 0.2 + Math.random() * 0.7, life: Math.random() });
     }
 
     function resize() {
@@ -754,13 +717,8 @@
       const stage = $("radar-stage").getBoundingClientRect();
       fitCanvas(radar, stage.width, stage.height);
       fitCanvas(flight, stage.width, stage.height);
-      const miniBox = mini.parentElement.getBoundingClientRect();
-      fitCanvas(mini, miniBox.width, miniBox.height);
       const waveBox = wave.parentElement.getBoundingClientRect();
       fitCanvas(wave, waveBox.width || 160, waveBox.height || 22);
-      fitCanvas(latency, latency.clientWidth || 180, 52);
-      fitCanvas(gLoad, gLoad.clientWidth || 90, 62);
-      fitCanvas(gPun, gPun.clientWidth || 90, 62);
       renderNodes();
     }
 
@@ -943,15 +901,7 @@
       drawBg();
       drawRadar(now);
       drawFlights(now);
-      drawMini(now);
       drawWave(now);
-      drawLatency();
-      const loadTarget = Number($("gauge-load").dataset.value || 50);
-      const punTarget = Number($("gauge-punctual").dataset.value || 80);
-      needleLoad += (loadTarget - needleLoad) * 0.08 + (Math.random() - 0.5) * 1.8;
-      needlePun += (punTarget - needlePun) * 0.08 + (Math.random() - 0.5) * 1.4;
-      drawGauge(gLoad, needleLoad);
-      drawGauge(gPun, needlePun);
       if (!reduceMotion) requestAnimationFrame(loop);
     }
 
@@ -961,10 +911,7 @@
     else requestAnimationFrame(loop);
 
     window.setInterval(function () {
-      state.latency.push(8 + Math.random() * 20);
-      if (state.latency.length > 24) state.latency.shift();
       renderWhatsApp();
-      renderOps();
     }, 1200);
 
     window.setInterval(function () {
@@ -980,19 +927,6 @@
       playHandYank(items[Math.floor(Math.random() * items.length)].id);
     }, 7800);
 
-    window.setInterval(function () {
-      state.load.forEach(function (row) {
-        row.value = Math.max(18, Math.min(96, row.value + Math.round((Math.random() - 0.5) * 10)));
-      });
-      renderLoad();
-      renderGaugesMeta();
-      renderTickets();
-    }, 1800);
-
-    window.setInterval(function () {
-      if (!state.liveMode) return;
-      pushLog(LOG_POOL[Math.floor(Math.random() * LOG_POOL.length)]);
-    }, 2600);
 
     window.setInterval(function () {
       if (!state.liveMode) return;
