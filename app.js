@@ -567,6 +567,10 @@
       panel.classList.toggle("is-active", active);
       panel.hidden = !active;
     });
+    if (tab === "equipos") renderDevices();
+    if (tab === "citas") renderAppointments();
+    if (tab === "mensajes") renderMessages();
+    if (tab === "clientes") renderClients();
   }
 
   function bindEvents() {
@@ -805,8 +809,8 @@
       pushLog("Pulso en vivo del taller");
     }
     renderCounters();
-    if (state.tab === "mensajes") renderMessages();
-    if (state.tab === "equipos") renderDevices();
+    renderMessages();
+    renderDevices();
   }
 
   function startBackground() {

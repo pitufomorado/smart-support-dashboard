@@ -159,6 +159,7 @@ h1 {
   gap: 8px;
   align-items: center;
   justify-content: flex-end;
+  max-width: 520px;
 }
 
 .btn.is-on {
