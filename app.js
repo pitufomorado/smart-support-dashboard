@@ -219,20 +219,6 @@
     );
   }
 
-  function renderMesa() {
-    $("mesa-slots").innerHTML = BOTS.map(function (bot) {
-      const away = state.flights.some(function (f) { return f.botId === bot.id; });
-      return (
-        '<button type="button" class="mesa-slot' + (away ? " is-away" : "") + '" data-bot="' + bot.id + '" title="' + bot.role + '">' +
-          '<span class="slot-hole">' + orbHtml(bot.color) + "</span>" +
-          "<b>" + bot.label + "</b>" +
-        "</button>"
-      );
-    }).join("");
-    const awayCount = state.flights.length;
-    $("mesa-status").textContent = awayCount ? awayCount + " en vuelo" : BOTS.length + " en puesto";
-  }
-
   function renderClientCards() {
     const items = state.appointments;
     const mid = Math.ceil(items.length / 2);
@@ -404,7 +390,6 @@
   }
 
   function renderAll() {
-    renderMesa();
     renderClientCards();
     renderNodes();
     renderWhatsApp();
@@ -431,27 +416,7 @@
     window.setTimeout(function () { overlay.hidden = true; }, reduceMotion ? 400 : 2000);
   }
 
-  function launchBot(botId, pill, target) {
-    if (state.flights.some(function (f) { return f.botId === botId; })) return;
-    const bot = BOTS.find(function (b) { return b.id === botId; }) || BOTS[0];
-    const slot = document.querySelector('[data-bot="' + bot.id + '"] .slot-hole');
-    const radar = $("radar-stage").getBoundingClientRect();
-    const from = slot ? slot.getBoundingClientRect() : { left: 80, top: 80, width: 34, height: 34 };
-    const dest = target || { x: radar.left + radar.width * 0.5, y: radar.top + radar.height * 0.42 };
-    state.flights.push({
-      botId: bot.id,
-      color: bot.color,
-      pill: pill || bot.label,
-      x0: from.left + from.width / 2,
-      y0: from.top + from.height / 2,
-      x1: dest.x,
-      y1: dest.y,
-      born: performance.now(),
-      dur: reduceMotion ? 200 : 2400,
-    });
-    state.mesaDirty = true;
-    renderMesa();
-  }
+  function launchBot() {}
 
   function nodeCenter(id) {
     const node = document.querySelector('[data-node="' + id + '"]');
@@ -623,14 +588,6 @@
       launchBot("jefe", "CITA", nodeCenter(btn.dataset.cita));
     });
 
-    $("mesa-slots").addEventListener("click", function (event) {
-      const btn = event.target.closest("[data-bot]");
-      if (!btn) return;
-      const bot = BOTS.find(function (b) { return b.id === btn.dataset.bot; });
-      launchBot(bot.id, bot.label, nodeCenter(state.reticleId));
-      pushLog(bot.label + " salió de la mesa");
-    });
-
     document.querySelector(".nucleus-grid").addEventListener("click", function (event) {
       const collectBtn = event.target.closest("[data-collect]");
       if (collectBtn) {
@@ -785,7 +742,6 @@
       ghosts.innerHTML = "";
       const before = state.flights.length;
       state.flights = state.flights.filter(function (f) { return now - f.born < f.dur; });
-      if (before !== state.flights.length) state.mesaDirty = true;
       state.flights.forEach(function (f) {
         const t = Math.min(1, (now - f.born) / f.dur);
         const go = t < 0.45 ? t / 0.45 : t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
@@ -811,10 +767,6 @@
         pill.textContent = f.pill;
         ghosts.appendChild(pill);
       });
-      if (state.mesaDirty) {
-        state.mesaDirty = false;
-        renderMesa();
-      }
     }
 
     function drawMini(now) {
@@ -933,11 +885,6 @@
       fireEvent(false);
     }, 17000);
 
-    window.setInterval(function () {
-      if (!state.liveMode) return;
-      const idleBot = BOTS[Math.floor(Math.random() * BOTS.length)];
-      launchBot(idleBot.id, idleBot.label, nodeCenter(state.reticleId));
-    }, 5200);
   }
 
   ["Tablero en línea con datos simulados", "Citas confirmadas del día cargadas", "WhatsApp en espera · semáforo 0–4 h / 4–24 h / >24 h"].forEach(function (text, i) {
