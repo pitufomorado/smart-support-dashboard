@@ -3,285 +3,244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#05070d" />
+  <meta name="theme-color" content="#0b0907" />
   <title>Smartphone Support · Reparaciones a domicilio Qro</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <canvas id="fx-canvas" aria-hidden="true"></canvas>
-  <div class="bg-vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="42" height="42">
-          <rect x="16" y="8" width="32" height="48" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
-          <circle cx="32" cy="48" r="2.4" fill="currentColor"/>
-          <path d="M24 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div>
-        <p class="eyebrow">Querétaro · Servicio a domicilio</p>
-        <h1>Smartphone Support</h1>
-        <p class="brand-sub">Reparaciones a domicilio Qro</p>
-      </div>
-    </div>
-    <div class="topbar-meta">
-      <span class="sample-tag">DATOS DE EJEMPLO / SIMULADOS</span>
-      <div class="clock-block">
-        <span class="clock-label">Hora Querétaro</span>
-        <strong id="live-clock">--:--</strong>
-        <span id="live-date" class="clock-date">—</span>
-      </div>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="swarm-desk glass" id="swarm-desk" aria-label="Swarm Desk del taller">
-      <div class="swarm-head">
-        <div>
-          <p class="panel-kicker">SWARM DESK DEL TALLER</p>
-          <h2>Núcleo en vivo</h2>
-          <p class="swarm-copy">El bot jefe vigila equipos, citas y mensajes. Cada evento dispara un rayo neón hacia el nodo correspondiente.</p>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28">
+            <rect x="18" y="8" width="28" height="48" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
+            <circle cx="32" cy="48" r="2.2" fill="currentColor"/>
+            <path d="M25 17h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
         </div>
-        <div class="live-controls">
-          <div class="chamba-dial" id="chamba-dial" data-level="estable">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="dial-track" cx="60" cy="60" r="46"></circle>
-              <circle class="dial-arc" id="chamba-arc" cx="60" cy="60" r="46"></circle>
-            </svg>
-            <div class="chamba-readout">
-              <strong id="chamba-score">0</strong>
+        <div class="brand-copy">
+          <h1>Smartphone Support · Reparaciones a domicilio Qro</h1>
+          <p class="sample-tag">DATOS DE EJEMPLO / SIMULADOS</p>
+        </div>
+      </div>
+
+      <div class="top-metrics" aria-label="Métricas en vivo">
+        <div class="metric-chip">
+          <span>Hora Qro</span>
+          <strong id="live-clock">--:--:--</strong>
+        </div>
+        <div class="metric-chip live-chip">
+          <i class="live-dot" aria-hidden="true"></i>
+          <strong>EN VIVO</strong>
+          <span id="live-uptime">00:00:00 / 24h</span>
+        </div>
+        <div class="metric-chip streak-chip">
+          <span>Racha de entregas</span>
+          <strong id="streak-count">6</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="daily-counter" title="Ingresos simulados del día">
+          <span>Hoy</span>
+          <strong id="header-mxn">$0</strong>
+        </div>
+        <div class="monitor-pill" id="monitor-pill">
+          <i></i>
+          <span id="monitor-label">monitoreando...</span>
+        </div>
+        <button type="button" class="btn btn-gold is-on" id="live-toggle" aria-pressed="true">Modo en vivo</button>
+        <button type="button" class="btn btn-green" id="fire-event">Disparar evento</button>
+      </div>
+    </header>
+
+    <main class="deck">
+      <section class="panel nucleus" aria-label="Núcleo del Taller">
+        <div class="panel-head">
+          <div class="panel-title">
+            <i class="title-dot gold"></i>
+            <h2>Núcleo del Taller</h2>
+            <span class="mono dim" id="nucleus-meta">1.2k pulsos · 18 equipos</span>
+          </div>
+          <div class="brainwave" aria-hidden="true">
+            <canvas id="brainwave-canvas"></canvas>
+          </div>
+          <span class="status-whisper" id="nucleus-status">vigilando.</span>
+        </div>
+
+        <div class="mesa-bots" id="mesa-bots" aria-label="Mesa de Bots">
+          <div class="mesa-label">
+            <span>MESA DE BOTS</span>
+            <em id="mesa-status">10 en puesto</em>
+          </div>
+          <div class="mesa-slots" id="mesa-slots"></div>
+        </div>
+
+        <div class="nucleus-grid">
+          <aside class="nucleus-left">
+            <div class="subpanel">
+              <div class="subhead">
+                <span>Carga del taller</span>
+                <span class="mono" id="load-traced">0 / 8</span>
+              </div>
+              <div class="load-sliders" id="load-sliders"></div>
+            </div>
+
+            <div class="subpanel grow">
+              <div class="subhead">
+                <span>Tickets activos</span>
+                <span class="mono gold" id="ticket-total">0 tx</span>
+              </div>
+              <ol class="ticket-feed" id="ticket-feed"></ol>
+            </div>
+
+            <div class="subpanel">
+              <div class="subhead">
+                <span>Tiempos · min</span>
+                <span class="mono" id="latency-readout">dx 18 · rsp 9</span>
+              </div>
+              <canvas id="latency-canvas" class="mini-bars" aria-label="Tiempos de diagnóstico y respuesta"></canvas>
+              <div class="stage-pills" id="stage-pills"></div>
+            </div>
+          </aside>
+
+          <div class="radar-stage" id="radar-stage">
+            <canvas id="radar-canvas" aria-hidden="true"></canvas>
+            <div class="radar-nodes" id="radar-nodes"></div>
+            <div class="radar-badges" id="radar-badges"></div>
+            <div class="boss-bot orb-bot" id="boss-bot" data-color="pearl" aria-hidden="true">
+              <div class="boss-ripple"></div>
+              <div class="boss-ripple delay"></div>
+              <div class="orb-sphere">
+                <span class="orb-shine"></span>
+                <span class="orb-eye left"></span>
+                <span class="orb-eye right"></span>
+              </div>
+            </div>
+            <canvas id="flight-canvas" aria-hidden="true"></canvas>
+            <div class="flight-layer" id="flight-layer"></div>
+            <div class="inspect-card" id="inspect-card" hidden>
+              <p class="inspect-kicker">Nodo seleccionado</p>
+              <h3 id="inspect-title">—</h3>
+              <p class="mono" id="inspect-meta">—</p>
+              <p id="inspect-issue">—</p>
+              <div class="inspect-actions">
+                <button type="button" class="btn btn-green" id="inspect-advance">Avanzar etapa →</button>
+                <button type="button" class="btn btn-ghost" id="inspect-close">Cerrar</button>
+              </div>
             </div>
           </div>
-          <p class="chamba-caption"><span>NIVEL DE CHAMBA</span> · <em id="chamba-mode">MODO SUAVE</em></p>
-          <button type="button" class="btn btn-cyan is-on" id="live-toggle" aria-pressed="true">Taller en vivo: suave</button>
-          <button type="button" class="btn btn-green" id="fire-event">Disparar evento en vivo</button>
-        </div>
-      </div>
-      <div class="swarm-stage" id="swarm-stage">
-        <canvas id="swarm-canvas" aria-hidden="true"></canvas>
-        <button type="button" class="orbit-node node-equipos" data-orbit="equipos">
-          <span>Equipos</span>
-          <strong id="orbit-equipos">0</strong>
-        </button>
-        <button type="button" class="orbit-node node-citas" data-orbit="citas">
-          <span>Citas</span>
-          <strong id="orbit-citas">0</strong>
-        </button>
-        <button type="button" class="orbit-node node-tiktok" data-orbit="tiktok">
-          <span>TikTok</span>
-          <strong id="orbit-tiktok">0</strong>
-        </button>
-        <button type="button" class="orbit-node node-whatsapp" data-orbit="whatsapp">
-          <span>WhatsApp</span>
-          <strong id="orbit-whatsapp">0</strong>
-        </button>
-        <div class="boss-bot" id="boss-bot" aria-hidden="true">
-          <div class="boss-halo"></div>
-          <div class="boss-radar"></div>
-          <svg class="boss-svg" viewBox="0 0 160 160">
-            <ellipse cx="80" cy="142" rx="34" ry="7" fill="rgba(0,0,0,0.35)"/>
-            <rect x="38" y="42" width="84" height="78" rx="28" fill="#f4fbff"/>
-            <rect x="50" y="56" width="60" height="42" rx="16" fill="#0b1220"/>
-            <g class="boss-eye">
-              <ellipse cx="68" cy="76" rx="9" ry="11" fill="#f7fbff"/>
-              <circle class="boss-pupil" cx="68" cy="77" r="4.2" fill="#081018"/>
-            </g>
-            <g class="boss-eye">
-              <ellipse cx="92" cy="76" rx="9" ry="11" fill="#f7fbff"/>
-              <circle class="boss-pupil" cx="92" cy="77" r="4.2" fill="#081018"/>
-            </g>
-            <path d="M66 96c6 8 22 8 28 0" fill="none" stroke="#39ff88" stroke-width="3.2" stroke-linecap="round"/>
-            <rect x="72" y="24" width="16" height="20" rx="6" fill="#22e6ff"/>
-            <circle cx="80" cy="20" r="7" fill="#39ff88"/>
-            <circle cx="52" cy="104" r="5" fill="#ff3ad8" opacity="0.8"/>
-            <circle cx="108" cy="104" r="5" fill="#ff3ad8" opacity="0.8"/>
-          </svg>
-        </div>
-      </div>
-    </section>
 
-    <section class="command-deck">
-      <article class="dial-card glass">
-        <p class="panel-kicker">Dial de alerta del taller</p>
-        <div class="dial-wrap">
-          <svg class="dial" viewBox="0 0 160 160" aria-hidden="true">
-            <circle class="dial-track" cx="80" cy="80" r="62"></circle>
-            <circle class="dial-arc" id="dial-arc" cx="80" cy="80" r="62"></circle>
-          </svg>
-          <div class="dial-readout">
-            <strong id="dial-score">0</strong>
-            <span id="dial-label">Estable</span>
+          <aside class="nucleus-right">
+            <div class="subpanel radar-mini-wrap">
+              <div class="subhead">
+                <span>Radar Domicilio Qro</span>
+                <span class="mono" id="radar-blips">0 citas</span>
+              </div>
+              <div class="mini-radar">
+                <canvas id="mini-radar-canvas" aria-hidden="true"></canvas>
+              </div>
+              <p class="mono dim" id="next-cita">siguiente · —</p>
+            </div>
+
+            <div class="gauges">
+              <div class="gauge">
+                <canvas id="gauge-load" aria-hidden="true"></canvas>
+                <p>Carga Taller</p>
+                <strong class="mono" id="gauge-load-val">0%</strong>
+              </div>
+              <div class="gauge">
+                <canvas id="gauge-punctual" aria-hidden="true"></canvas>
+                <p>Puntualidad</p>
+                <strong class="mono" id="gauge-punctual-val">0%</strong>
+              </div>
+            </div>
+
+            <div class="subpanel grow log-wrap">
+              <div class="subhead">
+                <span>Log del Taller</span>
+                <span class="mono green">tty0</span>
+              </div>
+              <ol class="shop-log" id="shop-log"></ol>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="mid-row">
+        <article class="panel laser" aria-label="Clasificador Láser">
+          <div class="panel-head compact">
+            <div class="panel-title">
+              <i class="title-dot gold"></i>
+              <h2>Clasificador Láser</h2>
+              <span class="mono dim" id="laser-meta">0 en cola</span>
+            </div>
+            <span class="mono green" id="laser-passed">0 pasaron</span>
+          </div>
+          <div class="laser-stage" id="laser-stage">
+            <canvas id="laser-canvas" aria-hidden="true"></canvas>
+            <div class="laser-bins" id="laser-bins"></div>
+          </div>
+        </article>
+
+        <article class="panel ops" aria-label="Equipos, Citas y Mensajes">
+          <div class="panel-head compact">
+            <div class="panel-title">
+              <i class="title-dot green"></i>
+              <h2>Equipos, Citas y Mensajes</h2>
+              <span class="mono dim" id="ops-count">0 abiertos</span>
+            </div>
+            <span class="mono gold" id="ops-side">garantía 60 días</span>
+          </div>
+          <div class="ops-tabs" role="tablist" aria-label="Vistas del taller">
+            <button type="button" class="ops-tab is-active" data-ops-tab="equipos" role="tab" aria-selected="true">Equipos</button>
+            <button type="button" class="ops-tab" data-ops-tab="citas" role="tab" aria-selected="false">Citas domicilio</button>
+            <button type="button" class="ops-tab" data-ops-tab="mensajes" role="tab" aria-selected="false">Mensajes TikTok/WA</button>
+          </div>
+          <div class="ops-list" id="ops-list"></div>
+        </article>
+      </section>
+
+      <section class="panel caja" aria-label="Caja / Producción Hoy">
+        <div class="caja-ticker" id="caja-ticker"></div>
+        <div class="caja-body">
+          <div class="caja-readout">
+            <p class="caja-kicker">Caja / Producción Hoy</p>
+            <div class="caja-mxn" id="caja-mxn" aria-live="polite"></div>
+            <div class="caja-mult" id="caja-mult">1.00×</div>
+            <p class="caja-sub"><span class="green" id="caja-delta">+$0 desde el arranque</span></p>
+            <p class="mono dim" id="caja-meta">0 reparaciones · 0 listas · horario 9:00–18:00</p>
+          </div>
+          <div class="caja-chart-wrap">
+            <canvas id="caja-chart" aria-label="Producción del día"></canvas>
+            <div class="caja-coins" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
           </div>
         </div>
-        <p class="dial-copy" id="dial-copy">Carga operativa según semáforos y mensajes sin respuesta.</p>
-      </article>
+      </section>
+    </main>
 
-      <article class="metrics-card glass">
-        <div class="metrics-head">
-          <p class="panel-kicker">Telemetría del día</p>
-          <span class="live-pill"><i></i> En vivo</span>
-        </div>
-        <div class="odo-grid">
-          <div class="odo-metric">
-            <span>Equipos activos</span>
-            <div class="odo" data-counter="activos" aria-live="polite"></div>
-          </div>
-          <div class="odo-metric">
-            <span>Reparaciones del día</span>
-            <div class="odo" data-counter="reparaciones" aria-live="polite"></div>
-          </div>
-          <div class="odo-metric">
-            <span>Citas de hoy</span>
-            <div class="odo" data-counter="citas" aria-live="polite"></div>
-          </div>
-          <div class="odo-metric">
-            <span>Mensajes pendientes</span>
-            <div class="odo" data-counter="mensajes" aria-live="polite"></div>
-          </div>
-        </div>
-        <div class="light-odos">
-          <div class="odo-metric light-verde"><span>Verde</span><div class="odo" data-counter="verde"></div></div>
-          <div class="odo-metric light-naranja"><span>Naranja</span><div class="odo" data-counter="naranja"></div></div>
-          <div class="odo-metric light-rojo"><span>Rojo</span><div class="odo" data-counter="rojo"></div></div>
-        </div>
-        <div class="stage-chart" id="stage-chart" aria-label="Distribución por etapa"></div>
-      </article>
+    <footer class="site-footer">
+      <p>Smartphone Support · Reparaciones a domicilio Qro · Garantía de 60 días · Servicio 9:00 a 18:00 · Vista previa con datos simulados</p>
+    </footer>
+  </div>
 
-      <article class="log-card glass">
-        <div class="metrics-head">
-          <p class="panel-kicker">Actividad en vivo</p>
-          <span class="live-pill magenta"><i></i> Feed</span>
-        </div>
-        <ol class="live-log" id="live-log"></ol>
-        <div class="crew-row" id="crew-row" aria-label="Equipo activo"></div>
-      </article>
-    </section>
+  <div class="event-overlay" id="event-overlay" hidden>
+    <div class="event-glitch" aria-hidden="true"></div>
+    <div class="event-callout callout-tl" id="callout-tl">DX · —</div>
+    <div class="event-callout callout-tr" id="callout-tr">SEMÁFORO · —</div>
+    <div class="event-banner" id="event-banner">¡EQUIPO ENTREGADO!</div>
+    <div class="event-callout callout-bl" id="callout-bl">TALLER · QRO</div>
+    <div class="event-callout callout-br" id="callout-br">GARANTÍA · 60 DÍAS</div>
+  </div>
 
-    <section class="hero-panel glass">
-      <div class="hero-copy">
-        <h2>Tablero de reparaciones</h2>
-        <p>Vista previa interactiva del taller: equipos en proceso, citas del día, mensajes pendientes y seguimiento por cliente. Todo corre en el navegador, sin servidor.</p>
-      </div>
-      <div class="sim-controls" role="group" aria-label="Simulación de tiempo">
-        <p class="sim-label">Simular avance de tiempo</p>
-        <div class="sim-buttons">
-          <button type="button" class="btn btn-ghost" data-advance="30">+30 min</button>
-          <button type="button" class="btn btn-ghost" data-advance="120">+2 h</button>
-          <button type="button" class="btn btn-ghost" data-advance="1440">+1 día</button>
-          <button type="button" class="btn btn-cyan" id="reset-sim">Reiniciar reloj</button>
-        </div>
-        <p class="sim-status" id="sim-status">Reloj en tiempo real</p>
-      </div>
-    </section>
-
-    <nav class="tabs glass" aria-label="Secciones del tablero">
-      <button type="button" class="tab is-active" data-tab="equipos">Equipos</button>
-      <button type="button" class="tab" data-tab="citas">Citas a domicilio</button>
-      <button type="button" class="tab" data-tab="mensajes">Mensajes</button>
-      <button type="button" class="tab" data-tab="clientes">Clientes</button>
-    </nav>
-
-    <section id="panel-equipos" class="panel is-active" data-panel="equipos">
-      <div class="section-head">
-        <div>
-          <h2>Equipos en reparación</h2>
-          <p>Cada tarjeta muestra la falla, la etapa, las horas sin avance y la garantía de 60 días.</p>
-        </div>
-        <p class="filter-count" id="equipos-count">0 equipos</p>
-      </div>
-
-      <div class="filters glass">
-        <div class="filter-group">
-          <span class="filter-title">Etapa</span>
-          <div class="chip-row" id="stage-filters">
-            <button type="button" class="chip is-active" data-stage="todas">Todas</button>
-            <button type="button" class="chip" data-stage="Diagnóstico">Diagnóstico</button>
-            <button type="button" class="chip" data-stage="En reparación">En reparación</button>
-            <button type="button" class="chip" data-stage="Esperando refacción">Esperando refacción</button>
-            <button type="button" class="chip" data-stage="Listo">Listo</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <span class="filter-title">Semáforo</span>
-          <div class="chip-row" id="light-filters">
-            <button type="button" class="chip is-active" data-light="todos">Todos</button>
-            <button type="button" class="chip chip-verde" data-light="verde">Verde</button>
-            <button type="button" class="chip chip-naranja" data-light="naranja">Naranja</button>
-            <button type="button" class="chip chip-rojo" data-light="rojo">Rojo</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-grid" id="equipos-grid"></div>
-    </section>
-
-    <section id="panel-citas" class="panel" data-panel="citas" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Citas a domicilio de hoy</h2>
-          <p>Horario laboral de 9:00 a 18:00 en Querétaro. Ventanas, dirección, cliente, equipo y estado.</p>
-        </div>
-        <p class="filter-count" id="citas-count">0 citas</p>
-      </div>
-      <ol class="timeline" id="citas-list"></ol>
-    </section>
-
-    <section id="panel-mensajes" class="panel" data-panel="mensajes" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Mensajes pendientes</h2>
-          <p>TikTok <strong>@reparaiphone</strong> y WhatsApp. El botito cambia de color y expresión según el tiempo sin respuesta. Usa <strong>Atender ahora</strong> para celebrar y bajar el pendiente.</p>
-        </div>
-        <p class="filter-count" id="mensajes-count">0 pendientes</p>
-      </div>
-      <div class="filters glass">
-        <div class="filter-group">
-          <span class="filter-title">Canal</span>
-          <div class="chip-row" id="channel-filters">
-            <button type="button" class="chip is-active" data-channel="todos">Todos</button>
-            <button type="button" class="chip" data-channel="tiktok">TikTok</button>
-            <button type="button" class="chip" data-channel="whatsapp">WhatsApp</button>
-          </div>
-        </div>
-        <div class="mood-legend">
-          <span class="legend-item"><i class="dot verde"></i> Tranquilo · menos de 30 min</span>
-          <span class="legend-item"><i class="dot naranja"></i> Molesto · 30 min a 2 h</span>
-          <span class="legend-item"><i class="dot rojo"></i> Enojado · más de 2 h</span>
-        </div>
-      </div>
-      <div class="card-grid messages-grid" id="mensajes-grid"></div>
-    </section>
-
-    <section id="panel-clientes" class="panel" data-panel="clientes" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Seguimiento por cliente</h2>
-          <p>Nombre, lo que pidió, quién lo atiende y el paso obligatorio del proceso de servicio.</p>
-        </div>
-        <p class="filter-count" id="clientes-count">0 clientes</p>
-      </div>
-      <div class="filters glass">
-        <div class="filter-group">
-          <span class="filter-title">Paso obligatorio</span>
-          <div class="chip-row" id="step-filters">
-            <button type="button" class="chip is-active" data-step="todos">Todos</button>
-            <button type="button" class="chip" data-step="Cotizado">Cotizado</button>
-            <button type="button" class="chip" data-step="Esperando respuesta">Esperando respuesta</button>
-            <button type="button" class="chip" data-step="Agendado">Agendado</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-grid" id="clientes-grid"></div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <p>Smartphone Support · Reparaciones a domicilio Qro · Vista previa local con datos simulados</p>
-  </footer>
+  <div class="flight-ghosts" id="flight-ghosts" aria-hidden="true"></div>
 
   <script src="app.js"></script>
 </body>
