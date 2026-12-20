@@ -21,13 +21,13 @@
   ];
 
   const LOG_POOL = [
-    "Raúl revisó el táctil del iPhone 14 Pro",
-    "Camila confirmó la ventana de Juriquilla",
-    "Iván pidió batería para Galaxy A54",
-    "Bruno respondió un DM de TikTok",
-    "Llegó el iPad Air 5 a diagnóstico",
-    "Cita en camino hacia Centro Sur",
-    "Oppo Reno 10 sigue sin micrófono",
+    "Raúl tiene el cautín listo en mesa",
+    "Camila revisa la ruta de Juriquilla",
+    "Iván prepara la estación de baterías",
+    "Bruno vigila TikTok y WhatsApp",
+    "El núcleo del taller sigue en línea",
+    "Citas del día dentro de 9:00 a 18:00",
+    "Semáforos calculados por horas sin avance",
     "Garantía de 60 días visible en tarjetas",
   ];
 
@@ -422,14 +422,13 @@
   }
 
   function renderChamba(stats) {
-    const pending = pendingMessages().length;
-    const score = Math.min(100, stats.alertScore + pending * 3);
-    const level = score >= 70 ? "turbo" : score >= 38 ? "alerta" : "estable";
+    const score = stats.alertScore;
+    const level = !state.liveMode ? "estable" : score >= 70 ? "turbo" : score >= 38 ? "alerta" : "estable";
     const dial = document.getElementById("chamba-dial");
     dial.dataset.level = level;
     document.getElementById("chamba-arc").style.strokeDashoffset = String(CHAMBA_LENGTH - (CHAMBA_LENGTH * score) / 100);
     document.getElementById("chamba-score").textContent = String(score);
-    document.getElementById("chamba-mode").textContent = level === "turbo" ? "MODO TURBO" : level === "alerta" ? "CHAMBA ALTA" : "MODO SUAVE";
+    document.getElementById("chamba-mode").textContent = !state.liveMode ? "EN PAUSA" : level === "turbo" ? "MODO TURBO" : level === "alerta" ? "CHAMBA ALTA" : "MODO SUAVE";
     document.getElementById("boss-bot").classList.toggle("is-alert", stats.rojo > 0 || pendingMessages().some(function (item) { return messageMood(item) === "enojado"; }));
     swarm.look = stats.rojo > 0 ? "equipos" : pendingMessages().some(function (item) { return item.channel === "tiktok" && messageMood(item) !== "tranquilo"; }) ? "tiktok" : pendingMessages().length ? "whatsapp" : "citas";
   }
@@ -671,6 +670,7 @@
       this.setAttribute("aria-pressed", state.liveMode ? "true" : "false");
       this.textContent = state.liveMode ? "Taller en vivo: suave" : "Taller en vivo: pausa";
       pushLog(state.liveMode ? "Modo Taller en vivo activado" : "Modo Taller en vivo en pausa");
+      renderCounters();
     });
 
     document.getElementById("fire-event").addEventListener("click", function () {
@@ -1040,6 +1040,7 @@
     fireLiveEvent(false);
   }, 9000);
   setInterval(function () {
+    if (!state.liveMode) return;
     const text = LOG_POOL[Math.floor(Math.random() * LOG_POOL.length)];
     pushLog(text);
   }, 7000);
