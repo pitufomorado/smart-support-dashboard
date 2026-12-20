@@ -56,22 +56,8 @@
     </header>
 
     <main class="deck">
-      <section class="panel nucleus" aria-label="Núcleo del Taller">
-        <div class="panel-head">
-          <div class="panel-title">
-            <i class="title-dot gold"></i>
-            <h2>Núcleo del Taller</h2>
-            <span class="mono dim" id="nucleus-meta">1.2k pulsos · 5 citas</span>
-          </div>
-          <div class="brainwave" aria-hidden="true">
-            <canvas id="brainwave-canvas"></canvas>
-          </div>
-          <span class="status-whisper" id="nucleus-status">vigilando.</span>
-        </div>
-
-        <div class="nucleus-grid">
-          <aside class="client-rail" id="client-rail-left" aria-label="Citas confirmadas"></aside>
-
+      <section class="panel nucleus" aria-label="Citas de hoy">
+        <div class="arena-wrap">
           <div class="radar-stage" id="radar-stage">
             <canvas id="radar-canvas" aria-hidden="true"></canvas>
             <div class="radar-nodes" id="radar-nodes"></div>
@@ -102,9 +88,13 @@
             <canvas id="flight-canvas" aria-hidden="true"></canvas>
             <div class="flight-layer" id="flight-layer"></div>
           </div>
-
-          <aside class="client-rail" id="client-rail-right" aria-label="Citas confirmadas"></aside>
         </div>
+
+        <section class="future-strip" aria-label="Próximos días">
+          <p class="future-kicker">Próximos días</p>
+          <div class="day-pills" id="day-pills"></div>
+          <div class="future-list" id="future-list" hidden></div>
+        </section>
       </section>
 
       <section class="mid-row">

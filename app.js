@@ -89,6 +89,33 @@
       cita("cita-04", "14:00 – 17:00", "Luis Alberto Cruz", "442 551 7734", "Redmi Note 13 Pro+", "Centro de carga", 1400, false),
       cita("cita-05", "15:00 – 18:00", "Karla Hernández", "442 704 9182", "iPhone 14 Pro Max", "Batería", 2000, true),
     ],
+    selectedDayId: null,
+    futureDays: [
+      {
+        id: "manana",
+        pill: "Mañana",
+        citas: [
+          cita("fut-01", "09:00 – 12:00", "Laura Vega", "442 201 7740", "iPhone 15", "Pantalla", 1800, false),
+          cita("fut-02", "11:00 – 14:00", "Diego Mora", "442 318 9055", "Galaxy A54", "Batería", 2000, false),
+          cita("fut-03", "15:00 – 18:00", "Elena Ruiz", "442 640 2281", "iPad 9", "Tapa", 1300, false),
+        ],
+      },
+      {
+        id: "mar22",
+        pill: "Mar 22",
+        citas: [
+          cita("fut-04", "10:00 – 13:00", "Andrés Peña", "442 477 1163", "Pixel 8", "Centro de carga", 1400, false),
+          cita("fut-05", "14:00 – 17:00", "Natalia Soto", "442 590 3378", "iPhone 12", "Pila", 2500, false),
+        ],
+      },
+      {
+        id: "mie23",
+        pill: "Mié 23",
+        citas: [
+          cita("fut-06", "12:00 – 15:00", "Omar Castillo", "442 812 6044", "Redmi Note 12", "Pantalla", 1800, false),
+        ],
+      },
+    ],
     messages: [
       mensaje("wa-01", "whatsapp", "Paola Núñez", "442 267 8810", "Redmi Note 13 Pro+", "Pantalla", "Se me cayó el Redmi y la pantalla quedó estrellada. ¿Pueden pasar hoy?", 1.6),
       mensaje("tt-01", "tiktok", "Valeria Campos", "442 118 2044", "iPhone 13", "Pantalla", "Vi su video. ¿Reparan pantalla de iPhone 13 a domicilio en Juriquilla?", 2.8),
@@ -219,47 +246,49 @@
     );
   }
 
-  function renderClientCards() {
-    const items = state.appointments;
-    const mid = Math.ceil(items.length / 2);
-    function cardHtml(item, index) {
+  function renderFutureDays() {
+    $("day-pills").innerHTML = state.futureDays.map(function (day) {
+      const count = day.citas.length;
+      const label = day.pill + " · " + count + (count === 1 ? " cita" : " citas");
       return (
-        '<article class="client-card' + (item.paid ? " is-paid" : "") + '" data-cita-card="' + item.id + '">' +
-          '<div class="client-card-bot" style="' + idleVars(index) + '">' + orbHtml(item.paid ? "gold" : "mint", true) + "<b>" + item.device + "</b></div>" +
-          '<div class="client-card-copy">' +
-            "<strong>" + item.client + "</strong>" +
-            "<span>" + item.phone + "</span>" +
-            "<span>" + item.ventana + "</span>" +
-            "<span>" + item.service + " · " + formatMxn(item.price) + "</span>" +
-          "</div>" +
-          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + item.id + '"' + (item.paid ? " disabled" : "") + ">" +
-            (item.paid ? "Cobrado" : "Cobrar") +
-          "</button>" +
+        '<button type="button" class="day-pill' + (state.selectedDayId === day.id ? " is-open" : "") + '" data-day="' + day.id + '" aria-expanded="' + (state.selectedDayId === day.id ? "true" : "false") + '">' +
+          label +
+        "</button>"
+      );
+    }).join("");
+    const day = state.futureDays.find(function (item) { return item.id === state.selectedDayId; });
+    const list = $("future-list");
+    if (!day) {
+      list.hidden = true;
+      list.innerHTML = "";
+      return;
+    }
+    list.hidden = false;
+    list.innerHTML = day.citas.map(function (item) {
+      return (
+        '<article class="future-card">' +
+          "<strong>" + item.device + "</strong>" +
+          "<span>" + item.client + "</span>" +
+          "<span>" + item.phone + "</span>" +
+          "<span>" + item.ventana + "</span>" +
+          "<span>" + item.service + " · " + formatMxn(item.price) + "</span>" +
         "</article>"
       );
-    }
-    $("client-rail-left").innerHTML = items.slice(0, mid).map(cardHtml).join("");
-    $("client-rail-right").innerHTML = items.slice(mid).map(function (item, i) { return cardHtml(item, i + mid); }).join("");
-    $("nucleus-meta").textContent = items.length + " citas confirmadas";
+    }).join("");
   }
 
-  function flankPositions(count, w, h) {
+  function ringPositions(count, w, h) {
     const cx = w / 2;
-    const cy = h / 2 + 6;
-    const leftCount = Math.ceil(count / 2);
-    const rightCount = count - leftCount;
+    const cy = h / 2;
+    const radius = Math.max(86, Math.min(w, h) * 0.38);
     const pts = [];
-    function column(n, side) {
-      for (let i = 0; i < n; i += 1) {
-        const t = n === 1 ? 0.5 : i / (n - 1);
-        pts.push({
-          x: cx + side * Math.min(w * 0.34, 168),
-          y: cy - 78 + t * 156,
-        });
-      }
+    for (let i = 0; i < count; i += 1) {
+      const angle = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(count, 1);
+      pts.push({
+        x: cx + Math.cos(angle) * radius,
+        y: cy + Math.sin(angle) * radius,
+      });
     }
-    column(leftCount, -1);
-    column(rightCount, 1);
     return pts;
   }
 
@@ -267,7 +296,7 @@
     const stage = $("radar-stage");
     const rect = stage.getBoundingClientRect();
     const items = radarCitas();
-    const pts = flankPositions(items.length, rect.width, rect.height);
+    const pts = ringPositions(items.length, rect.width, rect.height);
     $("radar-nodes").innerHTML = items.map(function (item, i) {
       const p = pts[i];
       const color = item.paid ? "gold" : "mint";
@@ -390,7 +419,7 @@
   }
 
   function renderAll() {
-    renderClientCards();
+    renderFutureDays();
     renderNodes();
     renderWhatsApp();
     renderObjetivo();
@@ -455,10 +484,13 @@
     const y1 = targetRect.top + targetRect.height / 2 - stageRect.top;
     const dx = x0 - x1;
     const dy = y0 - y1;
-    const dist = Math.max(36, Math.hypot(x1 - x0, y1 - y0) - 28);
-    const angle = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
-    hand.style.left = x0 + "px";
-    hand.style.top = y0 + "px";
+    const span = Math.hypot(x1 - x0, y1 - y0);
+    const angleRad = Math.atan2(y1 - y0, x1 - x0);
+    const start = Math.min(52, span * 0.34);
+    const dist = Math.max(42, span - start - 22);
+    const angle = angleRad * 180 / Math.PI;
+    hand.style.left = (x0 + Math.cos(angleRad) * start) + "px";
+    hand.style.top = (y0 + Math.sin(angleRad) * start) + "px";
     hand.style.setProperty("--reach", dist + "px");
     hand.style.setProperty("--angle", angle + "deg");
     target.style.setProperty("--yank-x", dx * 0.42 + "px");
@@ -564,7 +596,6 @@
     $("live-uptime").textContent = pad(Math.floor(elapsed / 3600)) + ":" + pad(Math.floor((elapsed % 3600) / 60)) + ":" + pad(elapsed % 60) + " / 24h";
     state.monitorTick = (state.monitorTick + 1) % 3;
     $("monitor-label").textContent = "monitoreando" + ".".repeat(state.monitorTick + 1);
-    $("nucleus-status").textContent = state.liveMode ? "vigilando" + ".".repeat(state.monitorTick + 1) : "en pausa";
   }
 
   function bind() {
@@ -588,19 +619,14 @@
       launchBot("jefe", "CITA", nodeCenter(btn.dataset.cita));
     });
 
-    document.querySelector(".nucleus-grid").addEventListener("click", function (event) {
-      const collectBtn = event.target.closest("[data-collect]");
-      if (collectBtn) {
-        collectCita(collectBtn.dataset.collect);
-        return;
-      }
-      const card = event.target.closest("[data-cita-card]");
-      if (!card) return;
-      state.selectedCitaId = card.dataset.citaCard;
-      state.reticleId = card.dataset.citaCard;
-      renderNodes();
-      renderCitaModal();
-      playHandYank(card.dataset.citaCard);
+    $("day-pills").addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-day]");
+      if (!btn) return;
+      state.selectedDayId = state.selectedDayId === btn.dataset.day ? null : btn.dataset.day;
+      renderFutureDays();
+      window.requestAnimationFrame(function () {
+        window.dispatchEvent(new Event("resize"));
+      });
     });
 
     $("wa-list").addEventListener("click", function (event) {
@@ -660,7 +686,6 @@
     const bg = $("bg-canvas");
     const radar = $("radar-canvas");
     const flight = $("flight-canvas");
-    const wave = $("brainwave-canvas");
     const particles = [];
     let frame = 0;
 
@@ -674,8 +699,6 @@
       const stage = $("radar-stage").getBoundingClientRect();
       fitCanvas(radar, stage.width, stage.height);
       fitCanvas(flight, stage.width, stage.height);
-      const waveBox = wave.parentElement.getBoundingClientRect();
-      fitCanvas(wave, waveBox.width || 160, waveBox.height || 22);
       renderNodes();
     }
 
@@ -698,20 +721,20 @@
       const h = radar.clientHeight;
       ctx.clearRect(0, 0, w, h);
       const cx = w / 2;
-      const cy = h / 2 + 4;
+      const cy = h / 2;
       const breath = 0.2 + Math.sin(now / 1600) * 0.05;
       for (let i = 1; i <= 4; i += 1) {
         ctx.beginPath();
         ctx.strokeStyle = i % 2 ? "rgba(110, 214, 206," + (breath + 0.08) + ")" : "rgba(126, 196, 168," + breath + ")";
         ctx.lineWidth = i === 4 ? 1.4 : 1;
         ctx.setLineDash(i === 2 ? [4, 6] : []);
-        ctx.arc(cx, cy, Math.min(w, h) * 0.12 * i, 0, Math.PI * 2);
+        ctx.arc(cx, cy, Math.min(w, h) * 0.11 * i, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.setLineDash([]);
 
       const items = radarCitas();
-      const pts = flankPositions(items.length, w, h);
+      const pts = ringPositions(items.length, w, h);
       ctx.strokeStyle = "rgba(110, 214, 206, 0.28)";
       ctx.lineWidth = 1;
       pts.forEach(function (p) {
@@ -729,7 +752,9 @@
         ctx.lineWidth = 1.6;
         ctx.shadowColor = "#8ee0d4";
         ctx.shadowBlur = 8;
-        ctx.strokeRect(p.x - s, p.y - s, s * 2, s * 2);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 8, s, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.shadowBlur = 0;
       }
     }
@@ -788,22 +813,6 @@
       });
     }
 
-    function drawWave(now) {
-      const ctx = wave.getContext("2d");
-      const w = wave.clientWidth;
-      const h = wave.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-      ctx.beginPath();
-      for (let x = 0; x < w; x += 2) {
-        const y = h / 2 + Math.sin(x * 0.08 + now * 0.006) * 6 + Math.sin(x * 0.2 + now * 0.01) * 2;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = "#8ee0d4";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
-
     function drawLatency() {
       const ctx = latency.getContext("2d");
       const w = latency.clientWidth;
@@ -853,12 +862,14 @@
       drawBg();
       drawRadar(now);
       drawFlights(now);
-      drawWave(now);
       if (!reduceMotion) requestAnimationFrame(loop);
     }
 
     resize();
     window.addEventListener("resize", resize);
+    if (window.ResizeObserver) {
+      new ResizeObserver(resize).observe($("radar-stage"));
+    }
     if (reduceMotion) loop(0);
     else requestAnimationFrame(loop);
 

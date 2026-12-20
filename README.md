@@ -14,7 +14,8 @@ Luego visita `http://localhost:8080`.
 
 ## Qué incluye
 
-- Núcleo del Taller con el monito de Smartphone Support, anillos estáticos y tarjetas de citas confirmadas a los lados
+- Arena circular con el monito de Smartphone Support, anillos estáticos y botcitos de las citas de hoy en el perímetro
+- Próximos días en pastillas que abren la lista de citas futuras
 - Mano holográfica que jala botcitos hacia el centro
 - WhatsApp y TikTok en espera con botcitos y semáforo suave: verde 0–4 h, ámbar 4–24 h, coral más de 24 h
 - Caja de Producción compacta y Objetivo Diario con barra de avance
