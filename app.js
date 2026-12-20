@@ -36,8 +36,24 @@
     return { id: id, start: start, end: end, client: client, equipment: equipment, barrio: barrio, status: status, spark: seedSpark(0.55) };
   }
 
-  function mensaje(id, channel, user, summary, mins) {
-    return { id: id, channel: channel, user: user, summary: summary, receivedAt: nowReal - mins * MINUTE, responded: false, spark: seedSpark(mins > 30 ? 0.3 : 0.75) };
+  function mensaje(id, channel, user, phone, deviceName, issue, citaHora, hoursWaiting) {
+    return {
+      id: id,
+      channel: channel,
+      user: user,
+      phone: phone,
+      device: deviceName,
+      issue: issue,
+      citaHora: citaHora,
+      summary: issue,
+      receivedAt: nowReal - hoursWaiting * HOUR,
+      responded: false,
+      spark: seedSpark(hoursWaiting > 4 ? 0.3 : 0.75),
+    };
+  }
+
+  function vaultItem(id, hora, client, deviceName, issue) {
+    return { id: id, hora: hora, client: client, device: deviceName, issue: issue };
   }
 
   function seedSpark(base) {
@@ -68,6 +84,7 @@
     badges: [],
     reticleId: "eq-01",
     inspectOpen: false,
+    fichaId: null,
     log: [],
     chart: [42, 48, 45, 53, 60, 58, 66, 71, 69, 78, 84, 80, 90, 96, 102, 110],
     latency: Array.from({ length: 24 }, function () { return 8 + Math.random() * 18; }),
@@ -100,13 +117,17 @@
       cita("cita-06", "17:30", "18:00", "Diego Morales", "iPhone SE", "San Pablo", "En sitio"),
     ],
     messages: [
-      mensaje("msg-01", "tiktok", "@vale.qro", "¿Reparan Face ID de iPhone 12 en Juriquilla?", 12),
-      mensaje("msg-02", "whatsapp", "Paola Núñez", "El Redmi ya no prende. ¿Pasan a Centro Sur?", 22),
-      mensaje("msg-03", "tiktok", "@tecno.sjr", "¿Cuánto tardan en batería de un A54?", 48),
-      mensaje("msg-04", "whatsapp", "Héctor Salinas", "Sigo esperando cotización de pantalla de iPad.", 95),
-      mensaje("msg-05", "tiktok", "@repara.fan", "Nadie contesta. ¿Van a El Marqués?", 150),
-      mensaje("msg-06", "whatsapp", "Lucía Ortega", "¿La garantía cubre otra vez el micrófono?", 18),
-      mensaje("msg-07", "whatsapp", "Andrés Villaseñor", "Tengo cita y no confirman la ventana.", 190),
+      mensaje("msg-01", "tiktok", "Valeria Campos", "442 118 2044", "iPhone 13", "cambio de pantalla", "10:30", 1.4),
+      mensaje("msg-02", "whatsapp", "Paola Núñez", "442 267 8810", "Redmi Note 13 Pro+", "no enciende", "12:00", 2.6),
+      mensaje("msg-03", "tiktok", "Marco Salinas", "442 390 1175", "Galaxy S24", "batería inflada", "14:00", 6.2),
+      mensaje("msg-04", "whatsapp", "Héctor Salinas", "442 551 0938", "iPad Air", "cambio de pantalla", "16:30", 11.5),
+      mensaje("msg-05", "tiktok", "Renata Ibarra", "442 704 6621", "iPhone 14 Pro Max", "centro de carga", "11:00", 18.0),
+      mensaje("msg-06", "whatsapp", "Lucía Ortega", "442 812 4490", "Oppo Reno 10", "micrófono en garantía", "09:30", 27.4),
+      mensaje("msg-07", "whatsapp", "Andrés Villaseñor", "442 933 1506", "iPhone 12", "se reinicia solo", "17:00", 36.8),
+    ],
+    vault: [
+      vaultItem("vault-01", "09:00", "María Fernanda López", "iPhone 13", "cambio de pantalla"),
+      vaultItem("vault-02", "12:00", "Ana Sofía Méndez", "iPad Air", "Apple Pencil no responde"),
     ],
   };
 
@@ -139,11 +160,30 @@
     return Math.max(0, (Date.now() - item.receivedAt) / MINUTE);
   }
 
+  function waitHours(item) {
+    return unanswered(item) / 60;
+  }
+
   function mood(item) {
-    const m = unanswered(item);
-    if (m >= 120) return "enojado";
-    if (m >= 30) return "molesto";
+    const hours = waitHours(item);
+    if (hours > 24) return "enojado";
+    if (hours >= 4) return "molesto";
     return "tranquilo";
+  }
+
+  function messageLight(item) {
+    const current = mood(item);
+    if (current === "enojado") return "rojo";
+    if (current === "molesto") return "naranja";
+    return "verde";
+  }
+
+  function formatWait(item) {
+    const mins = unanswered(item);
+    if (mins < 60) return Math.round(mins) + " min";
+    const hours = mins / 60;
+    if (hours < 24) return (Math.round(hours * 10) / 10) + " h";
+    return (Math.round((hours / 24) * 10) / 10) + " d";
   }
 
   function pendingMessages() {
@@ -185,10 +225,12 @@
     }).join("");
   }
 
-  function orbHtml(color) {
+  function orbHtml(color, withFace) {
     return (
       '<div class="orb-bot" data-color="' + color + '">' +
-        '<div class="orb-sphere"><span class="orb-shine"></span><span class="orb-eye left"></span><span class="orb-eye right"></span></div>' +
+        '<div class="orb-sphere"><span class="orb-shine"></span><span class="orb-eye left"></span><span class="orb-eye right"></span>' +
+        (withFace ? '<span class="orb-brow left"></span><span class="orb-brow right"></span><span class="orb-mouth"></span>' : "") +
+        "</div>" +
       "</div>"
     );
   }
@@ -349,22 +391,29 @@
     } else {
       const items = pendingMessages();
       $("ops-count").textContent = items.length + " pendientes";
+      $("ops-side").textContent = "botcitos en espera";
       html = items.map(function (item) {
         const m = mood(item);
+        const light = messageLight(item);
         const color = m === "enojado" ? "coral" : m === "molesto" ? "orange" : "mint";
-        const wait = Math.round(unanswered(item));
         return (
-          '<article class="ops-row" data-id="' + item.id + '">' +
-            '<div class="mood-orb">' + orbHtml(color) + "</div>" +
-            '<div class="ops-copy"><strong>' + item.user + " · " + (item.channel === "tiktok" ? "TikTok" : "WhatsApp") + "</strong><span>" + item.summary + "</span><span>" + m + " · " + wait + " min</span></div>" +
-            "<canvas></canvas>" +
-            '<div class="ops-metric"><b>' + wait + "m</b><span>" + m + "</span></div>" +
-            '<button type="button" class="btn btn-green" data-attend="' + item.id + '">Atender</button>' +
-          "</article>"
+          '<button type="button" class="botcito' + (state.fichaId === item.id ? " is-open" : "") + '" data-botcito="' + item.id + '" data-mood="' + m + '" data-light="' + light + '" title="' + item.device + '">' +
+            orbHtml(color, true) +
+            "<b>" + item.device + "</b>" +
+          "</button>"
         );
       }).join("") || '<p class="dim" style="padding:8px">No hay mensajes pendientes.</p>';
     }
+    if (state.opsTab !== "mensajes") $("ops-side").textContent = "garantía 60 días";
+    $("msg-legend").hidden = state.opsTab !== "mensajes";
+    list.classList.toggle("botcito-grid", state.opsTab === "mensajes");
     list.innerHTML = html;
+    if (state.opsTab === "mensajes") {
+      renderFicha();
+      return;
+    }
+    $("ops-body").classList.remove("ficha-open");
+    $("client-ficha").hidden = true;
     const rows = list.querySelectorAll(".ops-row");
     rows.forEach(function (row) {
       const id = row.dataset.id;
@@ -377,20 +426,43 @@
           const light = traffic(item);
           color = light === "rojo" ? "#ff4d5e" : light === "naranja" ? "#ff9a2e" : "#3dff86";
         }
-      } else if (state.opsTab === "citas") {
+      } else {
         const item = state.appointments.find(function (d) { return d.id === id; });
         if (item) pts = item.spark;
         color = "#f0c14b";
-      } else {
-        const item = state.messages.find(function (d) { return d.id === id; });
-        if (item) {
-          pts = item.spark;
-          const m = mood(item);
-          color = m === "enojado" ? "#ff4d5e" : m === "molesto" ? "#ff9a2e" : "#3dff86";
-        }
       }
       sparkCanvas(row, pts, color);
     });
+  }
+
+  function renderFicha() {
+    const item = state.messages.find(function (m) { return m.id === state.fichaId && !m.responded; });
+    const ficha = $("client-ficha");
+    const body = $("ops-body");
+    if (!item || state.opsTab !== "mensajes") {
+      ficha.hidden = true;
+      body.classList.remove("ficha-open");
+      return;
+    }
+    ficha.hidden = false;
+    body.classList.add("ficha-open");
+    $("ficha-name").textContent = item.user;
+    $("ficha-phone").textContent = item.phone;
+    $("ficha-hora").textContent = item.citaHora;
+    $("ficha-device").textContent = item.device;
+    $("ficha-issue").textContent = item.issue;
+    $("ficha-channel").textContent = item.channel === "tiktok" ? "TikTok" : "WhatsApp";
+    $("ficha-wait").textContent = formatWait(item) + " · " + messageLight(item);
+    $("confirm-vault").dataset.confirm = item.id;
+  }
+
+  function renderVault() {
+    $("vault-count").textContent = state.vault.length + (state.vault.length === 1 ? " cita" : " citas");
+    $("vault-list").innerHTML = state.vault.map(function (item) {
+      return (
+        "<li><strong>" + item.hora + " · " + item.client + "</strong><span>" + item.device + " · " + item.issue + "</span></li>"
+      );
+    }).join("") || '<p class="vault-empty">Aún no hay citas confirmadas.</p>';
   }
 
   function ensureOdo(value) {
@@ -451,6 +523,7 @@
     renderInspect();
     renderLaserBins();
     renderOps();
+    renderVault();
     renderCaja();
     renderGaugesMeta();
     renderLog();
@@ -581,15 +654,22 @@
     renderAll();
   }
 
-  function attendMessage(id) {
+  function confirmToVault(id) {
     const item = state.messages.find(function (m) { return m.id === id; });
     if (!item || item.responded) return;
-    const angry = mood(item) !== "tranquilo";
+    const urgent = mood(item) === "enojado";
     item.responded = true;
-    pushLog("Atendido: " + item.user);
-    launchBot(item.channel === "tiktok" ? "tiktok" : "whatsapp", "ATENDIDO", nodeCenter(state.selectedId));
-    if (angry) {
-      showBanner("¡MENSAJE URGENTE ATENDIDO!", { tl: item.user, tr: item.channel.toUpperCase(), bl: "MOOD · CALMA", br: "TALLER · QRO" });
+    state.vault.unshift(vaultItem("vault-" + item.id, item.citaHora, item.user, item.device, item.issue));
+    state.fichaId = null;
+    pushLog("Bóveda 🔒 " + item.citaHora + " · " + item.user + " · " + item.device);
+    launchBot(item.channel === "tiktok" ? "tiktok" : "whatsapp", "BÓVEDA", nodeCenter(state.selectedId || state.reticleId));
+    launchBot("domicilio", item.citaHora, nodeCenter(state.selectedId || state.reticleId));
+    const lock = $("vault-lock");
+    lock.classList.remove("is-pulse");
+    void lock.offsetWidth;
+    lock.classList.add("is-pulse");
+    if (urgent) {
+      showBanner("¡CITA CONFIRMADA EN BÓVEDA!", { tl: item.user, tr: item.device, bl: item.citaHora, br: "BÓVEDA DEL DÍA" });
     }
     renderAll();
   }
@@ -620,12 +700,12 @@
     const roll = Math.random();
     if (roll < 0.28) {
       const samples = [
-        { channel: "tiktok", user: "@mila.jurica", summary: "¿Cambian batería de iPhone XR hoy en Jurica?" },
-        { channel: "whatsapp", user: "Sofía Rangel", summary: "Galaxy A15 en logo. ¿Pasan a Candiles?" },
-        { channel: "tiktok", user: "@fix.centro", summary: "¿Atienden Face ID en el Centro?" },
+        { channel: "tiktok", user: "Mila Jurica", phone: "442 145 7782", device: "iPhone XR", issue: "cambio de batería", hora: "15:00" },
+        { channel: "whatsapp", user: "Sofía Rangel", phone: "442 288 4109", device: "Galaxy A15", issue: "se queda en logo", hora: "16:00" },
+        { channel: "tiktok", user: "Iván Centro", phone: "442 619 3304", device: "iPhone 12", issue: "Face ID", hora: "11:30" },
       ];
       const sample = samples[Math.floor(Math.random() * samples.length)];
-      state.messages.unshift(mensaje("msg-live-" + Date.now(), sample.channel, sample.user, sample.summary, 1));
+      state.messages.unshift(mensaje("msg-live-" + Date.now(), sample.channel, sample.user, sample.phone, sample.device, sample.issue, sample.hora, 0.2));
       pushLog("Nuevo mensaje de " + sample.user);
       spawnBadge(sample.channel === "tiktok" ? "NUEVO TIKTOK" : "NUEVO WA", "gold", state.selectedId);
       launchBot(sample.channel === "tiktok" ? "tiktok" : "whatsapp", "NUEVO MSG", nodeCenter(state.selectedId || state.reticleId));
@@ -721,6 +801,7 @@
           tab.classList.toggle("is-active", on);
           tab.setAttribute("aria-selected", on ? "true" : "false");
         });
+        if (state.opsTab !== "mensajes") state.fichaId = null;
         renderOps();
       });
     });
@@ -728,10 +809,22 @@
     $("ops-list").addEventListener("click", function (event) {
       const adv = event.target.closest("[data-advance]");
       if (adv) { advanceDevice(adv.dataset.advance, true); return; }
-      const att = event.target.closest("[data-attend]");
-      if (att) { attendMessage(att.dataset.attend); return; }
+      const botcito = event.target.closest("[data-botcito]");
+      if (botcito) {
+        state.fichaId = botcito.dataset.botcito;
+        renderOps();
+        return;
+      }
       const citaBtn = event.target.closest("[data-cita]");
       if (citaBtn) advanceCita(citaBtn.dataset.cita);
+    });
+
+    $("confirm-vault").addEventListener("click", function () {
+      if (this.dataset.confirm) confirmToVault(this.dataset.confirm);
+    });
+    $("ficha-close").addEventListener("click", function () {
+      state.fichaId = null;
+      renderOps();
     });
   }
 

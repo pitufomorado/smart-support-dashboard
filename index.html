@@ -202,7 +202,38 @@
             <button type="button" class="ops-tab" data-ops-tab="citas" role="tab" aria-selected="false">Citas domicilio</button>
             <button type="button" class="ops-tab" data-ops-tab="mensajes" role="tab" aria-selected="false">Mensajes TikTok/WA</button>
           </div>
-          <div class="ops-list" id="ops-list"></div>
+          <p class="msg-legend" id="msg-legend" hidden>Verde 0–4 h · Naranja 4–24 h · Rojo &gt;24 h</p>
+          <div class="ops-body" id="ops-body">
+            <div class="ops-list" id="ops-list"></div>
+            <aside class="client-ficha" id="client-ficha" hidden>
+              <p class="ficha-kicker">Ficha del cliente</p>
+              <h3 id="ficha-name">—</h3>
+              <dl class="ficha-grid">
+                <div><dt>Teléfono</dt><dd id="ficha-phone">—</dd></div>
+                <div><dt>Hora de la cita</dt><dd id="ficha-hora">—</dd></div>
+                <div><dt>Equipo</dt><dd id="ficha-device">—</dd></div>
+                <div><dt>La falla</dt><dd id="ficha-issue">—</dd></div>
+                <div><dt>Canal</dt><dd id="ficha-channel">—</dd></div>
+                <div><dt>Espera</dt><dd id="ficha-wait">—</dd></div>
+              </dl>
+              <div class="ficha-actions">
+                <button type="button" class="btn btn-vault" id="confirm-vault">Confirmar a Bóveda 🔒</button>
+                <button type="button" class="btn btn-ghost" id="ficha-close">Cerrar</button>
+              </div>
+            </aside>
+          </div>
+        </article>
+
+        <article class="panel boveda" id="boveda" aria-label="Bóveda del Día">
+          <div class="panel-head compact">
+            <div class="panel-title">
+              <span class="vault-lock" id="vault-lock" aria-hidden="true">🔒</span>
+              <h2>Bóveda del Día</h2>
+              <span class="mono dim" id="vault-count">0 citas</span>
+            </div>
+            <span class="mono vault-tag">citas confirmadas</span>
+          </div>
+          <ol class="vault-list" id="vault-list"></ol>
         </article>
       </section>
 
