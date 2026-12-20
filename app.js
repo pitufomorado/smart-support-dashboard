@@ -116,6 +116,16 @@
         ],
       },
     ],
+    warranties: [
+      { device: "iPhone 12", client: "Patricia León", days: 4 },
+      { device: "Galaxy A32", client: "Miguel Ríos", days: 9 },
+      { device: "iPad 8", client: "Carmen Díaz", days: 12 },
+    ],
+    parts: [
+      { part: "Pantalla OLED", device: "iPhone 14", client: "Hugo Salas", eta: "Mar 22" },
+      { part: "Centro de carga", device: "Redmi Note 11", client: "Lucía Ortega", eta: "Mié 23" },
+      { part: "Tapa trasera", device: "Galaxy S22", client: "Andrés Peña", eta: "Jue 24" },
+    ],
     messages: [
       mensaje("wa-01", "whatsapp", "Paola Núñez", "442 267 8810", "Redmi Note 13 Pro+", "Pantalla", "Se me cayó el Redmi y la pantalla quedó estrellada. ¿Pueden pasar hoy?", 1.6),
       mensaje("tt-01", "tiktok", "Valeria Campos", "442 118 2044", "iPhone 13", "Pantalla", "Vi su video. ¿Reparan pantalla de iPhone 13 a domicilio en Juriquilla?", 2.8),
@@ -235,6 +245,15 @@
     }).join("");
   }
 
+  function brandTone(deviceName) {
+    const name = String(deviceName || "").toLowerCase();
+    if (name.indexOf("ipad") !== -1) return "violet";
+    if (name.indexOf("iphone") !== -1) return "sapphire";
+    if (name.indexOf("samsung") !== -1 || name.indexOf("galaxy") !== -1) return "jade";
+    if (name.indexOf("redmi") !== -1 || name.indexOf("xiaomi") !== -1) return "amber";
+    return "mint";
+  }
+
   function orbHtml(color, withFace) {
     return (
       '<div class="orb-bot" data-color="' + color + '">' +
@@ -244,6 +263,49 @@
         "</span></div>" +
       "</div>"
     );
+  }
+
+  function renderClientCards() {
+    const items = state.appointments;
+    const mid = Math.ceil(items.length / 2);
+    function cardHtml(item, index) {
+      const tone = brandTone(item.device);
+      return (
+        '<article class="client-card tone-' + tone + (item.paid ? " is-paid" : "") + (state.selectedCitaId === item.id ? " is-open" : "") + '" data-cita-card="' + item.id + '">' +
+          '<div class="client-card-bot" style="' + idleVars(index) + '">' + orbHtml(tone, true) + "<b>" + item.device + "</b></div>" +
+          '<div class="client-card-copy">' +
+            "<strong>" + item.client + "</strong>" +
+            "<span>" + item.phone + "</span>" +
+            "<span>" + item.ventana + "</span>" +
+            "<span>" + item.service + " · " + formatMxn(item.price) + "</span>" +
+          "</div>" +
+          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + item.id + '"' + (item.paid ? " disabled" : "") + ">" +
+            (item.paid ? "Cobrado" : "Cobrar") +
+          "</button>" +
+        "</article>"
+      );
+    }
+    $("client-rail-left").innerHTML = items.slice(0, mid).map(cardHtml).join("");
+    $("client-rail-right").innerHTML = items.slice(mid).map(function (item, i) { return cardHtml(item, i + mid); }).join("");
+  }
+
+  function renderPendientes() {
+    $("warranty-list").innerHTML = state.warranties.map(function (item) {
+      return (
+        '<article class="pending-card">' +
+          "<strong>" + item.device + "</strong>" +
+          "<span>" + item.client + " · " + item.days + (item.days === 1 ? " día" : " días") + "</span>" +
+        "</article>"
+      );
+    }).join("");
+    $("parts-list").innerHTML = state.parts.map(function (item) {
+      return (
+        '<article class="pending-card">' +
+          "<strong>" + item.part + "</strong>" +
+          "<span>" + item.device + " · " + item.client + " · ETA " + item.eta + "</span>" +
+        "</article>"
+      );
+    }).join("");
   }
 
   function renderFutureDays() {
@@ -280,7 +342,7 @@
   function ringPositions(count, w, h) {
     const cx = w / 2;
     const cy = h / 2;
-    const radius = Math.max(86, Math.min(w, h) * 0.38);
+    const radius = Math.max(72, Math.min(w, h) * 0.36);
     const pts = [];
     for (let i = 0; i < count; i += 1) {
       const angle = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(count, 1);
@@ -295,37 +357,69 @@
   function renderNodes() {
     const stage = $("radar-stage");
     const rect = stage.getBoundingClientRect();
+    stage.classList.toggle("is-compact", rect.width > 0 && rect.width < 240);
     const items = radarCitas();
     const pts = ringPositions(items.length, rect.width, rect.height);
     $("radar-nodes").innerHTML = items.map(function (item, i) {
       const p = pts[i];
-      const color = item.paid ? "gold" : "mint";
+      const color = brandTone(item.device);
       return (
-        '<button type="button" class="cita-botcito' + (state.selectedCitaId === item.id ? " is-open" : "") + (item.paid ? " is-paid" : "") + '" data-cita="' + item.id + '" data-node="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i) + '">' +
+        '<button type="button" class="cita-botcito tone-' + color + (state.selectedCitaId === item.id ? " is-open" : "") + (item.paid ? " is-paid" : "") + '" data-cita="' + item.id + '" data-node="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i) + '">' +
           orbHtml(color, true) +
           "<b>" + item.device + "</b>" +
           '<i class="cita-badge">✓</i>' +
         "</button>"
       );
     }).join("");
+    window.requestAnimationFrame(drawFiberLinks);
+  }
+
+  function drawFiberLinks() {
+    const svg = $("fiber-links");
+    const row = document.querySelector(".arena-row");
+    if (!svg || !row) return;
+    const box = row.getBoundingClientRect();
+    if (box.width < 8 || box.height < 8) return;
+    svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
+    svg.innerHTML = state.appointments.map(function (item) {
+      const bot = document.querySelector('[data-cita="' + item.id + '"]');
+      const card = document.querySelector('[data-cita-card="' + item.id + '"]');
+      if (!bot || !card) return "";
+      const b = bot.getBoundingClientRect();
+      const c = card.getBoundingClientRect();
+      const x1 = b.left + b.width / 2 - box.left;
+      const y1 = b.top + b.height / 2 - box.top;
+      const leftSide = c.left < box.left + box.width / 2;
+      const x2 = (leftSide ? c.right : c.left) - box.left;
+      const y2 = c.top + c.height / 2 - box.top;
+      const mx = (x1 + x2) / 2;
+      const tone = brandTone(item.device);
+      return '<path class="fiber-link tone-' + tone + '" d="M' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '"/>';
+    }).join("");
+  }
+
+  function messageBotHtml(item, i) {
+    const m = mood(item);
+    const light = messageLight(item);
+    const color = m === "enojado" ? "coral" : m === "molesto" ? "orange" : "mint";
+    return (
+      '<button type="button" class="botcito' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-mood="' + m + '" data-light="' + light + '" style="' + idleVars(i + 3) + '">' +
+        orbHtml(color, true) +
+        "<b>" + item.device + "</b>" +
+        '<i class="wait-badge ' + light + '">' + formatWait(item) + "</i>" +
+        '<em class="channel-tag ' + item.channel + '">' + (item.channel === "tiktok" ? "TikTok" : "WhatsApp") + "</em>" +
+      "</button>"
+    );
   }
 
   function renderWhatsApp() {
     const items = pendingMessages();
-    $("wa-count").textContent = items.length + " pendientes";
-    $("wa-list").innerHTML = items.map(function (item, i) {
-      const m = mood(item);
-      const light = messageLight(item);
-      const color = m === "enojado" ? "coral" : m === "molesto" ? "orange" : "mint";
-      const channel = item.channel === "tiktok" ? "TikTok" : "WhatsApp";
-      return (
-        '<button type="button" class="botcito' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-mood="' + m + '" data-light="' + light + '" style="' + idleVars(i + 3) + '">' +
-          orbHtml(color, true) +
-          "<b>" + item.device + "</b>" +
-          '<em class="channel-tag ' + item.channel + '">' + channel + "</em>" +
-        "</button>"
-      );
-    }).join("") || '<p class="dim" style="padding:8px">No hay mensajes en espera.</p>';
+    const wa = items.filter(function (item) { return item.channel === "whatsapp"; });
+    const tt = items.filter(function (item) { return item.channel === "tiktok"; });
+    $("wa-count").textContent = wa.length + (wa.length === 1 ? " pendiente" : " pendientes");
+    $("tt-count").textContent = tt.length + (tt.length === 1 ? " pendiente" : " pendientes");
+    $("wa-list").innerHTML = wa.map(messageBotHtml).join("") || '<p class="dim" style="padding:8px">No hay mensajes de WhatsApp.</p>';
+    $("tt-list").innerHTML = tt.map(function (item, i) { return messageBotHtml(item, i + 4); }).join("") || '<p class="dim" style="padding:8px">No hay comentarios de TikTok.</p>';
   }
 
   function renderObjetivo() {
@@ -419,6 +513,8 @@
   }
 
   function renderAll() {
+    renderClientCards();
+    renderPendientes();
     renderFutureDays();
     renderNodes();
     renderWhatsApp();
@@ -519,6 +615,16 @@
     showBanner("¡REPARACIÓN COBRADA!", { tl: item.client, tr: item.device, bl: item.service, br: formatMxn(item.price) + " MXN" });
     renderAll();
     playHandYank(item.id);
+    pulseVault();
+  }
+
+  function pulseVault() {
+    const vault = $("caja-vault");
+    if (!vault) return;
+    vault.classList.remove("is-locking");
+    void vault.offsetWidth;
+    vault.classList.add("is-locking");
+    window.setTimeout(function () { vault.classList.remove("is-locking"); }, reduceMotion ? 80 : 1400);
   }
 
   function confirmWhatsApp(id) {
@@ -629,12 +735,30 @@
       });
     });
 
-    $("wa-list").addEventListener("click", function (event) {
+    function openMessage(event) {
       const btn = event.target.closest("[data-wa]");
       if (!btn) return;
       state.selectedWaId = btn.dataset.wa;
       renderWhatsApp();
       renderWaModal();
+    }
+    $("wa-list").addEventListener("click", openMessage);
+    $("tt-list").addEventListener("click", openMessage);
+
+    document.querySelector(".arena-row").addEventListener("click", function (event) {
+      const collectBtn = event.target.closest("[data-collect]");
+      if (collectBtn) {
+        collectCita(collectBtn.dataset.collect);
+        return;
+      }
+      const card = event.target.closest("[data-cita-card]");
+      if (!card) return;
+      state.selectedCitaId = card.dataset.citaCard;
+      state.reticleId = card.dataset.citaCard;
+      renderClientCards();
+      renderNodes();
+      renderCitaModal();
+      playHandYank(card.dataset.citaCard);
     });
 
     $("objetivo-list").addEventListener("click", function (event) {
@@ -664,6 +788,7 @@
       state.selectedWaId = null;
       $("wa-modal").hidden = true;
       renderWhatsApp();
+      renderWaModal();
     });
     $("wa-modal").addEventListener("click", function (event) {
       if (event.target === this) {

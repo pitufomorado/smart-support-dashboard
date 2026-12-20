@@ -14,9 +14,10 @@ Luego visita `http://localhost:8080`.
 
 ## Qué incluye
 
-- Arena circular con el monito de Smartphone Support, anillos estáticos y botcitos de las citas de hoy en el perímetro
-- Próximos días en pastillas que abren la lista de citas futuras
+- Arena circular con el monito de Smartphone Support, anillos estáticos y botcitos de las citas de hoy en el perímetro, coloreados por marca
+- Tarjetas de cliente junto a cada cita: nombre, teléfono, ventana, servicio, precio y Cobrar
+- Próximos días y Pendientes: garantías en curso y piezas encargadas
 - Mano holográfica que jala botcitos hacia el centro
-- WhatsApp y TikTok en espera con botcitos y semáforo suave: verde 0–4 h, ámbar 4–24 h, coral más de 24 h
-- Caja de Producción compacta y Objetivo Diario con barra de avance
+- Mensajes de WhatsApp y comentarios de TikTok en cajas separadas, con semáforo suave: verde 0–4 h, ámbar 4–24 h, coral más de 24 h
+- Caja Fuerte de producción con dial biométrico y odómetro, junto al Objetivo Diario
 - Garantía de 60 días, modo en vivo y banner de eventos del taller

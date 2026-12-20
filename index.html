@@ -57,7 +57,10 @@
 
     <main class="deck">
       <section class="panel nucleus" aria-label="Citas de hoy">
-        <div class="arena-wrap">
+        <div class="arena-row">
+          <svg class="fiber-links" id="fiber-links" aria-hidden="true"></svg>
+          <aside class="client-rail" id="client-rail-left" aria-label="Citas confirmadas"></aside>
+          <div class="arena-wrap">
           <div class="radar-stage" id="radar-stage">
             <canvas id="radar-canvas" aria-hidden="true"></canvas>
             <div class="radar-nodes" id="radar-nodes"></div>
@@ -88,34 +91,71 @@
             <canvas id="flight-canvas" aria-hidden="true"></canvas>
             <div class="flight-layer" id="flight-layer"></div>
           </div>
+          </div>
+          <aside class="client-rail" id="client-rail-right" aria-label="Citas confirmadas"></aside>
         </div>
+      </section>
 
-        <section class="future-strip" aria-label="Próximos días">
+      <section class="panel agenda-row" aria-label="Próximos días y pendientes">
+        <div class="future-strip" aria-label="Próximos días">
           <p class="future-kicker">Próximos días</p>
           <div class="day-pills" id="day-pills"></div>
           <div class="future-list" id="future-list" hidden></div>
-        </section>
+        </div>
+        <div class="pending-strip" aria-label="Pendientes">
+          <p class="future-kicker">Pendientes</p>
+          <div class="pending-cols">
+            <div>
+              <p class="pending-label">Garantías</p>
+              <div class="pending-list" id="warranty-list"></div>
+            </div>
+            <div>
+              <p class="pending-label">Piezas encargadas</p>
+              <div class="pending-list" id="parts-list"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="mid-row">
-        <article class="panel wa-strip" aria-label="WhatsApp y TikTok en espera">
+        <article class="panel wa-strip" aria-label="Mensajes de WhatsApp">
           <div class="panel-head compact">
             <div class="panel-title">
               <i class="title-dot green"></i>
-              <h2>WhatsApp y TikTok · mensajes en espera</h2>
+              <h2>WhatsApp · Mensajes en espera</h2>
               <span class="mono dim" id="wa-count">0 pendientes</span>
             </div>
             <span class="mono gold">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</span>
           </div>
           <div class="ops-list botcito-grid" id="wa-list"></div>
         </article>
+        <article class="panel wa-strip" aria-label="Mensajes y comentarios de TikTok">
+          <div class="panel-head compact">
+            <div class="panel-title">
+              <i class="title-dot green"></i>
+              <h2>TikTok · Mensajes y comentarios en espera</h2>
+              <span class="mono dim" id="tt-count">0 pendientes</span>
+            </div>
+            <span class="mono gold">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</span>
+          </div>
+          <div class="ops-list botcito-grid" id="tt-list"></div>
+        </article>
       </section>
 
       <section class="bottom-row">
-        <article class="panel caja" aria-label="Caja de Producción">
+        <article class="panel caja vault" id="caja-vault" aria-label="Caja de Producción">
+          <div class="vault-bolts" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <svg class="vault-dial" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="vault-ring outer" cx="60" cy="60" r="46"/>
+            <circle class="vault-ring mid" cx="60" cy="60" r="34"/>
+            <circle class="vault-ring inner" cx="60" cy="60" r="20"/>
+            <circle class="vault-hub" cx="60" cy="60" r="8"/>
+            <path class="vault-notch" d="M60 18v10M60 92v10M18 60h10M92 60h10"/>
+            <path class="vault-scan" d="M60 60 L60 22"/>
+          </svg>
           <div class="caja-body">
             <div class="caja-readout">
-              <p class="caja-kicker">Caja de Producción</p>
+              <p class="caja-kicker">Caja Fuerte · Producción</p>
               <div class="caja-mxn" id="caja-mxn" aria-live="polite"></div>
               <p class="caja-sub"><span class="green" id="caja-delta">+$0 cobrado hoy</span></p>
               <p class="mono dim" id="caja-meta">0 cobradas · horario 9:00–18:00</p>
