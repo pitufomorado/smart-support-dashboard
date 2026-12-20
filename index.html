@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090f" />
+  <title>Smartphone Support · Reparaciones a domicilio Qro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-green" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="42" height="42">
+          <rect x="16" y="8" width="32" height="48" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="32" cy="48" r="2.4" fill="currentColor"/>
+          <path d="M24 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">Querétaro · Servicio a domicilio</p>
+        <h1>Smartphone Support</h1>
+        <p class="brand-sub">Reparaciones a domicilio Qro</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="sample-tag">DATOS DE EJEMPLO / SIMULADOS</span>
+      <div class="clock-block">
+        <span class="clock-label">Hora Querétaro</span>
+        <strong id="live-clock">--:--</strong>
+        <span id="live-date" class="clock-date">—</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero-panel glass">
+      <div class="hero-copy">
+        <h2>Tablero de reparaciones</h2>
+        <p>Vista previa interactiva del taller: equipos en proceso, citas del día, mensajes pendientes y seguimiento por cliente. Todo corre en el navegador, sin servidor.</p>
+      </div>
+      <div class="sim-controls" role="group" aria-label="Simulación de tiempo">
+        <p class="sim-label">Simular avance de tiempo</p>
+        <div class="sim-buttons">
+          <button type="button" class="btn btn-ghost" data-advance="30">+30 min</button>
+          <button type="button" class="btn btn-ghost" data-advance="120">+2 h</button>
+          <button type="button" class="btn btn-ghost" data-advance="1440">+1 día</button>
+          <button type="button" class="btn btn-cyan" id="reset-sim">Reiniciar reloj</button>
+        </div>
+        <p class="sim-status" id="sim-status">Reloj en tiempo real</p>
+      </div>
+    </section>
+
+    <section class="counters" aria-label="Resumen del taller">
+      <article class="counter-card glass">
+        <span class="counter-label">Equipos activos</span>
+        <strong class="counter-value" data-counter="activos">0</strong>
+        <span class="counter-hint">sin contar listos</span>
+      </article>
+      <article class="counter-card glass light-verde">
+        <span class="counter-label">Semáforo verde</span>
+        <strong class="counter-value" data-counter="verde">0</strong>
+        <span class="counter-hint">menos de 24 h sin avance</span>
+      </article>
+      <article class="counter-card glass light-naranja">
+        <span class="counter-label">Semáforo naranja</span>
+        <strong class="counter-value" data-counter="naranja">0</strong>
+        <span class="counter-hint">más de 24 h sin avance</span>
+      </article>
+      <article class="counter-card glass light-rojo">
+        <span class="counter-label">Semáforo rojo</span>
+        <strong class="counter-value" data-counter="rojo">0</strong>
+        <span class="counter-hint">más de 48 h sin avance</span>
+      </article>
+      <article class="counter-card glass">
+        <span class="counter-label">Citas de hoy</span>
+        <strong class="counter-value" data-counter="citas">0</strong>
+        <span class="counter-hint">horario 9:00 a 18:00</span>
+      </article>
+      <article class="counter-card glass">
+        <span class="counter-label">Mensajes pendientes</span>
+        <strong class="counter-value" data-counter="mensajes">0</strong>
+        <span class="counter-hint">TikTok y WhatsApp</span>
+      </article>
+    </section>
+
+    <nav class="tabs glass" aria-label="Secciones del tablero">
+      <button type="button" class="tab is-active" data-tab="equipos">Equipos</button>
+      <button type="button" class="tab" data-tab="citas">Citas a domicilio</button>
+      <button type="button" class="tab" data-tab="mensajes">Mensajes</button>
+      <button type="button" class="tab" data-tab="clientes">Clientes</button>
+    </nav>
+
+    <section id="panel-equipos" class="panel is-active" data-panel="equipos">
+      <div class="section-head">
+        <div>
+          <h2>Equipos en reparación</h2>
+          <p>Cada tarjeta muestra la falla, la etapa, las horas sin avance y la garantía de 60 días.</p>
+        </div>
+        <p class="filter-count" id="equipos-count">0 equipos</p>
+      </div>
+
+      <div class="filters glass">
+        <div class="filter-group">
+          <span class="filter-title">Etapa</span>
+          <div class="chip-row" id="stage-filters">
+            <button type="button" class="chip is-active" data-stage="todas">Todas</button>
+            <button type="button" class="chip" data-stage="Diagnóstico">Diagnóstico</button>
+            <button type="button" class="chip" data-stage="En reparación">En reparación</button>
+            <button type="button" class="chip" data-stage="Esperando refacción">Esperando refacción</button>
+            <button type="button" class="chip" data-stage="Listo">Listo</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-title">Semáforo</span>
+          <div class="chip-row" id="light-filters">
+            <button type="button" class="chip is-active" data-light="todos">Todos</button>
+            <button type="button" class="chip chip-verde" data-light="verde">Verde</button>
+            <button type="button" class="chip chip-naranja" data-light="naranja">Naranja</button>
+            <button type="button" class="chip chip-rojo" data-light="rojo">Rojo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-grid" id="equipos-grid"></div>
+    </section>
+
+    <section id="panel-citas" class="panel" data-panel="citas" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Citas a domicilio de hoy</h2>
+          <p>Horario laboral de 9:00 a 18:00 en Querétaro. Ventanas, dirección, cliente, equipo y estado.</p>
+        </div>
+        <p class="filter-count" id="citas-count">0 citas</p>
+      </div>
+      <ol class="timeline" id="citas-list"></ol>
+    </section>
+
+    <section id="panel-mensajes" class="panel" data-panel="mensajes" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Mensajes pendientes</h2>
+          <p>TikTok <strong>@reparaiphone</strong> y WhatsApp. El botito cambia de color y expresión según el tiempo sin respuesta.</p>
+        </div>
+        <p class="filter-count" id="mensajes-count">0 pendientes</p>
+      </div>
+      <div class="filters glass">
+        <div class="filter-group">
+          <span class="filter-title">Canal</span>
+          <div class="chip-row" id="channel-filters">
+            <button type="button" class="chip is-active" data-channel="todos">Todos</button>
+            <button type="button" class="chip" data-channel="tiktok">TikTok</button>
+            <button type="button" class="chip" data-channel="whatsapp">WhatsApp</button>
+          </div>
+        </div>
+        <div class="mood-legend">
+          <span class="legend-item"><i class="dot verde"></i> Tranquilo · menos de 30 min</span>
+          <span class="legend-item"><i class="dot naranja"></i> Molesto · 30 min a 2 h</span>
+          <span class="legend-item"><i class="dot rojo"></i> Enojado · más de 2 h</span>
+        </div>
+      </div>
+      <div class="card-grid messages-grid" id="mensajes-grid"></div>
+    </section>
+
+    <section id="panel-clientes" class="panel" data-panel="clientes" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Seguimiento por cliente</h2>
+          <p>Nombre, lo que pidió, quién lo atiende y el paso obligatorio del proceso comercial de servicio.</p>
+        </div>
+        <p class="filter-count" id="clientes-count">0 clientes</p>
+      </div>
+      <div class="filters glass">
+        <div class="filter-group">
+          <span class="filter-title">Paso obligatorio</span>
+          <div class="chip-row" id="step-filters">
+            <button type="button" class="chip is-active" data-step="todos">Todos</button>
+            <button type="button" class="chip" data-step="Cotizado">Cotizado</button>
+            <button type="button" class="chip" data-step="Esperando respuesta">Esperando respuesta</button>
+            <button type="button" class="chip" data-step="Agendado">Agendado</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-grid" id="clientes-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Smartphone Support · Reparaciones a domicilio Qro · Vista previa local con datos simulados</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
