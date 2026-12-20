@@ -423,7 +423,7 @@
 
   function renderChamba(stats) {
     const score = stats.alertScore;
-    const level = !state.liveMode ? "estable" : score >= 70 ? "turbo" : score >= 38 ? "alerta" : "estable";
+    const level = score >= 70 ? "turbo" : score >= 38 ? "alerta" : "estable";
     const dial = document.getElementById("chamba-dial");
     dial.dataset.level = level;
     document.getElementById("chamba-arc").style.strokeDashoffset = String(CHAMBA_LENGTH - (CHAMBA_LENGTH * score) / 100);
@@ -791,9 +791,18 @@
         applyDeviceStage(item.id, nextStage(item.stage), document.getElementById("boss-bot"));
         return;
       }
+    } else if (manual) {
+      const urgent = state.devices.find(function (item) { return item.stage !== "Listo" && trafficLight(item) !== "verde"; })
+        || state.devices.find(function (item) { return item.stage !== "Listo"; });
+      if (urgent) {
+        applyDeviceStage(urgent.id, nextStage(urgent.stage), document.getElementById("boss-bot"));
+        return;
+      }
+      pulseOrbit("citas");
+      pushLog("Evento manual: el núcleo revisó las citas del día");
     } else {
       pulseOrbit(Math.random() > 0.5 ? "citas" : "equipos");
-      pushLog(manual ? "Evento manual: el núcleo revisó citas y equipos" : "Pulso en vivo del taller");
+      pushLog("Pulso en vivo del taller");
     }
     renderCounters();
     if (state.tab === "mensajes") renderMessages();
