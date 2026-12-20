@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0907" />
+  <meta name="theme-color" content="#0c1214" />
   <title>Smartphone Support · Reparaciones a domicilio Qro</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="stylesheet" href="styles.css" />
@@ -17,11 +17,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="28" height="28">
-            <rect x="18" y="8" width="28" height="48" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
-            <circle cx="32" cy="48" r="2.2" fill="currentColor"/>
-            <path d="M25 17h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          </svg>
+          <img src="assets/logo_jefe.png" alt="" width="28" height="28" />
         </div>
         <div class="brand-copy">
           <h1>Smartphone Support · Reparaciones a domicilio Qro</h1>
@@ -65,7 +61,7 @@
           <div class="panel-title">
             <i class="title-dot gold"></i>
             <h2>Núcleo del Taller</h2>
-            <span class="mono dim" id="nucleus-meta">1.2k pulsos · 18 equipos</span>
+            <span class="mono dim" id="nucleus-meta">1.2k pulsos · 5 citas</span>
           </div>
           <div class="brainwave" aria-hidden="true">
             <canvas id="brainwave-canvas"></canvas>
@@ -113,27 +109,33 @@
             <canvas id="radar-canvas" aria-hidden="true"></canvas>
             <div class="radar-nodes" id="radar-nodes"></div>
             <div class="radar-badges" id="radar-badges"></div>
-            <div class="boss-bot orb-bot" id="boss-bot" data-color="pearl" aria-hidden="true">
+            <div class="boss-bot" id="boss-bot">
               <div class="boss-ripple"></div>
               <div class="boss-ripple delay"></div>
-              <div class="orb-sphere">
-                <span class="orb-shine"></span>
-                <span class="orb-eye left"></span>
-                <span class="orb-eye right"></span>
+              <div class="boss-frame">
+                <img src="assets/logo_jefe.png" alt="JEFE · SMARTPHONE SUPPORT" />
               </div>
+              <span class="boss-caption">JEFE · SMARTPHONE SUPPORT</span>
             </div>
+            <svg class="boss-hand" id="boss-hand" viewBox="0 0 140 54" aria-hidden="true">
+              <defs>
+                <linearGradient id="handGlow" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#c9a6ff"/>
+                  <stop offset="55%" stop-color="#7af0ff"/>
+                  <stop offset="100%" stop-color="#f0c14b"/>
+                </linearGradient>
+              </defs>
+              <path class="hand-arm" d="M8 28 C 28 18, 48 16, 68 24" />
+              <g class="hand-palm">
+                <ellipse cx="86" cy="28" rx="16" ry="12"/>
+                <path d="M78 18c2-8 8-10 10-3"/>
+                <path d="M86 16c2-9 8-10 10-2"/>
+                <path d="M94 18c3-8 9-8 10-1"/>
+                <path d="M74 30c-6 2-8 8-2 10"/>
+              </g>
+            </svg>
             <canvas id="flight-canvas" aria-hidden="true"></canvas>
             <div class="flight-layer" id="flight-layer"></div>
-            <div class="inspect-card" id="inspect-card" hidden>
-              <p class="inspect-kicker">Nodo seleccionado</p>
-              <h3 id="inspect-title">—</h3>
-              <p class="mono" id="inspect-meta">—</p>
-              <p id="inspect-issue">—</p>
-              <div class="inspect-actions">
-                <button type="button" class="btn btn-green" id="inspect-advance">Avanzar etapa →</button>
-                <button type="button" class="btn btn-ghost" id="inspect-close">Cerrar</button>
-              </div>
-            </div>
           </div>
 
           <aside class="nucleus-right">
@@ -173,93 +175,102 @@
       </section>
 
       <section class="mid-row">
-        <article class="panel laser" aria-label="Clasificador Láser">
+        <article class="panel ops" aria-label="Equipos en taller">
           <div class="panel-head compact">
             <div class="panel-title">
               <i class="title-dot gold"></i>
-              <h2>Clasificador Láser</h2>
-              <span class="mono dim" id="laser-meta">0 en cola</span>
+              <h2>Equipos en taller</h2>
+              <span class="mono dim" id="ops-count">0 equipos</span>
             </div>
-            <span class="mono green" id="laser-passed">0 pasaron</span>
+            <span class="mono gold">garantía 60 días</span>
           </div>
-          <div class="laser-stage" id="laser-stage">
-            <canvas id="laser-canvas" aria-hidden="true"></canvas>
-            <div class="laser-bins" id="laser-bins"></div>
-          </div>
+          <div class="ops-list" id="ops-list"></div>
         </article>
 
-        <article class="panel ops" aria-label="Equipos, Citas y Mensajes">
+        <article class="panel wa-strip" aria-label="WhatsApp en espera">
           <div class="panel-head compact">
             <div class="panel-title">
               <i class="title-dot green"></i>
-              <h2>Equipos, Citas y Mensajes</h2>
-              <span class="mono dim" id="ops-count">0 abiertos</span>
+              <h2>WhatsApp · mensajes en espera</h2>
+              <span class="mono dim" id="wa-count">0 pendientes</span>
             </div>
-            <span class="mono gold" id="ops-side">garantía 60 días</span>
+            <span class="mono gold">verde 0–4 h · naranja 4–24 h · rojo &gt;24 h</span>
           </div>
-          <div class="ops-tabs" role="tablist" aria-label="Vistas del taller">
-            <button type="button" class="ops-tab is-active" data-ops-tab="equipos" role="tab" aria-selected="true">Equipos</button>
-            <button type="button" class="ops-tab" data-ops-tab="citas" role="tab" aria-selected="false">Citas domicilio</button>
-            <button type="button" class="ops-tab" data-ops-tab="mensajes" role="tab" aria-selected="false">Mensajes TikTok/WA</button>
-          </div>
-          <p class="msg-legend" id="msg-legend" hidden>Verde 0–4 h · Naranja 4–24 h · Rojo &gt;24 h</p>
-          <div class="ops-body" id="ops-body">
-            <div class="ops-list" id="ops-list"></div>
-            <aside class="client-ficha" id="client-ficha" hidden>
-              <p class="ficha-kicker">Ficha del cliente</p>
-              <h3 id="ficha-name">—</h3>
-              <dl class="ficha-grid">
-                <div><dt>Teléfono</dt><dd id="ficha-phone">—</dd></div>
-                <div><dt>Hora de la cita</dt><dd id="ficha-hora">—</dd></div>
-                <div><dt>Equipo</dt><dd id="ficha-device">—</dd></div>
-                <div><dt>La falla</dt><dd id="ficha-issue">—</dd></div>
-                <div><dt>Canal</dt><dd id="ficha-channel">—</dd></div>
-                <div><dt>Espera</dt><dd id="ficha-wait">—</dd></div>
-              </dl>
-              <div class="ficha-actions">
-                <button type="button" class="btn btn-vault" id="confirm-vault">Confirmar a Bóveda 🔒</button>
-                <button type="button" class="btn btn-ghost" id="ficha-close">Cerrar</button>
-              </div>
-            </aside>
-          </div>
-        </article>
-
-        <article class="panel boveda" id="boveda" aria-label="Bóveda del Día">
-          <div class="panel-head compact">
-            <div class="panel-title">
-              <span class="vault-lock" id="vault-lock" aria-hidden="true">🔒</span>
-              <h2>Bóveda del Día</h2>
-              <span class="mono dim" id="vault-count">0 citas</span>
-            </div>
-            <span class="mono vault-tag">citas confirmadas</span>
-          </div>
-          <ol class="vault-list" id="vault-list"></ol>
+          <div class="ops-list botcito-grid" id="wa-list"></div>
         </article>
       </section>
 
-      <section class="panel caja" aria-label="Caja / Producción Hoy">
-        <div class="caja-ticker" id="caja-ticker"></div>
-        <div class="caja-body">
-          <div class="caja-readout">
-            <p class="caja-kicker">Caja / Producción Hoy</p>
-            <div class="caja-mxn" id="caja-mxn" aria-live="polite"></div>
-            <div class="caja-mult" id="caja-mult">1.00×</div>
-            <p class="caja-sub"><span class="green" id="caja-delta">+$0 desde el arranque</span></p>
-            <p class="mono dim" id="caja-meta">0 reparaciones · 0 listas · horario 9:00–18:00</p>
-          </div>
-          <div class="caja-chart-wrap">
-            <canvas id="caja-chart" aria-label="Producción del día"></canvas>
-            <div class="caja-coins" aria-hidden="true">
-              <span></span><span></span><span></span>
+      <section class="bottom-row">
+        <article class="panel caja" aria-label="Caja de Producción">
+          <div class="caja-body">
+            <div class="caja-readout">
+              <p class="caja-kicker">Caja de Producción</p>
+              <div class="caja-mxn" id="caja-mxn" aria-live="polite"></div>
+              <p class="caja-sub"><span class="green" id="caja-delta">+$0 cobrado hoy</span></p>
+              <p class="mono dim" id="caja-meta">0 cobradas · horario 9:00–18:00</p>
             </div>
           </div>
-        </div>
+        </article>
+
+        <article class="panel objetivo" aria-label="Objetivo Diario">
+          <div class="panel-head compact">
+            <div class="panel-title">
+              <i class="title-dot green"></i>
+              <h2>Objetivo Diario</h2>
+              <span class="mono dim" id="objetivo-count">0 citas hoy</span>
+            </div>
+            <span class="mono gold" id="objetivo-pct">0%</span>
+          </div>
+          <ol class="objetivo-list" id="objetivo-list"></ol>
+          <div class="objetivo-foot">
+            <p>Objetivo del día <strong id="objetivo-total">$0</strong></p>
+            <p>Acumulado cobrado <strong id="objetivo-cobrado">$0</strong></p>
+            <div class="objetivo-bar" aria-hidden="true"><i id="objetivo-fill"></i></div>
+          </div>
+        </article>
       </section>
     </main>
 
     <footer class="site-footer">
       <p>Smartphone Support · Reparaciones a domicilio Qro · Garantía de 60 días · Servicio 9:00 a 18:00 · Vista previa con datos simulados</p>
     </footer>
+  </div>
+
+  <div class="modal-layer" id="cita-modal" hidden>
+    <div class="modal-card">
+      <p class="ficha-kicker">Cita confirmada del día</p>
+      <h3 id="cita-modal-device">—</h3>
+      <dl class="ficha-grid">
+        <div><dt>Cliente</dt><dd id="cita-modal-name">—</dd></div>
+        <div><dt>Teléfono</dt><dd id="cita-modal-phone">—</dd></div>
+        <div><dt>Hora</dt><dd id="cita-modal-hora">—</dd></div>
+        <div><dt>Servicio</dt><dd id="cita-modal-service">—</dd></div>
+        <div><dt>Precio</dt><dd id="cita-modal-price">—</dd></div>
+        <div><dt>Estado</dt><dd id="cita-modal-status">—</dd></div>
+      </dl>
+      <div class="ficha-actions">
+        <button type="button" class="btn btn-green" id="cita-collect">Cobrar reparación ✅</button>
+        <button type="button" class="btn btn-ghost" id="cita-modal-close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-layer" id="wa-modal" hidden>
+    <div class="modal-card wa-card">
+      <p class="ficha-kicker">WhatsApp · Mensaje en espera</p>
+      <h3 id="wa-modal-name">—</h3>
+      <p class="wa-comment" id="wa-modal-comment">—</p>
+      <dl class="ficha-grid">
+        <div><dt>Teléfono</dt><dd id="wa-modal-phone">—</dd></div>
+        <div><dt>Equipo</dt><dd id="wa-modal-device">—</dd></div>
+        <div><dt>Falla</dt><dd id="wa-modal-issue">—</dd></div>
+        <div><dt>Espera</dt><dd id="wa-modal-wait">—</dd></div>
+      </dl>
+      <div class="ficha-actions">
+        <button type="button" class="btn btn-green" id="wa-confirm">Confirmar cita de hoy</button>
+        <button type="button" class="btn btn-ghost" id="wa-modal-close">Cerrar</button>
+      </div>
+    </div>
   </div>
 
   <div class="event-overlay" id="event-overlay" hidden>
