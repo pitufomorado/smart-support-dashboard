@@ -16,7 +16,7 @@ Luego visita `http://localhost:8080`.
 
 - Arena circular con el monito de Smartphone Support, anillos estáticos y botcitos de las citas de hoy dentro del círculo; el halo exterior muestra próximos días, garantías y pendientes con pastillas compactas
 - Tarjetas de cliente de hoy apiladas a la izquierda del radar, con líneas de fibra y Cobrar
-- Zona en L a la derecha y abajo con botcitos flotantes de WhatsApp y TikTok; al tocar uno, el panel izquierdo muestra el mensaje, respuestas rápidas, envío simulado y Confirmar cita
+- Zona en L a la derecha y abajo con botcitos de WhatsApp y TikTok que recorren libremente el brazo vertical y el pie horizontal; al pasar el cursor o tocar uno se detiene, y el panel izquierdo muestra el mensaje, respuestas rápidas, envío simulado y Confirmar cita
 - Mano holográfica que jala hacia la arena el botcito de un mensaje confirmado, con insignia de reparación y destellos
 - Caja Fuerte de producción con dial biométrico y odómetro, junto a Esperando refacción: al conseguir la pieza el cliente sube al halo exterior, y Pasar a hoy lo mete al radar con su tarjeta y Cobrar
 - Garantía de 60 días, modo en vivo y banner de eventos del taller

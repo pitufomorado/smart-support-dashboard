@@ -524,8 +524,8 @@
     const portrait = window.innerWidth <= 900;
     const sideHalo = portrait || box.width > box.height * 1.2;
     const maxSize = sideHalo
-      ? Math.min(box.height - 28, box.width - (portrait ? 112 : 228), window.innerWidth >= 1280 ? 340 : 292)
-      : Math.min(box.width - 28, box.height - 156, 300);
+      ? Math.min(box.height - 20, box.width - (portrait ? 112 : 208), window.innerWidth >= 1280 ? 392 : 344)
+      : Math.min(box.width - 20, box.height - 132, 352);
     const size = Math.max(168, Math.floor(maxSize));
     stage.style.width = size + "px";
     stage.style.height = size + "px";
@@ -668,7 +668,7 @@
     const light = messageLight(item);
     const color = light === "rojo" ? "coral" : light === "naranja" ? "orange" : "mint";
     return (
-      '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-light="' + light + '" style="' + idleVars(i + 3) + '">' +
+      '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-light="' + light + '" data-mood="' + mood(item) + '" style="' + idleVars(i + 3) + '" aria-pressed="' + (state.selectedWaId === item.id ? "true" : "false") + '">' +
         orbHtml(color, true) +
         "<b>" + shortDeviceLabel(item.device) + " · " + channelShort(item.channel) + "</b>" +
       "</button>"
@@ -718,15 +718,316 @@
     }
   }
 
-  function renderWhatsApp() {
+  const waitRoam = {
+    bots: {},
+    hoverId: null,
+    focusId: null,
+    tapId: null,
+    tapUntil: 0,
+    raf: 0,
+    last: 0,
+    running: false,
+  };
+
+  function waitSpeed(item) {
+    const hours = waitHours(item);
+    if (hours > 24) return 46;
+    if (hours >= 4) return 32;
+    return 22;
+  }
+
+  function roamIsMobile() {
+    return window.innerWidth <= 900;
+  }
+
+  function measureWaitBounds() {
+    const zone = $("msg-lzone");
+    const roam = $("msg-l-roam");
+    if (!zone || !roam) return null;
+    const rect = roam.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 40) return null;
+    const pad = 8;
+    if (roamIsMobile()) {
+      return {
+        mobile: true,
+        w: rect.width,
+        h: rect.height,
+        box: { l: pad, t: pad, r: rect.width - pad, b: rect.height - pad },
+      };
+    }
+    const stage = $("command-stage");
+    const styles = getComputedStyle(stage);
+    const arm = parseFloat(styles.getPropertyValue("--l-arm")) || 236;
+    const foot = parseFloat(styles.getPropertyValue("--l-foot")) || 176;
+    const head = zone.querySelector(".msg-l-head");
+    const legend = zone.querySelector(".msg-l-legend");
+    let headerBottom = 10;
+    if (head) headerBottom = Math.max(headerBottom, head.getBoundingClientRect().bottom - rect.top + 4);
+    if (legend) headerBottom = Math.max(headerBottom, legend.getBoundingClientRect().bottom - rect.top + 4);
+    return {
+      mobile: false,
+      w: rect.width,
+      h: rect.height,
+      arm: {
+        l: Math.max(pad, rect.width - arm + pad),
+        t: Math.max(pad, headerBottom),
+        r: rect.width - pad,
+        b: rect.height - pad,
+      },
+      foot: {
+        l: pad,
+        t: Math.max(pad, rect.height - foot + pad),
+        r: rect.width - pad,
+        b: rect.height - pad,
+      },
+    };
+  }
+
+  function pointInRect(x, y, rect) {
+    return x >= rect.l && x <= rect.r && y >= rect.t && y <= rect.b;
+  }
+
+  function closestOnRect(x, y, rect) {
+    return {
+      x: Math.max(rect.l, Math.min(rect.r, x)),
+      y: Math.max(rect.t, Math.min(rect.b, y)),
+    };
+  }
+
+  function insetRect(rect, radius) {
+    return {
+      l: rect.l + radius,
+      t: rect.t + radius,
+      r: Math.max(rect.l + radius, rect.r - radius),
+      b: Math.max(rect.t + radius, rect.b - radius),
+    };
+  }
+
+  function allowedRects(bounds, radius) {
+    if (!bounds) return [];
+    if (bounds.mobile) return [insetRect(bounds.box, radius)];
+    return [insetRect(bounds.arm, radius), insetRect(bounds.foot, radius)];
+  }
+
+  function constrainToL(bot, bounds) {
+    const rects = allowedRects(bounds, bot.radius);
+    if (!rects.length) return false;
+    for (let i = 0; i < rects.length; i += 1) {
+      if (pointInRect(bot.x, bot.y, rects[i])) return false;
+    }
+    let best = closestOnRect(bot.x, bot.y, rects[0]);
+    let bestDist = (best.x - bot.x) * (best.x - bot.x) + (best.y - bot.y) * (best.y - bot.y);
+    let bestRect = rects[0];
+    for (let i = 1; i < rects.length; i += 1) {
+      const candidate = closestOnRect(bot.x, bot.y, rects[i]);
+      const dist = (candidate.x - bot.x) * (candidate.x - bot.x) + (candidate.y - bot.y) * (candidate.y - bot.y);
+      if (dist < bestDist) {
+        best = candidate;
+        bestDist = dist;
+        bestRect = rects[i];
+      }
+    }
+    const hitX = bot.x !== best.x;
+    const hitY = bot.y !== best.y;
+    bot.x = best.x;
+    bot.y = best.y;
+    if (hitX) bot.vx *= -0.72;
+    if (hitY) bot.vy *= -0.72;
+    if (!hitX && !hitY) {
+      if (Math.abs(bot.x - bestRect.l) < 0.6 || Math.abs(bot.x - bestRect.r) < 0.6) bot.vx *= -0.72;
+      if (Math.abs(bot.y - bestRect.t) < 0.6 || Math.abs(bot.y - bestRect.b) < 0.6) bot.vy *= -0.72;
+    }
+    bot.angle = Math.atan2(bot.vy, bot.vx);
+    return true;
+  }
+
+  function seedWaitBot(id, index, total, bounds) {
+    const item = state.messages.find(function (m) { return m.id === id; });
+    const rects = allowedRects(bounds, 34);
+    const pool = [];
+    rects.forEach(function (rect) {
+      const cols = Math.max(2, Math.floor((rect.r - rect.l) / 78));
+      const rows = Math.max(2, Math.floor((rect.b - rect.t) / 70));
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          pool.push({
+            x: rect.l + ((c + 0.5) / cols) * (rect.r - rect.l),
+            y: rect.t + ((r + 0.5) / rows) * (rect.b - rect.t),
+          });
+        }
+      }
+    });
+    const preferFoot = !bounds.mobile && rects.length > 1 && index % 2 === 1;
+    const regionPool = [];
+    const region = preferFoot ? rects[1] : rects[0];
+    const cols = Math.max(2, Math.floor((region.r - region.l) / 78));
+    const rows = Math.max(2, Math.floor((region.b - region.t) / 70));
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        regionPool.push({
+          x: region.l + ((c + 0.5) / cols) * (region.r - region.l),
+          y: region.t + ((r + 0.5) / rows) * (region.b - region.t),
+        });
+      }
+    }
+    const spot = regionPool.length
+      ? regionPool[Math.floor(index / 2) % regionPool.length]
+      : (pool.length ? pool[index % pool.length] : { x: (bounds.w || 80) * 0.7, y: (bounds.h || 80) * 0.4 });
+    const angle = (index / Math.max(total, 1)) * Math.PI * 2 + 0.4;
+    return {
+      id: id,
+      x: spot.x,
+      y: spot.y,
+      vx: Math.cos(angle) * 12,
+      vy: Math.sin(angle) * 12,
+      angle: angle,
+      turn: (index % 2 === 0 ? 1 : -1) * 0.55,
+      radius: 34,
+      bob: index * 0.7,
+      speed: item ? waitSpeed(item) : 24,
+    };
+  }
+
+  function applyWaitBotPose(bot, now, paused) {
+    const el = document.querySelector('[data-wa="' + bot.id + '"]');
+    if (!el) return;
+    const bob = reduceMotion || paused ? 0 : Math.sin(now / 420 + bot.bob) * 3.2;
+    const tilt = reduceMotion || paused ? 0 : Math.max(-9, Math.min(9, bot.vx * 0.18));
+    el.style.transform = "translate(" + (bot.x - el.offsetWidth / 2) + "px," + (bot.y - el.offsetHeight / 2 + bob) + "px) rotate(" + tilt + "deg)";
+    const gazeX = paused ? 0 : Math.max(-2.4, Math.min(2.4, bot.vx * 0.08));
+    const gazeY = paused ? 0 : Math.max(-2.2, Math.min(2.2, bot.vy * 0.08));
+    el.querySelectorAll(".orb-eye").forEach(function (eye) {
+      eye.style.transform = "translate(" + gazeX + "px," + gazeY + "px)";
+    });
+    el.classList.toggle("is-paused", !!paused);
+  }
+
+  function waitBotPaused(id) {
+    if (waitRoam.hoverId === id || waitRoam.focusId === id) return true;
+    return waitRoam.tapId === id && performance.now() < waitRoam.tapUntil;
+  }
+
+  function syncWaitBots() {
     const items = pendingMessages();
+    const roam = $("msg-l-roam");
+    if (!roam) return;
     $("msg-count").textContent = items.length + (items.length === 1 ? " pendiente" : " pendientes");
-    const footCount = Math.min(6, Math.max(0, items.length - 6));
-    const armItems = items.slice(0, items.length - footCount);
-    const footItems = items.slice(items.length - footCount);
-    $("msg-l-arm").innerHTML = armItems.map(messageBotHtml).join("") || '<p class="dim">Sin mensajes.</p>';
-    $("msg-l-foot").innerHTML = footItems.map(function (item, i) { return messageBotHtml(item, i + armItems.length); }).join("");
+    const keep = {};
+    items.forEach(function (item) { keep[item.id] = true; });
+    Object.keys(waitRoam.bots).forEach(function (id) {
+      if (!keep[id]) delete waitRoam.bots[id];
+    });
+    Array.prototype.slice.call(roam.querySelectorAll("[data-wa]")).forEach(function (el) {
+      if (!keep[el.dataset.wa]) el.remove();
+    });
+    const bounds = measureWaitBounds();
+    items.forEach(function (item, index) {
+      let el = roam.querySelector('[data-wa="' + item.id + '"]');
+      if (!el) {
+        roam.insertAdjacentHTML("beforeend", messageBotHtml(item, index));
+        el = roam.querySelector('[data-wa="' + item.id + '"]');
+      } else {
+        const light = messageLight(item);
+        const color = light === "rojo" ? "coral" : light === "naranja" ? "orange" : "mint";
+        el.dataset.light = light;
+        el.dataset.mood = mood(item);
+        el.classList.toggle("is-open", state.selectedWaId === item.id);
+        el.setAttribute("aria-pressed", state.selectedWaId === item.id ? "true" : "false");
+        const orb = el.querySelector(".orb-bot");
+        if (orb) orb.dataset.color = color;
+        const label = el.querySelector("b");
+        if (label) label.textContent = shortDeviceLabel(item.device) + " · " + channelShort(item.channel);
+      }
+      if (!waitRoam.bots[item.id] && bounds) {
+        waitRoam.bots[item.id] = seedWaitBot(item.id, index, items.length, bounds);
+      } else if (waitRoam.bots[item.id]) {
+        waitRoam.bots[item.id].speed = waitSpeed(item);
+        if (el) {
+          waitRoam.bots[item.id].radius = Math.max(30, Math.min(el.offsetWidth, el.offsetHeight) * 0.46);
+        }
+      }
+      if (waitRoam.bots[item.id] && bounds) constrainToL(waitRoam.bots[item.id], bounds);
+      if (waitRoam.bots[item.id]) applyWaitBotPose(waitRoam.bots[item.id], performance.now(), waitBotPaused(item.id) || reduceMotion);
+    });
+    if (!items.length) roam.innerHTML = '<p class="dim" style="padding:12px">Sin mensajes.</p>';
     renderReplyPanel();
+  }
+
+  function stepWaitRoam(now) {
+    const bounds = measureWaitBounds();
+    const ids = Object.keys(waitRoam.bots);
+    const dt = Math.min(0.034, Math.max(0.008, (now - (waitRoam.last || now)) / 1000));
+    waitRoam.last = now;
+    if (!bounds) return;
+    ids.forEach(function (id) {
+      const bot = waitRoam.bots[id];
+      const paused = waitBotPaused(id);
+      if (paused || reduceMotion) {
+        bot.vx *= 0.78;
+        bot.vy *= 0.78;
+      } else {
+        bot.angle += bot.turn * dt;
+        if (Math.random() < 0.55 * dt) bot.turn = (Math.random() - 0.5) * 1.8;
+        if (!bounds.mobile && Math.random() < 0.18 * dt) {
+          const rects = allowedRects(bounds, bot.radius);
+          const target = rects[Math.floor(Math.random() * rects.length)];
+          if (target) {
+            const tx = target.l + Math.random() * Math.max(8, target.r - target.l);
+            const ty = target.t + Math.random() * Math.max(8, target.b - target.t);
+            bot.angle = Math.atan2(ty - bot.y, tx - bot.x);
+          }
+        }
+        const desiredVx = Math.cos(bot.angle) * bot.speed;
+        const desiredVy = Math.sin(bot.angle) * bot.speed;
+        bot.vx += (desiredVx - bot.vx) * Math.min(1, 2.4 * dt);
+        bot.vy += (desiredVy - bot.vy) * Math.min(1, 2.4 * dt);
+        ids.forEach(function (otherId) {
+          if (otherId === id) return;
+          const other = waitRoam.bots[otherId];
+          const dx = bot.x - other.x;
+          const dy = bot.y - other.y;
+          const dist = Math.hypot(dx, dy) || 0.001;
+          const minDist = bot.radius + other.radius + 18;
+          if (dist < minDist) {
+            const overlap = minDist - dist;
+            bot.x += (dx / dist) * overlap * 0.28;
+            bot.y += (dy / dist) * overlap * 0.28;
+            const push = (overlap / minDist) * 64;
+            bot.vx += (dx / dist) * push * dt * 10;
+            bot.vy += (dy / dist) * push * dt * 10;
+          }
+        });
+        bot.x += bot.vx * dt;
+        bot.y += bot.vy * dt;
+        constrainToL(bot, bounds);
+      }
+      applyWaitBotPose(bot, now, paused);
+    });
+  }
+
+  function startWaitRoam() {
+    if (waitRoam.running) return;
+    waitRoam.running = true;
+    function loop(now) {
+      if (!reduceMotion) stepWaitRoam(now);
+      waitRoam.raf = window.requestAnimationFrame(loop);
+    }
+    if (reduceMotion) {
+      syncWaitBots();
+    } else {
+      waitRoam.raf = window.requestAnimationFrame(loop);
+    }
+    window.addEventListener("resize", function () {
+      const bounds = measureWaitBounds();
+      Object.keys(waitRoam.bots).forEach(function (id) {
+        if (bounds) constrainToL(waitRoam.bots[id], bounds);
+        applyWaitBotPose(waitRoam.bots[id], performance.now(), waitBotPaused(id) || reduceMotion);
+      });
+    });
+  }
+
+  function renderWhatsApp() {
+    syncWaitBots();
   }
 
   function ensureOdo(value) {
@@ -1184,6 +1485,34 @@
       renderWhatsApp();
     }
     $("msg-lzone").addEventListener("click", openMessage);
+    $("msg-l-roam").addEventListener("pointerover", function (event) {
+      const btn = event.target.closest("[data-wa]");
+      waitRoam.hoverId = btn ? btn.dataset.wa : null;
+    });
+    $("msg-l-roam").addEventListener("pointerout", function (event) {
+      const next = event.relatedTarget && event.relatedTarget.closest ? event.relatedTarget.closest("[data-wa]") : null;
+      if (!next) waitRoam.hoverId = null;
+    });
+    $("msg-l-roam").addEventListener("focusin", function (event) {
+      const btn = event.target.closest("[data-wa]");
+      waitRoam.focusId = btn ? btn.dataset.wa : null;
+    });
+    $("msg-l-roam").addEventListener("focusout", function (event) {
+      const next = event.relatedTarget && event.relatedTarget.closest ? event.relatedTarget.closest("[data-wa]") : null;
+      if (!next) waitRoam.focusId = null;
+    });
+    $("msg-l-roam").addEventListener("pointerdown", function (event) {
+      const btn = event.target.closest("[data-wa]");
+      if (!btn) return;
+      waitRoam.tapId = btn.dataset.wa;
+      waitRoam.tapUntil = performance.now() + 1400;
+    });
+    $("msg-l-roam").addEventListener("pointerup", function () {
+      waitRoam.tapUntil = performance.now() + 900;
+      window.setTimeout(function () {
+        if (performance.now() >= waitRoam.tapUntil) waitRoam.tapId = null;
+      }, 920);
+    });
     $("reply-chips").addEventListener("click", function (event) {
       const chip = event.target.closest("[data-reply-chip]");
       if (!chip) return;
@@ -1491,6 +1820,7 @@
   bind();
   renderAll();
   updateClock();
+  startWaitRoam();
   startLoops();
   window.setInterval(updateClock, 1000);
 })();
