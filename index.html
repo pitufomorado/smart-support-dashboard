@@ -51,7 +51,7 @@
           <span id="monitor-label">monitoreando...</span>
         </div>
         <button type="button" class="btn btn-gold is-on" id="live-toggle" aria-pressed="true">Modo en vivo</button>
-        <button type="button" class="btn btn-green" id="fire-event">Disparar evento</button>
+        <button type="button" class="btn btn-alta" id="nuevo-cliente" title="Alta manual">+ Nuevo cliente</button>
       </div>
     </header>
 
@@ -168,8 +168,109 @@
     </main>
 
     <footer class="site-footer">
-      <p>Smartphone Support · Reparaciones a domicilio Qro · Garantía de 60 días · Servicio 9:00 a 18:00 · Vista previa con datos simulados</p>
+      <p>Smartphone Support · Reparaciones a domicilio Qro · Garantía de 60 días · Servicio 9:00 a 18:00 · Vista previa con datos simulados
+        <button type="button" class="reset-demo" id="reset-demo" hidden>Restablecer demo</button>
+      </p>
     </footer>
+  </div>
+
+  <div class="modal-layer alta-layer" id="alta-modal" hidden>
+    <div class="modal-card alta-card" role="dialog" aria-modal="true" aria-labelledby="alta-title">
+      <button type="button" class="alta-close" id="alta-close" aria-label="Cerrar">×</button>
+      <p class="ficha-kicker">Alta manual</p>
+      <h3 id="alta-title">Nuevo cliente · Alta manual</h3>
+      <p class="alta-lead">Clientes que llegan por otro WhatsApp, llamada, referido, Plaza del Parque o fuera de la bandeja principal.</p>
+      <form id="alta-form" novalidate>
+        <label class="alta-field">
+          <span>Nombre del cliente</span>
+          <input id="alta-name" name="name" type="text" required maxlength="80" placeholder="Carlos Mendoza" autocomplete="name" />
+        </label>
+        <div class="alta-row">
+          <label class="alta-field">
+            <span>Teléfono <em>opcional</em></span>
+            <input id="alta-phone" name="phone" type="tel" maxlength="24" placeholder="442 123 4567" autocomplete="tel" />
+          </label>
+          <label class="alta-field">
+            <span>Origen</span>
+            <select id="alta-origin" name="origin">
+              <option>Otro WhatsApp</option>
+              <option>Llamada / Referido</option>
+              <option>Plaza del Parque</option>
+              <option>TikTok</option>
+              <option>Instagram</option>
+            </select>
+          </label>
+        </div>
+        <label class="alta-field">
+          <span>Equipo / modelo</span>
+          <input id="alta-device" name="device" type="text" required maxlength="60" placeholder="iPhone 15 Pro" />
+        </label>
+        <label class="alta-field">
+          <span>Qué necesita / reparación</span>
+          <input id="alta-service" name="service" type="text" required maxlength="80" placeholder="Cambio de pantalla" />
+        </label>
+        <label class="alta-field">
+          <span>Precio estimado (MXN) <em>opcional</em></span>
+          <input id="alta-price" name="price" type="number" min="0" step="50" placeholder="1800" inputmode="numeric" />
+        </label>
+        <fieldset class="alta-stage">
+          <legend>Dónde entra en el flujo</legend>
+          <label class="alta-stage-opt">
+            <input type="radio" name="stage" value="today" checked />
+            <span><b>Cita de hoy</b><small>Entra al radar de hoy con tarjeta y Cobrar</small></span>
+          </label>
+          <label class="alta-stage-opt">
+            <input type="radio" name="stage" value="halo" />
+            <span><b>Próximo día / Pendiente / Garantía</b><small>Queda en el halo exterior del radar</small></span>
+          </label>
+          <label class="alta-stage-opt">
+            <input type="radio" name="stage" value="part" />
+            <span><b>Esperando refacción</b><small>Tarjeta en la caja inferior, con el ciclo de 3 etapas</small></span>
+          </label>
+          <label class="alta-stage-opt">
+            <input type="radio" name="stage" value="message" />
+            <span><b>Mensaje en espera (Zona L)</b><small>Botcito libre en la zona L, listo para respuesta rápida</small></span>
+          </label>
+        </fieldset>
+        <div class="alta-extra" data-stage-extra="today">
+          <label class="alta-field">
+            <span>Ventana de disponibilidad</span>
+            <input id="alta-ventana" name="ventana" type="text" maxlength="32" placeholder="11:00 - 14:00" value="11:00 - 14:00" />
+          </label>
+        </div>
+        <div class="alta-extra" data-stage-extra="halo" hidden>
+          <div class="alta-pills" id="alta-halo-pills" role="group" aria-label="Día o etiqueta">
+            <button type="button" class="alta-pill is-on" data-halo-tag="Mañana">Mañana</button>
+            <button type="button" class="alta-pill" data-halo-tag="Mar 22">Mar 22</button>
+            <button type="button" class="alta-pill" data-halo-tag="Garantía">Garantía</button>
+            <button type="button" class="alta-pill" data-halo-tag="Pendiente">Pendiente</button>
+            <button type="button" class="alta-pill" data-halo-tag="custom">Otro día</button>
+          </div>
+          <label class="alta-field" id="alta-custom-wrap" hidden>
+            <span>Día personalizado</span>
+            <input id="alta-custom-day" name="customDay" type="text" maxlength="24" placeholder="Jue 24" />
+          </label>
+        </div>
+        <div class="alta-extra" data-stage-extra="part" hidden>
+          <label class="alta-field">
+            <span>Nota de la refacción</span>
+            <input id="alta-part-note" name="partNote" type="text" maxlength="90" placeholder="Pantalla OLED original · encargada" />
+          </label>
+        </div>
+        <div class="alta-extra" data-stage-extra="message" hidden>
+          <label class="alta-field">
+            <span>Mensaje del cliente <em>opcional</em></span>
+            <textarea id="alta-comment" name="comment" rows="2" maxlength="220" placeholder="Me urge el cambio de pantalla, ¿pueden pasar hoy?"></textarea>
+          </label>
+        </div>
+        <p class="alta-error" id="alta-error" hidden></p>
+        <div class="ficha-actions alta-actions">
+          <button type="submit" class="btn btn-green" id="alta-submit">Agregar cliente</button>
+          <button type="button" class="btn btn-ghost" id="alta-cancel">Cancelar</button>
+          <button type="button" class="reset-demo" id="alta-reset-demo" hidden>Restablecer demo</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div class="modal-layer" id="cita-modal" hidden>
