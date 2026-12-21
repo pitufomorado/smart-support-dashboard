@@ -53,6 +53,7 @@
   const state = {
     liveMode: true,
     selectedCitaId: null,
+    selectedFutureId: null,
     selectedWaId: null,
     streak: 6,
     mxn: 2000,
@@ -119,14 +120,18 @@
       },
     ],
     warranties: [
-      { device: "iPhone 12", client: "Patricia León", days: 4 },
-      { device: "Galaxy A32", client: "Miguel Ríos", days: 9 },
-      { device: "iPad 8", client: "Carmen Díaz", days: 12 },
+      { id: "gar-01", device: "iPhone 12", client: "Patricia León", phone: "442 190 2284", days: 4, note: "Pantalla con línea vertical a 4 días de la entrega." },
+      { id: "gar-02", device: "Galaxy A32", client: "Miguel Ríos", phone: "442 633 7712", days: 9, note: "El táctil falla en la esquina inferior. Garantía vigente." },
+      { id: "gar-03", device: "iPad 8", client: "Carmen Díaz", phone: "442 508 1196", days: 12, note: "El digitalizador volvió a perder toques. Revisar garantía." },
+    ],
+    pendientes: [
+      { id: "pen-01", device: "iPhone 14 Pro", client: "Sofía Rangel", phone: "442 288 4109", note: "Confirmar recolección después de las 16:00." },
+      { id: "pen-02", device: "Galaxy A15", client: "Héctor Luna", phone: "442 771 3048", note: "Espera llamada para reagendar el diagnóstico a domicilio." },
     ],
     parts: [
-      { part: "Pantalla OLED", device: "iPhone 14", client: "Hugo Salas", eta: "Mar 22" },
-      { part: "Centro de carga", device: "Redmi Note 11", client: "Lucía Ortega", eta: "Mié 23" },
-      { part: "Tapa trasera", device: "Galaxy S22", client: "Andrés Peña", eta: "Jue 24" },
+      { id: "part-01", part: "Pantalla OLED", device: "iPhone 14", client: "Hugo Salas", phone: "442 390 1182", eta: "Mar 22", dayId: "mar22", day: "Mar 22", ventana: "10:00 – 13:00", service: "Pantalla", price: 1800, note: "Quiere pantalla OLED · encargada" },
+      { id: "part-02", part: "Centro de carga", device: "Redmi Note 11", client: "Lucía Ortega", phone: "442 812 4490", eta: "Mié 23", dayId: "mie23", day: "Mié 23", ventana: "12:00 – 15:00", service: "Centro de carga", price: 1400, note: "Quiere centro de carga · buscando" },
+      { id: "part-03", part: "Tapa trasera", device: "Galaxy S22", client: "Andrés Peña", phone: "442 477 1163", eta: "Jue 24", dayId: "jue24", day: "Jue 24", ventana: "15:00 – 18:00", service: "Tapa", price: 1300, note: "Quiere tapa trasera · no se ha conseguido" },
     ],
     messages: [
       mensaje("wa-01", "whatsapp", "Paola Núñez", "442 267 8810", "Redmi Note 13 Pro+", "Pantalla", "Se me cayó el Redmi y la pantalla quedó estrellada. ¿Pueden pasar hoy?", 1.6),
@@ -199,7 +204,67 @@
   }
 
   function radarCitas() {
-    return state.appointments.slice(0, 8);
+    return state.appointments;
+  }
+
+  function haloItems() {
+    const items = [];
+    state.futureDays.forEach(function (day) {
+      day.citas.forEach(function (item) {
+        items.push({
+          id: item.id,
+          kind: "future",
+          badge: day.pill,
+          day: day.pill,
+          ventana: item.ventana,
+          client: item.client,
+          phone: item.phone,
+          device: item.device,
+          service: item.service,
+          price: item.price,
+          notes: "Cita confirmada · " + item.service + " · " + item.ventana,
+        });
+      });
+    });
+    state.warranties.forEach(function (item) {
+      items.push({
+        id: item.id,
+        kind: "garantia",
+        badge: "Garantía",
+        day: "Garantía",
+        ventana: item.days + (item.days === 1 ? " día" : " días"),
+        client: item.client,
+        phone: item.phone,
+        device: item.device,
+        service: "Garantía de 60 días",
+        price: null,
+        notes: item.note,
+      });
+    });
+    state.pendientes.forEach(function (item) {
+      items.push({
+        id: item.id,
+        kind: "pendiente",
+        badge: "Pendiente",
+        day: "Pendiente",
+        ventana: "Seguimiento",
+        client: item.client,
+        phone: item.phone,
+        device: item.device,
+        service: "Pendiente del taller",
+        price: null,
+        notes: item.note,
+      });
+    });
+    return items;
+  }
+
+  function shortDevice(name) {
+    return String(name || "")
+      .replace(" Pro Max", "")
+      .replace(" Pro+", "")
+      .replace(" Pro", "")
+      .replace(" Air 5", " Air");
   }
 
   function cobradoTotal() {
@@ -287,54 +352,124 @@
     $("client-rail-right").innerHTML = items.slice(mid).map(function (item, i) { return cardHtml(item, i + mid); }).join("");
   }
 
-  function renderPendientes() {
-    $("warranty-list").innerHTML = state.warranties.map(function (item) {
+  function renderPartsWait() {
+    const list = $("parts-wait-list");
+    if (!list) return;
+    $("parts-wait-count").textContent = state.parts.length + (state.parts.length === 1 ? " equipo" : " equipos");
+    list.innerHTML = state.parts.map(function (item) {
       return (
-        '<article class="pending-card">' +
-          "<strong>" + item.device + "</strong>" +
-          "<span>" + item.client + " · " + item.days + (item.days === 1 ? " día" : " días") + "</span>" +
+        '<article class="parts-wait-card" data-part="' + item.id + '">' +
+          "<strong>" + item.client + "</strong>" +
+          "<span>" + item.device + "</span>" +
+          "<em>" + item.note + "</em>" +
+          '<button type="button" class="btn btn-green" data-part-ready="' + item.id + '">Refacción conseguida</button>' +
         "</article>"
       );
-    }).join("");
-    $("parts-list").innerHTML = state.parts.map(function (item) {
-      return (
-        '<article class="pending-card">' +
-          "<strong>" + item.part + "</strong>" +
-          "<span>" + item.device + " · " + item.client + " · ETA " + item.eta + "</span>" +
-        "</article>"
-      );
-    }).join("");
+    }).join("") || '<p class="dim">No hay equipos esperando refacción.</p>';
   }
 
-  function renderFutureDays() {
-    $("day-pills").innerHTML = state.futureDays.map(function (day) {
-      const count = day.citas.length;
-      const label = day.pill + " · " + count + (count === 1 ? " cita" : " citas");
-      return (
-        '<button type="button" class="day-pill' + (state.selectedDayId === day.id ? " is-open" : "") + '" data-day="' + day.id + '" aria-expanded="' + (state.selectedDayId === day.id ? "true" : "false") + '">' +
-          label +
-        "</button>"
-      );
-    }).join("");
-    const day = state.futureDays.find(function (item) { return item.id === state.selectedDayId; });
-    const list = $("future-list");
+  function showToast(text) {
+    const toast = $("shop-toast");
+    if (!toast) return;
+    toast.hidden = false;
+    toast.textContent = text;
+    toast.classList.remove("is-on");
+    void toast.offsetWidth;
+    toast.classList.add("is-on");
+    window.setTimeout(function () {
+      toast.classList.remove("is-on");
+      toast.hidden = true;
+    }, reduceMotion ? 400 : 1800);
+  }
+
+  function ensureFutureDay(dayId, pill) {
+    let day = state.futureDays.find(function (item) { return item.id === dayId; });
     if (!day) {
-      list.hidden = true;
-      list.innerHTML = "";
-      return;
+      day = { id: dayId, pill: pill, citas: [] };
+      state.futureDays.push(day);
     }
-    list.hidden = false;
-    list.innerHTML = day.citas.map(function (item) {
-      return (
-        '<article class="future-card">' +
-          "<strong>" + item.device + "</strong>" +
-          "<span>" + item.client + "</span>" +
-          "<span>" + item.phone + "</span>" +
-          "<span>" + item.ventana + "</span>" +
-          "<span>" + item.service + " · " + formatMxn(item.price) + "</span>" +
-        "</article>"
-      );
-    }).join("");
+    return day;
+  }
+
+  function promotePart(id) {
+    const index = state.parts.findIndex(function (item) { return item.id === id; });
+    if (index < 0) return;
+    const item = state.parts[index];
+    state.parts.splice(index, 1);
+    const day = ensureFutureDay(item.dayId, item.day);
+    const citaId = "fut-" + item.id;
+    day.citas.push(cita(citaId, item.ventana, item.client, item.phone, item.device, item.service, item.price, false));
+    pushLog("Refacción conseguida · " + item.client + " · " + item.part);
+    renderAll();
+    showToast("Refacción conseguida · " + item.client + " pasa al halo de " + item.day);
+    window.requestAnimationFrame(function () {
+      const bot = document.querySelector('[data-future="' + citaId + '"]');
+      if (bot) {
+        bot.classList.add("is-promoted");
+        window.setTimeout(function () { bot.classList.remove("is-promoted"); }, 1200);
+      }
+    });
+  }
+
+  function takeHaloItem(id) {
+    for (let d = 0; d < state.futureDays.length; d += 1) {
+      const day = state.futureDays[d];
+      const idx = day.citas.findIndex(function (item) { return item.id === id; });
+      if (idx >= 0) {
+        const item = day.citas[idx];
+        day.citas.splice(idx, 1);
+        return {
+          client: item.client,
+          phone: item.phone,
+          device: item.device,
+          service: item.service,
+          price: item.price,
+          ventana: item.ventana,
+        };
+      }
+    }
+    const gIdx = state.warranties.findIndex(function (item) { return item.id === id; });
+    if (gIdx >= 0) {
+      const item = state.warranties[gIdx];
+      state.warranties.splice(gIdx, 1);
+      return {
+        client: item.client,
+        phone: item.phone,
+        device: item.device,
+        service: "Garantía",
+        price: 0,
+        ventana: "09:00 – 12:00",
+      };
+    }
+    const pIdx = state.pendientes.findIndex(function (item) { return item.id === id; });
+    if (pIdx >= 0) {
+      const item = state.pendientes[pIdx];
+      state.pendientes.splice(pIdx, 1);
+      return {
+        client: item.client,
+        phone: item.phone,
+        device: item.device,
+        service: "Diagnóstico",
+        price: 0,
+        ventana: "10:00 – 13:00",
+      };
+    }
+    return null;
+  }
+
+  function promoteHaloToToday(id) {
+    const item = takeHaloItem(id);
+    if (!item) return;
+    const newId = "cita-" + id;
+    const ventana = ["09:00 – 12:00", "10:00 – 13:00", "12:00 – 15:00", "14:00 – 17:00", "15:00 – 18:00"][state.appointments.length % 5];
+    state.appointments.push(cita(newId, item.ventana || ventana, item.client, item.phone, item.device, item.service, item.price || SERVICE_PRICE[item.service] || 1500, false));
+    closeFuturePopover();
+    pushLog("Pasó a hoy · " + item.client + " · " + item.device);
+    renderAll();
+    showToast(item.client + " ya está en las citas de hoy");
+    window.requestAnimationFrame(function () {
+      playHandYank(newId);
+    });
   }
 
   function ringPositions(count, w, h) {
@@ -369,7 +504,125 @@
         "</button>"
       );
     }).join("");
-    window.requestAnimationFrame(drawFiberLinks);
+    window.requestAnimationFrame(function () {
+      drawFiberLinks();
+      renderFutureHalo();
+    });
+  }
+
+  function fitRadarStage() {
+    const wrap = $("arena-wrap");
+    const stage = $("radar-stage");
+    if (!wrap || !stage) return;
+    const box = wrap.getBoundingClientRect();
+    if (box.width < 40 || box.height < 40) return;
+    const portrait = window.innerWidth <= 900;
+    const halo = portrait ? 52 : 86;
+    const maxSize = portrait
+      ? Math.min(box.width - halo * 2, 300)
+      : Math.min(box.width - 16, box.height - halo * 2, window.innerWidth >= 1280 ? 276 : 260);
+    const size = Math.max(220, Math.floor(maxSize));
+    stage.style.width = size + "px";
+    stage.style.height = size + "px";
+  }
+
+  function haloPositions(count, wrapW, wrapH, radarSize) {
+    const cx = wrapW / 2;
+    const cy = wrapH / 2;
+    const portrait = window.innerWidth <= 900;
+    const pts = [];
+    if (portrait) {
+      const leftCount = Math.ceil(count / 2);
+      const rightCount = count - leftCount;
+      const sideX = Math.max(36, cx - radarSize / 2 - 42);
+      const rightX = Math.min(wrapW - 36, cx + radarSize / 2 + 42);
+      function stack(n, x) {
+        for (let i = 0; i < n; i += 1) {
+          const t = n === 1 ? 0.5 : i / (n - 1);
+          pts.push({ x: x, y: 28 + t * Math.max(80, wrapH - 56) });
+        }
+      }
+      stack(leftCount, sideX);
+      stack(rightCount, rightX);
+      return pts;
+    }
+    const topCount = Math.ceil(count / 2);
+    const bottomCount = count - topCount;
+    const radius = radarSize / 2 + 48;
+    function arc(n, startDeg, endDeg) {
+      for (let i = 0; i < n; i += 1) {
+        const t = n === 1 ? 0.5 : (i + 0.5) / n;
+        const deg = startDeg + (endDeg - startDeg) * t;
+        const rad = (deg * Math.PI) / 180;
+        pts.push({
+          x: cx + Math.cos(rad) * radius,
+          y: cy + Math.sin(rad) * radius,
+        });
+      }
+    }
+    arc(topCount, 206, 334);
+    arc(bottomCount, 26, 154);
+    return pts;
+  }
+
+  function renderFutureHalo() {
+    const wrap = $("arena-wrap");
+    const halo = $("future-halo");
+    const stage = $("radar-stage");
+    if (!wrap || !halo || !stage) return;
+    const wrapBox = wrap.getBoundingClientRect();
+    const radarBox = stage.getBoundingClientRect();
+    const items = haloItems();
+    const pts = haloPositions(items.length, wrapBox.width, wrapBox.height, radarBox.width);
+    halo.innerHTML = items.map(function (item, i) {
+      const p = pts[i] || { x: wrapBox.width / 2, y: 24 };
+      const color = brandTone(item.device);
+      return (
+        '<button type="button" class="future-botcito kind-' + item.kind + " tone-" + color + (state.selectedFutureId === item.id ? " is-open" : "") + '" data-future="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i + 8) + '">' +
+          orbHtml(color, true) +
+          '<span class="future-pill">' + item.badge + "</span>" +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function findFutureCita(id) {
+    return haloItems().find(function (item) { return item.id === id; }) || null;
+  }
+
+  function closeFuturePopover() {
+    state.selectedFutureId = null;
+    const pop = $("future-popover");
+    if (pop) pop.hidden = true;
+    document.querySelectorAll(".future-botcito.is-open").forEach(function (el) {
+      el.classList.remove("is-open");
+    });
+  }
+
+  function openFuturePopover(id, anchor) {
+    const item = findFutureCita(id);
+    const pop = $("future-popover");
+    if (!item || !pop) return;
+    state.selectedFutureId = id;
+    state.selectedCitaId = null;
+    state.citaModalVisible = false;
+    $("cita-modal").hidden = true;
+    pop.hidden = false;
+    $("future-pop-kicker").textContent = item.badge + (item.kind === "future" ? " · Cita confirmada" : " · Seguimiento");
+    $("future-pop-device").textContent = item.device;
+    $("future-pop-name").textContent = item.client;
+    $("future-pop-when").textContent = item.kind === "future" ? item.day + " · " + item.ventana : item.ventana;
+    $("future-pop-equipo").textContent = item.device;
+    $("future-pop-service").textContent = item.service;
+    $("future-pop-price").textContent = item.price == null ? "—" : formatMxn(item.price) + " MXN";
+    $("future-pop-notes").textContent = item.notes || "—";
+    const box = (anchor || document.querySelector('[data-future="' + id + '"]')).getBoundingClientRect();
+    const width = 248;
+    const left = Math.min(window.innerWidth - width - 12, Math.max(12, box.left + box.width / 2 - width / 2));
+    const top = Math.min(window.innerHeight - 210, Math.max(12, box.bottom + 8));
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+    renderFutureHalo();
   }
 
   function drawFiberLinks() {
@@ -491,8 +744,8 @@
 
   function renderAll() {
     renderClientCards();
-    renderPendientes();
-    renderFutureDays();
+    renderPartsWait();
+    fitRadarStage();
     renderNodes();
     renderWhatsApp();
     renderCaja();
@@ -836,9 +1089,36 @@
       this.textContent = state.soundOn ? "♪" : "∅";
     });
 
+    $("future-halo").addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-future]");
+      if (!btn) return;
+      event.stopPropagation();
+      if (state.selectedFutureId === btn.dataset.future) {
+        closeFuturePopover();
+        return;
+      }
+      openFuturePopover(btn.dataset.future, btn);
+    });
+    $("future-pop-close").addEventListener("click", function () {
+      closeFuturePopover();
+    });
+    $("future-pop-today").addEventListener("click", function () {
+      if (state.selectedFutureId) promoteHaloToToday(state.selectedFutureId);
+    });
+    $("parts-wait-list").addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-part-ready]");
+      if (btn) promotePart(btn.dataset.partReady);
+    });
+    document.addEventListener("click", function (event) {
+      if (!state.selectedFutureId) return;
+      if (event.target.closest("#future-popover") || event.target.closest("[data-future]")) return;
+      closeFuturePopover();
+    });
+
     $("radar-nodes").addEventListener("click", function (event) {
       const btn = event.target.closest("[data-cita]");
       if (!btn) return;
+      closeFuturePopover();
       state.selectedCitaId = btn.dataset.cita;
       state.reticleId = btn.dataset.cita;
       state.citaModalVisible = false;
@@ -851,16 +1131,6 @@
           renderCitaModal();
         }
       }, reduceMotion ? 0 : 980);
-    });
-
-    $("day-pills").addEventListener("click", function (event) {
-      const btn = event.target.closest("[data-day]");
-      if (!btn) return;
-      state.selectedDayId = state.selectedDayId === btn.dataset.day ? null : btn.dataset.day;
-      renderFutureDays();
-      window.requestAnimationFrame(function () {
-        window.dispatchEvent(new Event("resize"));
-      });
     });
 
     function openMessage(event) {
@@ -952,6 +1222,7 @@
     function resize() {
       bg.width = window.innerWidth;
       bg.height = window.innerHeight;
+      fitRadarStage();
       const stage = $("radar-stage").getBoundingClientRect();
       fitCanvas(radar, stage.width, stage.height);
       fitCanvas(flight, stage.width, stage.height);

@@ -60,7 +60,8 @@
         <div class="arena-row">
           <svg class="fiber-links" id="fiber-links" aria-hidden="true"></svg>
           <aside class="client-rail" id="client-rail-left" aria-label="Citas confirmadas"></aside>
-          <div class="arena-wrap">
+          <div class="arena-wrap" id="arena-wrap">
+          <div class="future-halo" id="future-halo" aria-label="Citas de próximos días, garantías y pendientes"></div>
           <div class="radar-stage" id="radar-stage">
             <canvas id="radar-canvas" aria-hidden="true"></canvas>
             <div class="radar-nodes" id="radar-nodes"></div>
@@ -147,23 +148,12 @@
           </div>
         </article>
 
-        <section class="panel pending-bar" aria-label="Pendientes">
-          <p class="future-kicker">Pendientes</p>
-          <div class="pending-cols">
-            <div>
-              <p class="pending-label">Garantías</p>
-              <div class="pending-list" id="warranty-list"></div>
-            </div>
-            <div>
-              <p class="pending-label">Piezas encargadas</p>
-              <div class="pending-list" id="parts-list"></div>
-            </div>
-            <div>
-              <p class="pending-label">Próximos días</p>
-              <div class="day-pills" id="day-pills"></div>
-              <div class="future-list" id="future-list" hidden></div>
-            </div>
+        <section class="panel parts-wait" aria-label="Esperando refacción">
+          <div class="parts-wait-head">
+            <p class="future-kicker">Esperando refacción</p>
+            <span class="mono dim" id="parts-wait-count">0 equipos</span>
           </div>
+          <div class="parts-wait-list" id="parts-wait-list"></div>
         </section>
       </section>
     </main>
@@ -191,6 +181,25 @@
       </div>
     </div>
   </div>
+
+  <div class="future-popover" id="future-popover" hidden>
+    <p class="ficha-kicker" id="future-pop-kicker">Cita confirmada</p>
+    <h3 id="future-pop-device">—</h3>
+    <dl class="ficha-grid">
+      <div><dt>Cliente</dt><dd id="future-pop-name">—</dd></div>
+      <div><dt>Día / ventana</dt><dd id="future-pop-when">—</dd></div>
+      <div><dt>Equipo</dt><dd id="future-pop-equipo">—</dd></div>
+      <div><dt>Servicio</dt><dd id="future-pop-service">—</dd></div>
+      <div><dt>Precio</dt><dd id="future-pop-price">—</dd></div>
+      <div class="future-pop-notes"><dt>Notas</dt><dd id="future-pop-notes">—</dd></div>
+    </dl>
+    <div class="ficha-actions">
+      <button type="button" class="btn btn-green" id="future-pop-today">Pasar a hoy</button>
+      <button type="button" class="btn btn-ghost" id="future-pop-close">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="shop-toast" id="shop-toast" hidden></div>
 
   <div class="modal-layer" id="wa-modal" hidden>
     <div class="modal-card wa-card">
