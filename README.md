@@ -16,8 +16,7 @@ Luego visita `http://localhost:8080`.
 
 - Arena circular con el monito de Smartphone Support, anillos estáticos y botcitos de las citas de hoy en el perímetro, coloreados por marca
 - Tarjetas de cliente junto a cada cita: nombre, teléfono, ventana, servicio, precio y Cobrar
-- Próximos días y Pendientes: garantías en curso y piezas encargadas
-- Mano holográfica que jala botcitos hacia el centro
-- Mensajes de WhatsApp y comentarios de TikTok en cajas separadas, con semáforo suave: verde 0–4 h, ámbar 4–24 h, coral más de 24 h
-- Caja Fuerte de producción con dial biométrico y odómetro, junto al Objetivo Diario
+- Mensajes de WhatsApp y comentarios de TikTok en cajas separadas, con botcitos redondos que brincan y semáforo suave: verde 0–4 h, ámbar 4–24 h, coral más de 24 h
+- Mano holográfica que jala hacia la arena el botcito de un mensaje confirmado, con insignia de reparación y destellos
+- Caja Fuerte de producción con dial biométrico y odómetro, junto al panel de Pendientes: Garantías, Piezas encargadas y Próximos días
 - Garantía de 60 días, modo en vivo y banner de eventos del taller

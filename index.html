@@ -70,6 +70,10 @@
               <div class="boss-frame">
                 <img src="assets/logo_jefe.png" alt="Monito de Smartphone Support" />
               </div>
+              <div class="repair-badge" id="repair-badge" hidden>
+                <span id="repair-badge-label">iPhone</span>
+                <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+              </div>
             </div>
             <svg class="boss-hand" id="boss-hand" viewBox="0 0 140 54" aria-hidden="true">
               <defs>
@@ -93,27 +97,6 @@
           </div>
           </div>
           <aside class="client-rail" id="client-rail-right" aria-label="Citas confirmadas"></aside>
-        </div>
-      </section>
-
-      <section class="panel agenda-row" aria-label="Próximos días y pendientes">
-        <div class="future-strip" aria-label="Próximos días">
-          <p class="future-kicker">Próximos días</p>
-          <div class="day-pills" id="day-pills"></div>
-          <div class="future-list" id="future-list" hidden></div>
-        </div>
-        <div class="pending-strip" aria-label="Pendientes">
-          <p class="future-kicker">Pendientes</p>
-          <div class="pending-cols">
-            <div>
-              <p class="pending-label">Garantías</p>
-              <div class="pending-list" id="warranty-list"></div>
-            </div>
-            <div>
-              <p class="pending-label">Piezas encargadas</p>
-              <div class="pending-list" id="parts-list"></div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -145,6 +128,7 @@
       <section class="bottom-row">
         <article class="panel caja vault" id="caja-vault" aria-label="Caja de Producción">
           <div class="vault-bolts" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true" title="Sonido de la caja">♪</button>
           <svg class="vault-dial" viewBox="0 0 120 120" aria-hidden="true">
             <circle class="vault-ring outer" cx="60" cy="60" r="46"/>
             <circle class="vault-ring mid" cx="60" cy="60" r="34"/>
@@ -163,22 +147,24 @@
           </div>
         </article>
 
-        <article class="panel objetivo" aria-label="Objetivo Diario">
-          <div class="panel-head compact">
-            <div class="panel-title">
-              <i class="title-dot green"></i>
-              <h2>Objetivo Diario</h2>
-              <span class="mono dim" id="objetivo-count">0 citas hoy</span>
+        <section class="panel pending-bar" aria-label="Pendientes">
+          <p class="future-kicker">Pendientes</p>
+          <div class="pending-cols">
+            <div>
+              <p class="pending-label">Garantías</p>
+              <div class="pending-list" id="warranty-list"></div>
             </div>
-            <span class="mono gold" id="objetivo-pct">0%</span>
+            <div>
+              <p class="pending-label">Piezas encargadas</p>
+              <div class="pending-list" id="parts-list"></div>
+            </div>
+            <div>
+              <p class="pending-label">Próximos días</p>
+              <div class="day-pills" id="day-pills"></div>
+              <div class="future-list" id="future-list" hidden></div>
+            </div>
           </div>
-          <ol class="objetivo-list" id="objetivo-list"></ol>
-          <div class="objetivo-foot">
-            <p>Objetivo del día <strong id="objetivo-total">$0</strong></p>
-            <p>Acumulado cobrado <strong id="objetivo-cobrado">$0</strong></p>
-            <div class="objetivo-bar" aria-hidden="true"><i id="objetivo-fill"></i></div>
-          </div>
-        </article>
+        </section>
       </section>
     </main>
 

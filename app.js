@@ -63,6 +63,8 @@
     mesaDirty: true,
     reticleId: "cita-01",
     yankLock: false,
+    citaModalVisible: false,
+    soundOn: true,
     log: [],
     latency: Array.from({ length: 24 }, function () { return 8 + Math.random() * 18; }),
     load: [
@@ -198,10 +200,6 @@
 
   function radarCitas() {
     return state.appointments.slice(0, 8);
-  }
-
-  function objetivoTotal() {
-    return state.appointments.reduce(function (sum, item) { return sum + item.price; }, 0);
   }
 
   function cobradoTotal() {
@@ -394,7 +392,8 @@
       const y2 = c.top + c.height / 2 - box.top;
       const mx = (x1 + x2) / 2;
       const tone = brandTone(item.device);
-      return '<path class="fiber-link tone-' + tone + '" d="M' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '"/>';
+      const d = "M" + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2;
+      return '<path class="fiber-glow tone-' + tone + '" d="' + d + '"/><path class="fiber-link tone-' + tone + '" d="' + d + '"/>';
     }).join("");
   }
 
@@ -420,28 +419,6 @@
     $("tt-count").textContent = tt.length + (tt.length === 1 ? " pendiente" : " pendientes");
     $("wa-list").innerHTML = wa.map(messageBotHtml).join("") || '<p class="dim" style="padding:8px">No hay mensajes de WhatsApp.</p>';
     $("tt-list").innerHTML = tt.map(function (item, i) { return messageBotHtml(item, i + 4); }).join("") || '<p class="dim" style="padding:8px">No hay comentarios de TikTok.</p>';
-  }
-
-  function renderObjetivo() {
-    const total = objetivoTotal();
-    const cobrado = cobradoTotal();
-    const pct = total ? Math.round((cobrado / total) * 100) : 0;
-    $("objetivo-count").textContent = state.appointments.length + (state.appointments.length === 1 ? " cita hoy" : " citas hoy");
-    $("objetivo-total").textContent = formatMxn(total) + " MXN";
-    $("objetivo-cobrado").textContent = formatMxn(cobrado) + " MXN";
-    $("objetivo-pct").textContent = pct + "%";
-    $("objetivo-fill").style.width = pct + "%";
-    $("objetivo-list").innerHTML = state.appointments.map(function (item) {
-      return (
-        '<li class="' + (item.paid ? "is-paid" : "") + '">' +
-          "<span>" + item.device + " · " + item.service + "</span>" +
-          "<b>" + formatMxn(item.price) + "</b>" +
-          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + item.id + '"' + (item.paid ? " disabled" : "") + ">" +
-            (item.paid ? "Cobrado" : "Cobrar") +
-          "</button>" +
-        "</li>"
-      );
-    }).join("");
   }
 
   function ensureOdo(value) {
@@ -478,7 +455,7 @@
   function renderCitaModal() {
     const item = state.appointments.find(function (c) { return c.id === state.selectedCitaId; });
     const modal = $("cita-modal");
-    if (!item) {
+    if (!item || !state.citaModalVisible) {
       modal.hidden = true;
       return;
     }
@@ -518,7 +495,6 @@
     renderFutureDays();
     renderNodes();
     renderWhatsApp();
-    renderObjetivo();
     renderCaja();
     renderCitaModal();
     renderWaModal();
@@ -596,12 +572,34 @@
     void hand.offsetWidth;
     hand.classList.add("is-yanking");
     target.classList.add("is-yanked");
+    showRepairBadge(citaId);
     state.yankLock = true;
     window.setTimeout(function () {
       hand.classList.remove("is-yanking");
       target.classList.remove("is-yanked");
+      hideRepairBadge();
       state.yankLock = false;
     }, reduceMotion ? 80 : 1100);
+  }
+
+  function showRepairBadge(citaId) {
+    const item = state.appointments.find(function (c) { return c.id === citaId; });
+    const badge = $("repair-badge");
+    if (!item || !badge) return;
+    const tablet = /ipad/i.test(item.device);
+    badge.hidden = false;
+    badge.classList.toggle("is-tablet", tablet);
+    badge.classList.remove("is-repairing");
+    void badge.offsetWidth;
+    badge.classList.add("is-repairing");
+    $("repair-badge-label").textContent = tablet ? "iPad" : "Phone";
+  }
+
+  function hideRepairBadge() {
+    const badge = $("repair-badge");
+    if (!badge) return;
+    badge.hidden = true;
+    badge.classList.remove("is-repairing");
   }
 
   function collectCita(id) {
@@ -612,10 +610,74 @@
     state.streak += 1;
     pushLog("Cobrado " + item.device + " · " + item.service + " · " + formatMxn(item.price));
     launchBot("caja", "+" + formatMxn(item.price), nodeCenter(item.id));
-    showBanner("¡REPARACIÓN COBRADA!", { tl: item.client, tr: item.device, bl: item.service, br: formatMxn(item.price) + " MXN" });
     renderAll();
     playHandYank(item.id);
     pulseVault();
+    window.setTimeout(function () {
+      showBanner("¡REPARACIÓN COBRADA!", { tl: item.client, tr: item.device, bl: item.service, br: formatMxn(item.price) + " MXN" });
+    }, reduceMotion ? 80 : 900);
+  }
+
+  function playKaChing() {
+    if (!state.soundOn) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = playKaChing.ctx || new Ctx();
+      playKaChing.ctx = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+      const now = ctx.currentTime;
+      function tone(freq, start, dur, type, gain) {
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+        amp.gain.setValueAtTime(0.0001, now + start);
+        amp.gain.exponentialRampToValueAtTime(gain, now + start + 0.012);
+        amp.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(amp);
+        amp.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      }
+      tone(1244, 0, 0.16, "triangle", 0.07);
+      tone(1661, 0.045, 0.2, "sine", 0.055);
+      tone(2093, 0.09, 0.26, "triangle", 0.045);
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.07), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
+      const noise = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const amp = ctx.createGain();
+      noise.buffer = buffer;
+      filter.type = "highpass";
+      filter.frequency.value = 2200;
+      amp.gain.value = 0.035;
+      noise.connect(filter);
+      filter.connect(amp);
+      amp.connect(ctx.destination);
+      noise.start(now + 0.02);
+    } catch (err) {}
+  }
+
+  function burstBills() {
+    const vault = $("caja-vault");
+    if (!vault) return;
+    const box = vault.getBoundingClientRect();
+    const layer = document.createElement("div");
+    layer.className = "bill-burst";
+    layer.style.left = (box.left + box.width * 0.28) + "px";
+    layer.style.top = (box.top + 8) + "px";
+    for (let i = 0; i < 8; i += 1) {
+      const bill = document.createElement("i");
+      bill.textContent = "$";
+      bill.style.setProperty("--dx", ((i % 2 ? 1 : -1) * (10 + i * 7)) + "px");
+      bill.style.setProperty("--rot", (i * 26 - 90) + "deg");
+      bill.style.animationDelay = (i * 0.045) + "s";
+      layer.appendChild(bill);
+    }
+    document.body.appendChild(layer);
+    window.setTimeout(function () { layer.remove(); }, reduceMotion ? 120 : 1400);
   }
 
   function pulseVault() {
@@ -624,12 +686,63 @@
     vault.classList.remove("is-locking");
     void vault.offsetWidth;
     vault.classList.add("is-locking");
+    playKaChing();
+    burstBills();
     window.setTimeout(function () { vault.classList.remove("is-locking"); }, reduceMotion ? 80 : 1400);
+  }
+
+  function pullConfirmedBot(citaId, fromRect, tone) {
+    const target = document.querySelector('[data-cita="' + citaId + '"]');
+    const hand = $("boss-hand");
+    const boss = $("boss-bot");
+    const stage = $("radar-stage");
+    if (!target || !hand || !boss || !stage || !fromRect) {
+      playHandYank(citaId);
+      return;
+    }
+    const stageRect = stage.getBoundingClientRect();
+    const bossRect = boss.getBoundingClientRect();
+    const dest = target.getBoundingClientRect();
+    const x0 = bossRect.left + bossRect.width / 2;
+    const y0 = bossRect.top + bossRect.height / 2;
+    const x1 = fromRect.left + fromRect.width / 2;
+    const y1 = fromRect.top + fromRect.height / 2;
+    const angleRad = Math.atan2(y1 - y0, x1 - x0);
+    const span = Math.hypot(x1 - x0, y1 - y0);
+    hand.style.left = (x0 - stageRect.left + Math.cos(angleRad) * 36) + "px";
+    hand.style.top = (y0 - stageRect.top + Math.sin(angleRad) * 36) + "px";
+    hand.style.setProperty("--reach", Math.max(80, span - 48) + "px");
+    hand.style.setProperty("--angle", (angleRad * 180 / Math.PI) + "deg");
+    hand.classList.remove("is-yanking");
+    void hand.offsetWidth;
+    hand.classList.add("is-yanking", "is-reaching-out");
+    target.classList.add("is-arriving");
+
+    const flyer = document.createElement("div");
+    flyer.className = "pull-flyer";
+    flyer.innerHTML = orbHtml(tone, true);
+    flyer.style.left = (x1 - 23) + "px";
+    flyer.style.top = (y1 - 23) + "px";
+    document.body.appendChild(flyer);
+    window.requestAnimationFrame(function () {
+      flyer.style.left = (dest.left + dest.width / 2 - 23) + "px";
+      flyer.style.top = (dest.top + 4) + "px";
+      flyer.style.transform = "scale(0.92)";
+    });
+    window.setTimeout(function () {
+      flyer.remove();
+      target.classList.remove("is-arriving");
+      hand.classList.remove("is-yanking", "is-reaching-out");
+      playHandYank(citaId);
+    }, reduceMotion ? 80 : 920);
   }
 
   function confirmWhatsApp(id) {
     const item = state.messages.find(function (m) { return m.id === id; });
     if (!item || item.responded) return;
+    const source = document.querySelector('[data-wa="' + id + '"]');
+    const fromRect = source ? source.getBoundingClientRect() : null;
+    const tone = brandTone(item.device);
     item.responded = true;
     const price = SERVICE_PRICE[item.issue] || 1500;
     const ventana = ["09:00 – 12:00", "10:00 – 13:00", "12:00 – 15:00", "14:00 – 17:00", "15:00 – 18:00"][state.appointments.length % 5];
@@ -637,10 +750,13 @@
     state.appointments.push(cita(newId, ventana, item.user, item.phone, item.device, item.issue, price, false));
     state.selectedWaId = null;
     pushLog((item.channel === "tiktok" ? "TikTok" : "WhatsApp") + " confirmado · " + item.user + " · " + item.device);
-    launchBot(item.channel === "tiktok" ? "tiktok" : "whatsapp", "CITA HOY", nodeCenter(newId));
-    showBanner("¡CITA CONFIRMADA!", { tl: item.user, tr: item.device, bl: ventana, br: item.issue });
     renderAll();
-    window.setTimeout(function () { playHandYank(newId); }, 40);
+    window.requestAnimationFrame(function () {
+      pullConfirmedBot(newId, fromRect, tone);
+    });
+    window.setTimeout(function () {
+      showBanner("¡CITA CONFIRMADA!", { tl: item.user, tr: item.device, bl: ventana, br: item.issue });
+    }, reduceMotion ? 100 : 1200);
   }
 
   function advanceDevice(id) {
@@ -713,16 +829,28 @@
       pushLog(state.liveMode ? "Modo en vivo activado" : "Modo en vivo en pausa");
     });
     $("fire-event").addEventListener("click", function () { fireEvent(true); });
+    $("sound-toggle").addEventListener("click", function () {
+      state.soundOn = !state.soundOn;
+      this.setAttribute("aria-pressed", state.soundOn ? "true" : "false");
+      this.classList.toggle("is-muted", !state.soundOn);
+      this.textContent = state.soundOn ? "♪" : "∅";
+    });
 
     $("radar-nodes").addEventListener("click", function (event) {
       const btn = event.target.closest("[data-cita]");
       if (!btn) return;
       state.selectedCitaId = btn.dataset.cita;
       state.reticleId = btn.dataset.cita;
+      state.citaModalVisible = false;
       renderNodes();
-      renderCitaModal();
       playHandYank(btn.dataset.cita);
       launchBot("jefe", "CITA", nodeCenter(btn.dataset.cita));
+      window.setTimeout(function () {
+        if (state.selectedCitaId === btn.dataset.cita) {
+          state.citaModalVisible = true;
+          renderCitaModal();
+        }
+      }, reduceMotion ? 0 : 980);
     });
 
     $("day-pills").addEventListener("click", function (event) {
@@ -755,15 +883,16 @@
       if (!card) return;
       state.selectedCitaId = card.dataset.citaCard;
       state.reticleId = card.dataset.citaCard;
+      state.citaModalVisible = false;
       renderClientCards();
       renderNodes();
-      renderCitaModal();
       playHandYank(card.dataset.citaCard);
-    });
-
-    $("objetivo-list").addEventListener("click", function (event) {
-      const btn = event.target.closest("[data-collect]");
-      if (btn) collectCita(btn.dataset.collect);
+      window.setTimeout(function () {
+        if (state.selectedCitaId === card.dataset.citaCard) {
+          state.citaModalVisible = true;
+          renderCitaModal();
+        }
+      }, reduceMotion ? 0 : 980);
     });
 
     $("cita-collect").addEventListener("click", function () {
@@ -771,12 +900,14 @@
     });
     $("cita-modal-close").addEventListener("click", function () {
       state.selectedCitaId = null;
+      state.citaModalVisible = false;
       $("cita-modal").hidden = true;
       renderNodes();
     });
     $("cita-modal").addEventListener("click", function (event) {
       if (event.target === this) {
         state.selectedCitaId = null;
+        state.citaModalVisible = false;
         this.hidden = true;
       }
     });
@@ -1012,8 +1143,21 @@
       if (!state.liveMode || state.yankLock) return;
       const items = radarCitas();
       if (!items.length) return;
-      playHandYank(items[Math.floor(Math.random() * items.length)].id);
+      const open = items.filter(function (item) { return !item.paid; });
+      const pick = (open.length ? open : items)[Math.floor(Math.random() * (open.length ? open.length : items.length))];
+      playHandYank(pick.id);
     }, 7800);
+
+    window.setInterval(function () {
+      if (!state.liveMode || state.yankLock) return;
+      const items = radarCitas().filter(function (item) { return !item.paid; });
+      if (!items.length) return;
+      const pick = items[Math.floor(Math.random() * items.length)];
+      showRepairBadge(pick.id);
+      window.setTimeout(function () {
+        if (!state.yankLock) hideRepairBadge();
+      }, reduceMotion ? 80 : 1500);
+    }, 4600);
 
 
     window.setInterval(function () {
