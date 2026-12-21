@@ -140,6 +140,12 @@
       mensaje("tt-02", "tiktok", "Renata Ibarra", "442 704 6621", "iPhone 14 Pro Max", "Centro de carga", "El centro de carga ya no agarra. ¿Atienden en el Centro?", 11.0),
       mensaje("wa-03", "whatsapp", "Lucía Ortega", "442 812 4490", "Galaxy S24", "Batería", "La batería se infló y el teléfono ya no cierra. Me urge.", 18.5),
       mensaje("wa-04", "whatsapp", "Sofía Rangel", "442 288 4109", "iPhone 14 Pro Max", "Pila", "La pila dura menos de dos horas. ¿Cuánto sale el cambio?", 28.0),
+      mensaje("tt-03", "tiktok", "Marco Peña", "442 155 7720", "iPhone 14", "Pantalla", "¿Cuánto sale la pantalla de iPhone 14 y pueden ir a El Refugio?", 0.8),
+      mensaje("wa-05", "whatsapp", "Diana Cruz", "442 640 3318", "Galaxy A54", "Centro de carga", "El cable ya no entra bien. ¿Tienen centro de carga hoy?", 3.2),
+      mensaje("tt-04", "tiktok", "Omar Castillo", "442 812 6044", "Redmi Note 12", "Batería", "Vi el comentario de la batería inflada. ¿Atienden Redmi Note 12?", 6.7),
+      mensaje("wa-06", "whatsapp", "Elena Ruiz", "442 640 2281", "iPad 9", "Tapa", "La tapa del iPad 9 quedó abierta. ¿La cambian a domicilio?", 9.4),
+      mensaje("tt-05", "tiktok", "Natalia Soto", "442 590 3378", "iPhone 12", "Pila", "La pila del iPhone 12 ya no dura. ¿Qué horario tienen mañana?", 15.2),
+      mensaje("wa-07", "whatsapp", "Raúl Medina", "442 301 8845", "Galaxy S23", "Pantalla", "Se estrelló la pantalla del S23. ¿Pueden pasar esta tarde?", 26.5),
     ],
   };
 
@@ -348,8 +354,7 @@
         "</article>"
       );
     }
-    $("client-rail-left").innerHTML = items.slice(0, mid).map(cardHtml).join("");
-    $("client-rail-right").innerHTML = items.slice(mid).map(function (item, i) { return cardHtml(item, i + mid); }).join("");
+    $("client-rail-left").innerHTML = items.map(cardHtml).join("");
   }
 
   function renderPartsWait() {
@@ -517,11 +522,11 @@
     const box = wrap.getBoundingClientRect();
     if (box.width < 40 || box.height < 40) return;
     const portrait = window.innerWidth <= 900;
-    const halo = portrait ? 52 : 86;
+    const halo = portrait ? 52 : (window.innerHeight < 860 ? 78 : 74);
     const maxSize = portrait
       ? Math.min(box.width - halo * 2, 300)
-      : Math.min(box.width - 16, box.height - halo * 2, window.innerWidth >= 1280 ? 276 : 260);
-    const size = Math.max(220, Math.floor(maxSize));
+      : Math.min(box.width - 16, box.height - halo * 2, window.innerWidth >= 1280 ? 248 : 210);
+    const size = Math.max(148, Math.floor(maxSize));
     stage.style.width = size + "px";
     stage.style.height = size + "px";
   }
@@ -555,8 +560,8 @@
         const deg = startDeg + (endDeg - startDeg) * t;
         const rad = (deg * Math.PI) / 180;
         pts.push({
-          x: cx + Math.cos(rad) * radius,
-          y: cy + Math.sin(rad) * radius,
+          x: Math.min(wrapW - 42, Math.max(42, cx + Math.cos(rad) * radius)),
+          y: Math.min(wrapH - 42, Math.max(34, cy + Math.sin(rad) * radius)),
         });
       }
     }
@@ -627,7 +632,7 @@
 
   function drawFiberLinks() {
     const svg = $("fiber-links");
-    const row = document.querySelector(".arena-row");
+    const row = $("command-stage");
     if (!svg || !row) return;
     const box = row.getBoundingClientRect();
     if (box.width < 8 || box.height < 8) return;
@@ -650,28 +655,75 @@
     }).join("");
   }
 
+  function channelShort(channel) {
+    return channel === "tiktok" ? "TikTok" : "WA";
+  }
+
+  function shortDeviceLabel(name) {
+    return String(name || "").replace(" Pro+", "+").replace(" Pro Max", " Pro");
+  }
+
   function messageBotHtml(item, i) {
-    const m = mood(item);
     const light = messageLight(item);
-    const color = m === "enojado" ? "coral" : m === "molesto" ? "orange" : "mint";
+    const color = light === "rojo" ? "coral" : light === "naranja" ? "orange" : "mint";
     return (
-      '<button type="button" class="botcito' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-mood="' + m + '" data-light="' + light + '" style="' + idleVars(i + 3) + '">' +
+      '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-light="' + light + '" style="' + idleVars(i + 3) + '">' +
         orbHtml(color, true) +
-        "<b>" + item.device + "</b>" +
-        '<i class="wait-badge ' + light + '">' + formatWait(item) + "</i>" +
-        '<em class="channel-tag ' + item.channel + '">' + (item.channel === "tiktok" ? "TikTok" : "WhatsApp") + "</em>" +
+        "<b>" + shortDeviceLabel(item.device) + " · " + channelShort(item.channel) + "</b>" +
       "</button>"
     );
   }
 
+  function suggestedReplies(item) {
+    const price = SERVICE_PRICE[item.issue] || 1500;
+    return [
+      "Hola " + item.user.split(" ")[0] + ", la " + item.issue.toLowerCase() + " de " + item.device + " queda en " + formatMxn(price) + ". ¿Te late hoy de 15:00 a 18:00?",
+      "¿Me confirmas el modelo exacto de tu " + item.device + " y la colonia en Querétaro?",
+      "Sí, vamos a domicilio. ¿Te confirmo la cita y te paso la ventana de llegada?",
+    ];
+  }
+
+  function renderReplyPanel() {
+    const items = pendingMessages();
+    if (!items.length) {
+      state.selectedWaId = null;
+      $("reply-name").textContent = "Sin mensajes en espera";
+      $("reply-channel").textContent = "—";
+      $("reply-device").textContent = "—";
+      $("reply-wait").textContent = "—";
+      $("reply-comment").textContent = "Cuando llegue un WhatsApp o TikTok, aparece aquí.";
+      $("reply-chips").innerHTML = "";
+      $("reply-box").value = "";
+      $("reply-confirm").disabled = true;
+      return;
+    }
+    if (!state.selectedWaId || !items.some(function (item) { return item.id === state.selectedWaId; })) {
+      state.selectedWaId = items[0].id;
+    }
+    const item = items.find(function (m) { return m.id === state.selectedWaId; });
+    $("reply-confirm").disabled = false;
+    $("reply-name").textContent = item.user;
+    $("reply-channel").textContent = item.channel === "tiktok" ? "TikTok" : "WhatsApp";
+    $("reply-channel").className = "channel-pill " + item.channel;
+    $("reply-device").textContent = item.device;
+    $("reply-wait").textContent = formatWait(item);
+    $("reply-comment").textContent = item.comment;
+    $("reply-chips").innerHTML = suggestedReplies(item).map(function (text, i) {
+      return '<button type="button" class="reply-chip" data-reply-chip="' + i + '">' + text + "</button>";
+    }).join("");
+    if ($("reply-box").dataset.for !== item.id) {
+      $("reply-box").value = "";
+      $("reply-box").dataset.for = item.id;
+    }
+  }
+
   function renderWhatsApp() {
     const items = pendingMessages();
-    const wa = items.filter(function (item) { return item.channel === "whatsapp"; });
-    const tt = items.filter(function (item) { return item.channel === "tiktok"; });
-    $("wa-count").textContent = wa.length + (wa.length === 1 ? " pendiente" : " pendientes");
-    $("tt-count").textContent = tt.length + (tt.length === 1 ? " pendiente" : " pendientes");
-    $("wa-list").innerHTML = wa.map(messageBotHtml).join("") || '<p class="dim" style="padding:8px">No hay mensajes de WhatsApp.</p>';
-    $("tt-list").innerHTML = tt.map(function (item, i) { return messageBotHtml(item, i + 4); }).join("") || '<p class="dim" style="padding:8px">No hay comentarios de TikTok.</p>';
+    $("msg-count").textContent = items.length + (items.length === 1 ? " pendiente" : " pendientes");
+    const split = Math.ceil(items.length * 0.58);
+    $("msg-l-arm").innerHTML = items.slice(0, split).map(messageBotHtml).join("") || '<p class="dim">Sin mensajes.</p>';
+    $("msg-l-foot").innerHTML = items.slice(split).map(function (item, i) { return messageBotHtml(item, i + split); }).join("");
+    renderReplyPanel();
   }
 
   function ensureOdo(value) {
@@ -725,21 +777,8 @@
   }
 
   function renderWaModal() {
-    const item = state.messages.find(function (m) { return m.id === state.selectedWaId && !m.responded; });
     const modal = $("wa-modal");
-    if (!item) {
-      modal.hidden = true;
-      return;
-    }
-    modal.hidden = false;
-    $("msg-modal-kicker").textContent = (item.channel === "tiktok" ? "TikTok" : "WhatsApp") + " · Mensaje en espera";
-    $("wa-modal-name").textContent = item.user;
-    $("wa-modal-comment").textContent = item.comment;
-    $("wa-modal-phone").textContent = item.phone;
-    $("wa-modal-device").textContent = item.device;
-    $("wa-modal-issue").textContent = item.issue;
-    $("wa-modal-wait").textContent = formatWait(item) + " · " + messageLight(item);
-    $("wa-confirm").dataset.wa = item.id;
+    if (modal) modal.hidden = true;
   }
 
   function renderAll() {
@@ -1002,6 +1041,7 @@
     const newId = "cita-msg-" + Date.now();
     state.appointments.push(cita(newId, ventana, item.user, item.phone, item.device, item.issue, price, false));
     state.selectedWaId = null;
+    $("reply-box").dataset.for = "";
     pushLog((item.channel === "tiktok" ? "TikTok" : "WhatsApp") + " confirmado · " + item.user + " · " + item.device);
     renderAll();
     window.requestAnimationFrame(function () {
@@ -1137,13 +1177,31 @@
       const btn = event.target.closest("[data-wa]");
       if (!btn) return;
       state.selectedWaId = btn.dataset.wa;
+      $("reply-box").dataset.for = "";
       renderWhatsApp();
-      renderWaModal();
     }
-    $("wa-list").addEventListener("click", openMessage);
-    $("tt-list").addEventListener("click", openMessage);
+    $("msg-lzone").addEventListener("click", openMessage);
+    $("reply-chips").addEventListener("click", function (event) {
+      const chip = event.target.closest("[data-reply-chip]");
+      if (!chip) return;
+      $("reply-box").value = chip.textContent;
+    });
+    $("reply-send").addEventListener("click", function () {
+      const item = state.messages.find(function (m) { return m.id === state.selectedWaId && !m.responded; });
+      if (!item) return;
+      const text = $("reply-box").value.trim();
+      if (!text) {
+        showToast("Elige o escribe una respuesta antes de enviar");
+        return;
+      }
+      pushLog("Respuesta simulada · " + item.user);
+      showToast("Respuesta simulada enviada a " + item.user);
+    });
+    $("reply-confirm").addEventListener("click", function () {
+      if (state.selectedWaId) confirmWhatsApp(state.selectedWaId);
+    });
 
-    document.querySelector(".arena-row").addEventListener("click", function (event) {
+    $("command-stage").addEventListener("click", function (event) {
       const collectBtn = event.target.closest("[data-collect]");
       if (collectBtn) {
         collectCita(collectBtn.dataset.collect);
@@ -1182,21 +1240,6 @@
       }
     });
 
-    $("wa-confirm").addEventListener("click", function () {
-      if (this.dataset.wa) confirmWhatsApp(this.dataset.wa);
-    });
-    $("wa-modal-close").addEventListener("click", function () {
-      state.selectedWaId = null;
-      $("wa-modal").hidden = true;
-      renderWhatsApp();
-      renderWaModal();
-    });
-    $("wa-modal").addEventListener("click", function (event) {
-      if (event.target === this) {
-        state.selectedWaId = null;
-        this.hidden = true;
-      }
-    });
   }
 
   function fitCanvas(canvas, cssW, cssH) {

@@ -56,10 +56,10 @@
     </header>
 
     <main class="deck">
-      <section class="panel nucleus" aria-label="Citas de hoy">
-        <div class="arena-row">
-          <svg class="fiber-links" id="fiber-links" aria-hidden="true"></svg>
-          <aside class="client-rail" id="client-rail-left" aria-label="Citas confirmadas"></aside>
+      <section class="command-stage" id="command-stage">
+        <svg class="fiber-links" id="fiber-links" aria-hidden="true"></svg>
+        <aside class="panel client-rail" id="client-rail-left" aria-label="Citas confirmadas de hoy"></aside>
+        <section class="panel nucleus" aria-label="Citas de hoy">
           <div class="arena-wrap" id="arena-wrap">
           <div class="future-halo" id="future-halo" aria-label="Citas de próximos días, garantías y pendientes"></div>
           <div class="radar-stage" id="radar-stage">
@@ -97,33 +97,40 @@
             <div class="flight-layer" id="flight-layer"></div>
           </div>
           </div>
-          <aside class="client-rail" id="client-rail-right" aria-label="Citas confirmadas"></aside>
-        </div>
-      </section>
+        </section>
 
-      <section class="mid-row">
-        <article class="panel wa-strip" aria-label="Mensajes de WhatsApp">
-          <div class="panel-head compact">
-            <div class="panel-title">
-              <i class="title-dot green"></i>
-              <h2>WhatsApp · Mensajes en espera</h2>
-              <span class="mono dim" id="wa-count">0 pendientes</span>
+        <aside class="msg-lzone" id="msg-lzone" aria-label="Mensajes en espera de WhatsApp y TikTok">
+          <div class="panel msg-l-arm">
+            <div class="msg-l-head">
+              <p class="future-kicker">Mensajes en espera</p>
+              <span class="mono dim" id="msg-count">0 pendientes</span>
             </div>
-            <span class="mono gold">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</span>
+            <p class="mono gold msg-l-legend">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</p>
+            <div class="msg-l-bots" id="msg-l-arm"></div>
           </div>
-          <div class="ops-list botcito-grid" id="wa-list"></div>
-        </article>
-        <article class="panel wa-strip" aria-label="Mensajes y comentarios de TikTok">
-          <div class="panel-head compact">
-            <div class="panel-title">
-              <i class="title-dot green"></i>
-              <h2>TikTok · Mensajes y comentarios en espera</h2>
-              <span class="mono dim" id="tt-count">0 pendientes</span>
-            </div>
-            <span class="mono gold">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</span>
+          <div class="panel msg-l-foot">
+            <div class="msg-l-bots" id="msg-l-foot"></div>
           </div>
-          <div class="ops-list botcito-grid" id="tt-list"></div>
-        </article>
+        </aside>
+
+        <section class="panel reply-panel" id="reply-panel" aria-label="Mensaje seleccionado y respuesta rápida">
+          <p class="future-kicker">Mensaje seleccionado · Respuesta rápida</p>
+          <div class="reply-meta">
+            <strong id="reply-name">—</strong>
+            <span class="channel-pill" id="reply-channel">WhatsApp</span>
+            <span class="mono dim" id="reply-device">—</span>
+            <span class="mono" id="reply-wait">—</span>
+          </div>
+          <p class="reply-label">Mensaje del cliente</p>
+          <blockquote class="reply-bubble" id="reply-comment">—</blockquote>
+          <p class="reply-label">Opciones para contestar</p>
+          <div class="reply-chips" id="reply-chips"></div>
+          <textarea id="reply-box" rows="2" placeholder="Escribe o elige una respuesta"></textarea>
+          <div class="ficha-actions">
+            <button type="button" class="btn btn-gold" id="reply-send">Enviar respuesta (simulado)</button>
+            <button type="button" class="btn btn-green" id="reply-confirm">Confirmar cita</button>
+          </div>
+        </section>
       </section>
 
       <section class="bottom-row">
