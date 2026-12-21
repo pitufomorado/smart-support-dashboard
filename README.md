@@ -20,3 +20,4 @@ Luego visita `http://localhost:8080`.
 - Mano holográfica que jala hacia la arena el botcito de un mensaje confirmado, con insignia de reparación y destellos
 - Caja Fuerte de producción con dial biométrico y odómetro, junto a Esperando refacción: al conseguir la pieza el cliente sube al halo exterior, y Pasar a hoy lo mete al radar con su tarjeta y Cobrar
 - Garantía de 60 días, modo en vivo y banner de eventos del taller
+- Alta manual con **+ Nuevo cliente**: citas de hoy, halo exterior, esperando refacción o mensaje en la zona L, con persistencia local

@@ -161,6 +161,117 @@
 
   function $(id) { return document.getElementById(id); }
 
+  const MANUAL_STORE_KEY = "ssd-manual-clients-v1";
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function isManualId(id) {
+    return String(id || "").indexOf("man-") !== -1;
+  }
+
+  function emptyManualStore() {
+    return {
+      appointments: [],
+      futureDays: [],
+      warranties: [],
+      pendientes: [],
+      parts: [],
+      messages: [],
+    };
+  }
+
+  function readManualStore() {
+    try {
+      const raw = window.localStorage.getItem(MANUAL_STORE_KEY);
+      if (!raw) return emptyManualStore();
+      const parsed = JSON.parse(raw);
+      const store = emptyManualStore();
+      ["appointments", "futureDays", "warranties", "pendientes", "parts", "messages"].forEach(function (key) {
+        if (Array.isArray(parsed[key])) store[key] = parsed[key];
+      });
+      return store;
+    } catch (err) {
+      return emptyManualStore();
+    }
+  }
+
+  function writeManualStore(store) {
+    try {
+      window.localStorage.setItem(MANUAL_STORE_KEY, JSON.stringify(store));
+    } catch (err) {}
+    syncResetDemo();
+  }
+
+  function snapshotManualStore() {
+    const store = emptyManualStore();
+    store.appointments = state.appointments.filter(function (item) { return isManualId(item.id); });
+    state.futureDays.forEach(function (day) {
+      const citas = day.citas.filter(function (item) { return isManualId(item.id); });
+      if (citas.length) store.futureDays.push({ id: day.id, pill: day.pill, citas: citas });
+    });
+    store.warranties = state.warranties.filter(function (item) { return isManualId(item.id); });
+    store.pendientes = state.pendientes.filter(function (item) { return isManualId(item.id); });
+    store.parts = state.parts.filter(function (item) { return isManualId(item.id); });
+    store.messages = state.messages.filter(function (item) { return isManualId(item.id); });
+    return store;
+  }
+
+  function persistManuals() {
+    writeManualStore(snapshotManualStore());
+  }
+
+  function hasManualEntries(store) {
+    const data = store || snapshotManualStore();
+    return data.appointments.length + data.futureDays.length + data.warranties.length +
+      data.pendientes.length + data.parts.length + data.messages.length > 0;
+  }
+
+  function syncResetDemo() {
+    const show = hasManualEntries(readManualStore()) || hasManualEntries();
+    ["reset-demo", "alta-reset-demo"].forEach(function (id) {
+      const el = $(id);
+      if (el) el.hidden = !show;
+    });
+  }
+
+  function mergeById(list, extras) {
+    extras.forEach(function (item) {
+      if (!item || !item.id) return;
+      if (!list.some(function (current) { return current.id === item.id; })) list.push(item);
+    });
+  }
+
+  function applyManualStore() {
+    const store = readManualStore();
+    mergeById(state.appointments, store.appointments);
+    store.futureDays.forEach(function (day) {
+      const target = ensureFutureDay(day.id, day.pill);
+      mergeById(target.citas, day.citas || []);
+    });
+    mergeById(state.warranties, store.warranties);
+    mergeById(state.pendientes, store.pendientes);
+    mergeById(state.parts, store.parts);
+    store.messages.forEach(function (item) {
+      if (!item || !item.id) return;
+      if (state.messages.some(function (current) { return current.id === item.id; })) return;
+      if (item.responded) return;
+      state.messages.unshift(item);
+    });
+    syncResetDemo();
+  }
+
+  function resetDemoData() {
+    try { window.localStorage.removeItem(MANUAL_STORE_KEY); } catch (err) {}
+    window.location.reload();
+  }
+
   function hoursIdle(item) {
     if (item.stage === "Listo" || item.stage === "Entregado") return 0;
     return Math.max(0, (Date.now() - item.lastProgressAt) / HOUR);
@@ -341,12 +452,12 @@
       const tone = brandTone(item.device);
       return (
         '<article class="client-card tone-' + tone + (item.paid ? " is-paid" : "") + (state.selectedCitaId === item.id ? " is-open" : "") + '" data-cita-card="' + item.id + '">' +
-          '<div class="client-card-bot" style="' + idleVars(index) + '">' + orbHtml(tone, true) + "<b>" + item.device + "</b></div>" +
+          '<div class="client-card-bot" style="' + idleVars(index) + '">' + orbHtml(tone, true) + "<b>" + escapeHtml(item.device) + "</b></div>" +
           '<div class="client-card-copy">' +
-            "<strong>" + item.client + "</strong>" +
-            "<span>" + item.phone + "</span>" +
-            "<span>" + item.ventana + "</span>" +
-            "<span>" + item.service + " · " + formatMxn(item.price) + "</span>" +
+            "<strong>" + escapeHtml(item.client) + "</strong>" +
+            "<span>" + escapeHtml(item.phone) + "</span>" +
+            "<span>" + escapeHtml(item.ventana) + "</span>" +
+            "<span>" + escapeHtml(item.service) + " · " + formatMxn(item.price) + "</span>" +
           "</div>" +
           '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + item.id + '"' + (item.paid ? " disabled" : "") + ">" +
             (item.paid ? "Cobrado" : "Cobrar") +
@@ -364,9 +475,9 @@
     list.innerHTML = state.parts.map(function (item) {
       return (
         '<article class="parts-wait-card" data-part="' + item.id + '">' +
-          "<strong>" + item.client + "</strong>" +
-          "<span>" + item.device + "</span>" +
-          "<em>" + item.note + "</em>" +
+          "<strong>" + escapeHtml(item.client) + "</strong>" +
+          "<span>" + escapeHtml(item.device) + "</span>" +
+          "<em>" + escapeHtml(item.note) + "</em>" +
           '<button type="button" class="btn btn-green" data-part-ready="' + item.id + '">Refacción conseguida</button>' +
         "</article>"
       );
@@ -405,6 +516,7 @@
     const citaId = "fut-" + item.id;
     day.citas.push(cita(citaId, item.ventana, item.client, item.phone, item.device, item.service, item.price, false));
     pushLog("Refacción conseguida · " + item.client + " · " + item.part);
+    persistManuals();
     renderAll();
     showToast("Refacción conseguida · " + item.client + " pasa al halo de " + item.day);
     window.requestAnimationFrame(function () {
@@ -469,6 +581,7 @@
     const ventana = ["09:00 – 12:00", "10:00 – 13:00", "12:00 – 15:00", "14:00 – 17:00", "15:00 – 18:00"][state.appointments.length % 5];
     state.appointments.push(cita(newId, item.ventana || ventana, item.client, item.phone, item.device, item.service, item.price || SERVICE_PRICE[item.service] || 1500, false));
     closeFuturePopover();
+    persistManuals();
     pushLog("Pasó a hoy · " + item.client + " · " + item.device);
     renderAll();
     showToast(item.client + " ya está en las citas de hoy");
@@ -504,7 +617,7 @@
       return (
         '<button type="button" class="cita-botcito tone-' + color + (state.selectedCitaId === item.id ? " is-open" : "") + (item.paid ? " is-paid" : "") + '" data-cita="' + item.id + '" data-node="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i) + '">' +
           orbHtml(color, true) +
-          "<b>" + item.device + "</b>" +
+          "<b>" + escapeHtml(item.device) + "</b>" +
           '<i class="cita-badge">✓</i>' +
         "</button>"
       );
@@ -586,7 +699,7 @@
       return (
         '<button type="button" class="future-botcito kind-' + item.kind + " tone-" + color + (state.selectedFutureId === item.id ? " is-open" : "") + '" data-future="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i + 8) + '">' +
           orbHtml(color, true) +
-          '<span class="future-pill">' + item.badge + "</span>" +
+          '<span class="future-pill">' + escapeHtml(item.badge) + "</span>" +
         "</button>"
       );
     }).join("");
@@ -657,7 +770,9 @@
   }
 
   function channelShort(channel) {
-    return channel === "tiktok" ? "TikTok" : "WA";
+    if (channel === "tiktok") return "TikTok";
+    if (channel === "instagram") return "IG";
+    return "WA";
   }
 
   function shortDeviceLabel(name) {
@@ -670,7 +785,7 @@
     return (
       '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-light="' + light + '" data-mood="' + mood(item) + '" style="' + idleVars(i + 3) + '" aria-pressed="' + (state.selectedWaId === item.id ? "true" : "false") + '">' +
         orbHtml(color, true) +
-        "<b>" + shortDeviceLabel(item.device) + " · " + channelShort(item.channel) + "</b>" +
+        "<b>" + escapeHtml(shortDeviceLabel(item.device)) + " · " + channelShort(item.channel) + "</b>" +
       "</button>"
     );
   }
@@ -704,13 +819,13 @@
     const item = items.find(function (m) { return m.id === state.selectedWaId; });
     $("reply-confirm").disabled = false;
     $("reply-name").textContent = item.user;
-    $("reply-channel").textContent = item.channel === "tiktok" ? "TikTok" : "WhatsApp";
+    $("reply-channel").textContent = item.channel === "tiktok" ? "TikTok" : item.channel === "instagram" ? "Instagram" : "WhatsApp";
     $("reply-channel").className = "channel-pill " + item.channel;
     $("reply-device").textContent = item.device;
     $("reply-wait").textContent = formatWait(item);
     $("reply-comment").textContent = item.comment;
     $("reply-chips").innerHTML = suggestedReplies(item).map(function (text, i) {
-      return '<button type="button" class="reply-chip" data-reply-chip="' + i + '">' + text + "</button>";
+      return '<button type="button" class="reply-chip" data-reply-chip="' + i + '">' + escapeHtml(text) + "</button>";
     }).join("");
     if ($("reply-box").dataset.for !== item.id) {
       $("reply-box").value = "";
@@ -1206,6 +1321,7 @@
     state.streak += 1;
     pushLog("Cobrado " + item.device + " · " + item.service + " · " + formatMxn(item.price));
     launchBot("caja", "+" + formatMxn(item.price), nodeCenter(item.id));
+    persistManuals();
     renderAll();
     playHandYank(item.id);
     pulseVault();
@@ -1340,13 +1456,14 @@
     const fromRect = source ? source.getBoundingClientRect() : null;
     const tone = brandTone(item.device);
     item.responded = true;
-    const price = SERVICE_PRICE[item.issue] || 1500;
+    const price = item.price || SERVICE_PRICE[item.issue] || 1500;
     const ventana = ["09:00 – 12:00", "10:00 – 13:00", "12:00 – 15:00", "14:00 – 17:00", "15:00 – 18:00"][state.appointments.length % 5];
-    const newId = "cita-msg-" + Date.now();
+    const newId = (isManualId(item.id) ? "man-cita-msg-" : "cita-msg-") + Date.now();
     state.appointments.push(cita(newId, ventana, item.user, item.phone, item.device, item.issue, price, false));
     state.selectedWaId = null;
     $("reply-box").dataset.for = "";
-    pushLog((item.channel === "tiktok" ? "TikTok" : "WhatsApp") + " confirmado · " + item.user + " · " + item.device);
+    persistManuals();
+    pushLog((item.channel === "tiktok" ? "TikTok" : item.channel === "instagram" ? "Instagram" : "WhatsApp") + " confirmado · " + item.user + " · " + item.device);
     renderAll();
     window.requestAnimationFrame(function () {
       pullConfirmedBot(newId, fromRect, tone);
@@ -1417,6 +1534,241 @@
     $("monitor-label").textContent = "monitoreando" + ".".repeat(state.monitorTick + 1);
   }
 
+  function originChannel(origin) {
+    if (origin === "TikTok") return "tiktok";
+    if (origin === "Instagram") return "instagram";
+    return "whatsapp";
+  }
+
+  function normalizeVentana(value) {
+    const text = String(value || "").trim() || "11:00 - 14:00";
+    return text.replace(/\s*[-–]\s*/, " – ");
+  }
+
+  function inferPrice(service, raw) {
+    if (raw !== "" && raw != null && !isNaN(Number(raw))) return Math.max(0, Math.round(Number(raw)));
+    const text = String(service || "").toLowerCase();
+    if (text.indexOf("pantalla") !== -1) return SERVICE_PRICE.Pantalla;
+    if (text.indexOf("bater") !== -1) return SERVICE_PRICE.Batería;
+    if (text.indexOf("pila") !== -1) return SERVICE_PRICE.Pila;
+    if (text.indexOf("tapa") !== -1) return SERVICE_PRICE.Tapa;
+    if (text.indexOf("carga") !== -1) return SERVICE_PRICE["Centro de carga"];
+    return 1500;
+  }
+
+  function slugDay(pill) {
+    const known = { "Mañana": "manana", "Mar 22": "mar22", "Mié 23": "mie23", "Jue 24": "jue24" };
+    if (known[pill]) return known[pill];
+    return "man-day-" + String(pill || "dia").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, "-").replace(/^-|-$/g, "");
+  }
+
+  function selectedAltaStage() {
+    const checked = document.querySelector('#alta-form input[name="stage"]:checked');
+    return checked ? checked.value : "today";
+  }
+
+  function selectedHaloTag() {
+    const on = document.querySelector("#alta-halo-pills .alta-pill.is-on");
+    return on ? on.dataset.haloTag : "Mañana";
+  }
+
+  function syncAltaStageFields() {
+    const stage = selectedAltaStage();
+    document.querySelectorAll("[data-stage-extra]").forEach(function (el) {
+      el.hidden = el.getAttribute("data-stage-extra") !== stage;
+    });
+    const custom = selectedHaloTag() === "custom";
+    const wrap = $("alta-custom-wrap");
+    if (wrap) wrap.hidden = !(stage === "halo" && custom);
+  }
+
+  function showAltaError(text) {
+    const el = $("alta-error");
+    if (!el) return;
+    el.hidden = !text;
+    el.textContent = text || "";
+  }
+
+  function resetAltaForm() {
+    const form = $("alta-form");
+    if (!form) return;
+    form.reset();
+    $("alta-ventana").value = "11:00 - 14:00";
+    document.querySelectorAll("#alta-halo-pills .alta-pill").forEach(function (btn, i) {
+      btn.classList.toggle("is-on", i === 0);
+    });
+    showAltaError("");
+    syncAltaStageFields();
+    syncResetDemo();
+  }
+
+  function openAltaModal() {
+    const modal = $("alta-modal");
+    if (!modal) return;
+    closeFuturePopover();
+    state.citaModalVisible = false;
+    if ($("cita-modal")) $("cita-modal").hidden = true;
+    resetAltaForm();
+    modal.hidden = false;
+    window.setTimeout(function () { $("alta-name").focus(); }, 20);
+  }
+
+  function closeAltaModal() {
+    const modal = $("alta-modal");
+    if (modal) modal.hidden = true;
+    showAltaError("");
+  }
+
+  function readAltaForm() {
+    const name = $("alta-name").value.trim();
+    const phone = $("alta-phone").value.trim() || "—";
+    const origin = $("alta-origin").value;
+    const deviceName = $("alta-device").value.trim();
+    const service = $("alta-service").value.trim();
+    const price = inferPrice(service, $("alta-price").value.trim());
+    if (!name) return { error: "Escribe el nombre del cliente." };
+    if (!deviceName) return { error: "Escribe el equipo o modelo." };
+    if (!service) return { error: "Escribe qué necesita o la reparación." };
+    return {
+      name: name,
+      phone: phone,
+      origin: origin,
+      device: deviceName,
+      service: service,
+      price: price,
+      stage: selectedAltaStage(),
+      ventana: normalizeVentana($("alta-ventana").value),
+      haloTag: selectedHaloTag(),
+      customDay: $("alta-custom-day").value.trim(),
+      partNote: $("alta-part-note").value.trim(),
+      comment: $("alta-comment").value.trim(),
+    };
+  }
+
+  function addManualClient(data) {
+    const stamp = Date.now();
+    if (data.stage === "today") {
+      const id = "man-cita-" + stamp;
+      state.appointments.push(cita(id, data.ventana, data.name, data.phone, data.device, data.service, data.price, false));
+      persistManuals();
+      closeAltaModal();
+      pushLog("Alta manual · " + data.name + " · cita de hoy");
+      renderAll();
+      showToast(data.name + " ya está en las citas de hoy");
+      window.requestAnimationFrame(function () { playHandYank(id); });
+      return;
+    }
+    if (data.stage === "halo") {
+      let tag = data.haloTag === "custom" ? data.customDay : data.haloTag;
+      if (!tag) {
+        showAltaError("Elige un día o escribe el día personalizado.");
+        return;
+      }
+      if (tag === "Garantía") {
+        state.warranties.push({
+          id: "man-gar-" + stamp,
+          device: data.device,
+          client: data.name,
+          phone: data.phone,
+          days: 1,
+          note: data.service + " · alta manual · " + data.origin,
+        });
+      } else if (tag === "Pendiente") {
+        state.pendientes.push({
+          id: "man-pen-" + stamp,
+          device: data.device,
+          client: data.name,
+          phone: data.phone,
+          note: data.service + " · alta manual · " + data.origin,
+        });
+      } else {
+        const day = ensureFutureDay(slugDay(tag), tag);
+        day.citas.push(cita("man-fut-" + stamp, data.ventana, data.name, data.phone, data.device, data.service, data.price, false));
+      }
+      persistManuals();
+      closeAltaModal();
+      pushLog("Alta manual · " + data.name + " · halo " + tag);
+      renderAll();
+      showToast(data.name + " quedó en el halo · " + tag);
+      return;
+    }
+    if (data.stage === "part") {
+      const note = data.partNote || (data.service + " · encargada");
+      state.parts.push({
+        id: "man-part-" + stamp,
+        part: data.service,
+        device: data.device,
+        client: data.name,
+        phone: data.phone,
+        eta: "Mañana",
+        dayId: "manana",
+        day: "Mañana",
+        ventana: data.ventana,
+        service: data.service,
+        price: data.price,
+        note: note,
+      });
+      persistManuals();
+      closeAltaModal();
+      pushLog("Alta manual · " + data.name + " · esperando refacción");
+      renderAll();
+      showToast(data.name + " quedó en Esperando refacción");
+      return;
+    }
+    const channel = originChannel(data.origin);
+    const comment = data.comment || ("Alta manual · " + data.service + " de " + data.device + " · " + data.origin);
+    const msg = mensaje("man-msg-" + stamp, channel, data.name, data.phone, data.device, data.service, comment, 0.05);
+    msg.price = data.price;
+    msg.origin = data.origin;
+    state.messages.unshift(msg);
+    state.selectedWaId = msg.id;
+    persistManuals();
+    closeAltaModal();
+    pushLog("Alta manual · " + data.name + " · mensaje en espera");
+    renderAll();
+    showToast(data.name + " ya está en la zona L");
+  }
+
+  function bindAltaManual() {
+    const openBtn = $("nuevo-cliente");
+    const modal = $("alta-modal");
+    const form = $("alta-form");
+    if (!openBtn || !modal || !form) return;
+    openBtn.addEventListener("click", openAltaModal);
+    $("alta-close").addEventListener("click", closeAltaModal);
+    $("alta-cancel").addEventListener("click", closeAltaModal);
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) closeAltaModal();
+    });
+    form.addEventListener("change", function (event) {
+      if (event.target && event.target.name === "stage") syncAltaStageFields();
+    });
+    $("alta-halo-pills").addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-halo-tag]");
+      if (!btn) return;
+      document.querySelectorAll("#alta-halo-pills .alta-pill").forEach(function (el) {
+        el.classList.toggle("is-on", el === btn);
+      });
+      syncAltaStageFields();
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const data = readAltaForm();
+      if (data.error) {
+        showAltaError(data.error);
+        return;
+      }
+      addManualClient(data);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modal && !modal.hidden) closeAltaModal();
+    });
+    ["reset-demo", "alta-reset-demo"].forEach(function (id) {
+      const btn = $(id);
+      if (btn) btn.addEventListener("click", resetDemoData);
+    });
+  }
+
   function bind() {
     $("live-toggle").addEventListener("click", function () {
       state.liveMode = !state.liveMode;
@@ -1425,7 +1777,6 @@
       this.textContent = state.liveMode ? "Modo en vivo" : "Pausado";
       pushLog(state.liveMode ? "Modo en vivo activado" : "Modo en vivo en pausa");
     });
-    $("fire-event").addEventListener("click", function () { fireEvent(true); });
     $("sound-toggle").addEventListener("click", function () {
       state.soundOn = !state.soundOn;
       this.setAttribute("aria-pressed", state.soundOn ? "true" : "false");
@@ -1817,7 +2168,9 @@
     state.log.push({ time: clockStamp(nowReal - (3 - i) * MINUTE), text: text });
   });
 
+  applyManualStore();
   bind();
+  bindAltaManual();
   renderAll();
   updateClock();
   startWaitRoam();
