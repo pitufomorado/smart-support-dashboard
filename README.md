@@ -1,6 +1,6 @@
 # Smartphone Support · Reparaciones a domicilio Qro
 
-Tablero web interactivo para el taller de reparaciones de celulares en Querétaro. Es una vista previa visual con **datos de ejemplo / simulados**. Corre en el navegador sin backend ni APIs.
+Tablero de mando interactivo para el taller de reparaciones de celulares y iPad en Querétaro. Es una vista previa visual con **datos de ejemplo / simulados**. Corre en el navegador sin backend ni APIs.
 
 ## Cómo abrirlo
 
@@ -14,11 +14,9 @@ Luego visita `http://localhost:8080`.
 
 ## Qué incluye
 
-- Equipos en reparación con etapa, horas sin avance, semáforo y garantía de 60 días
-- Filtros por etapa y por color de semáforo
-- Citas a domicilio del día (9:00 a 18:00)
-- Mensajes pendientes de TikTok `@reparaiphone` y WhatsApp con botitos animados
-- Seguimiento por cliente con el paso obligatorio: Cotizado, Esperando respuesta o Agendado
-- Controles para simular el avance del tiempo y marcar mensajes como respondidos
-- Fondo con partículas y órbitas sutiles, odómetros, dial de alerta y feed de actividad en vivo
-- Swarm Desk del taller: bot jefe, rayos neón, modo en vivo y efectos al avanzar etapas o atender mensajes
+- Arena circular con el monito de Smartphone Support, anillos estáticos y botcitos de las citas de hoy dentro del círculo; el halo exterior muestra próximos días, garantías y pendientes con pastillas compactas
+- Tarjetas de cliente de hoy apiladas a la izquierda del radar, con líneas de fibra y Cobrar
+- Zona en L a la derecha y abajo con botcitos flotantes de WhatsApp y TikTok; al tocar uno, el panel izquierdo muestra el mensaje, respuestas rápidas, envío simulado y Confirmar cita
+- Mano holográfica que jala hacia la arena el botcito de un mensaje confirmado, con insignia de reparación y destellos
+- Caja Fuerte de producción con dial biométrico y odómetro, junto a Esperando refacción: al conseguir la pieza el cliente sube al halo exterior, y Pasar a hoy lo mete al radar con su tarjeta y Cobrar
+- Garantía de 60 días, modo en vivo y banner de eventos del taller
