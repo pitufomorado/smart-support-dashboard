@@ -100,7 +100,8 @@
         </section>
 
         <aside class="msg-lzone" id="msg-lzone" aria-label="Mensajes en espera de WhatsApp y TikTok">
-          <div class="panel msg-l-arm">
+          <div class="msg-l-glass" aria-hidden="true"></div>
+          <div class="msg-l-arm">
             <div class="msg-l-head">
               <p class="future-kicker">Mensajes en espera</p>
               <span class="mono dim" id="msg-count">0 pendientes</span>
@@ -108,7 +109,7 @@
             <p class="mono gold msg-l-legend">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</p>
             <div class="msg-l-bots" id="msg-l-arm"></div>
           </div>
-          <div class="panel msg-l-foot">
+          <div class="msg-l-foot">
             <div class="msg-l-bots" id="msg-l-foot"></div>
           </div>
         </aside>
@@ -125,7 +126,7 @@
           <blockquote class="reply-bubble" id="reply-comment">—</blockquote>
           <p class="reply-label">Opciones para contestar</p>
           <div class="reply-chips" id="reply-chips"></div>
-          <textarea id="reply-box" rows="2" placeholder="Escribe o elige una respuesta"></textarea>
+          <textarea id="reply-box" rows="1" placeholder="Escribe o elige una respuesta"></textarea>
           <div class="ficha-actions">
             <button type="button" class="btn btn-gold" id="reply-send">Enviar respuesta (simulado)</button>
             <button type="button" class="btn btn-green" id="reply-confirm">Confirmar cita</button>

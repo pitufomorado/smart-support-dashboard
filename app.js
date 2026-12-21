@@ -522,11 +522,11 @@
     const box = wrap.getBoundingClientRect();
     if (box.width < 40 || box.height < 40) return;
     const portrait = window.innerWidth <= 900;
-    const halo = portrait ? 52 : (window.innerHeight < 860 ? 78 : 74);
-    const maxSize = portrait
-      ? Math.min(box.width - halo * 2, 300)
-      : Math.min(box.width - 16, box.height - halo * 2, window.innerWidth >= 1280 ? 248 : 210);
-    const size = Math.max(148, Math.floor(maxSize));
+    const sideHalo = portrait || box.width > box.height * 1.2;
+    const maxSize = sideHalo
+      ? Math.min(box.height - 28, box.width - (portrait ? 112 : 228), window.innerWidth >= 1280 ? 340 : 292)
+      : Math.min(box.width - 28, box.height - 156, 300);
+    const size = Math.max(168, Math.floor(maxSize));
     stage.style.width = size + "px";
     stage.style.height = size + "px";
   }
@@ -535,12 +535,13 @@
     const cx = wrapW / 2;
     const cy = wrapH / 2;
     const portrait = window.innerWidth <= 900;
+    const sideHalo = portrait || wrapW > wrapH * 1.2;
     const pts = [];
-    if (portrait) {
+    if (sideHalo) {
       const leftCount = Math.ceil(count / 2);
       const rightCount = count - leftCount;
-      const sideX = Math.max(36, cx - radarSize / 2 - 42);
-      const rightX = Math.min(wrapW - 36, cx + radarSize / 2 + 42);
+      const sideX = Math.max(38, cx - radarSize / 2 - 62);
+      const rightX = Math.min(wrapW - 38, cx + radarSize / 2 + 62);
       function stack(n, x) {
         for (let i = 0; i < n; i += 1) {
           const t = n === 1 ? 0.5 : i / (n - 1);
@@ -720,9 +721,11 @@
   function renderWhatsApp() {
     const items = pendingMessages();
     $("msg-count").textContent = items.length + (items.length === 1 ? " pendiente" : " pendientes");
-    const split = Math.ceil(items.length * 0.58);
-    $("msg-l-arm").innerHTML = items.slice(0, split).map(messageBotHtml).join("") || '<p class="dim">Sin mensajes.</p>';
-    $("msg-l-foot").innerHTML = items.slice(split).map(function (item, i) { return messageBotHtml(item, i + split); }).join("");
+    const footCount = Math.min(6, Math.max(0, items.length - 6));
+    const armItems = items.slice(0, items.length - footCount);
+    const footItems = items.slice(items.length - footCount);
+    $("msg-l-arm").innerHTML = armItems.map(messageBotHtml).join("") || '<p class="dim">Sin mensajes.</p>';
+    $("msg-l-foot").innerHTML = footItems.map(function (item, i) { return messageBotHtml(item, i + armItems.length); }).join("");
     renderReplyPanel();
   }
 
