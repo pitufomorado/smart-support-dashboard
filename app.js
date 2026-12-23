@@ -89,7 +89,7 @@
         id: "manana",
         pill: "Mañana",
         citas: [
-          cita("real-manana-01", "Mañana · jue 24 dic", "Sin nombre", "—", "iPhone 13", "Cambio de batería", null, false),
+          cita("real-manana-01", "jue 24 dic", "Sin nombre", "—", "iPhone 13", "Cambio de batería", null, false),
         ],
       },
     ],
@@ -118,7 +118,7 @@
   const UNKNOWN_CLIENT = "Sin nombre";
   const UNKNOWN_PHONE = "—";
   const TODAY_WINDOW = "Hoy · mié 23 dic";
-  const TOMORROW_WINDOW = "Mañana · jue 24 dic";
+  const TOMORROW_WINDOW = "jue 24 dic";
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
