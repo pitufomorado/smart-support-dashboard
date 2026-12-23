@@ -1065,6 +1065,11 @@ ol { padding: 0; list-style: none; }
   text-overflow: ellipsis;
 }
 .client-card-copy span:nth-child(2) { display: none; }
+.client-card-copy span:nth-child(4) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
 .client-card .btn {
   padding: 4px 6px;
   font-size: 0.6rem;

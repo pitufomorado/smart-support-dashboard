@@ -897,9 +897,9 @@
   }
 
   function suggestedReplies(item) {
-    const price = SERVICE_PRICE[item.issue] || 1500;
+    const priceBit = hasPrice(item.price) ? " queda en " + formatMxn(item.price) + "." : ".";
     return [
-      "Hola " + item.user.split(" ")[0] + ", la " + item.issue.toLowerCase() + " de " + item.device + " queda en " + formatMxn(price) + ". ¿Te late hoy de 15:00 a 18:00?",
+      "Hola " + item.user.split(" ")[0] + ", la " + String(item.issue || "reparación").toLowerCase() + " de " + item.device + priceBit + " ¿Te late hoy de 15:00 a 18:00?",
       "¿Me confirmas el modelo exacto de tu " + item.device + " y la colonia en Querétaro?",
       "Sí, vamos a domicilio. ¿Te confirmo la cita y te paso la ventana de llegada?",
     ];
@@ -1621,13 +1621,7 @@
 
   function inferPrice(service, raw) {
     if (raw !== "" && raw != null && !isNaN(Number(raw))) return Math.max(0, Math.round(Number(raw)));
-    const text = String(service || "").toLowerCase();
-    if (text.indexOf("pantalla") !== -1) return SERVICE_PRICE.Pantalla;
-    if (text.indexOf("bater") !== -1) return SERVICE_PRICE.Batería;
-    if (text.indexOf("pila") !== -1) return SERVICE_PRICE.Pila;
-    if (text.indexOf("tapa") !== -1) return SERVICE_PRICE.Tapa;
-    if (text.indexOf("carga") !== -1) return SERVICE_PRICE["Centro de carga"];
-    return 1500;
+    return null;
   }
 
   function slugDay(pill) {
