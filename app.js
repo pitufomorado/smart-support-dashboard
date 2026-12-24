@@ -215,8 +215,55 @@
     syncResetDemo();
   }
 
+  let boardRevision = 0;
+  let saveChain = Promise.resolve();
+  let applyingRemote = false;
+
+  function api(path, options) {
+    return fetch(path, Object.assign({
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+    }, options || {})).then(function (res) {
+      return res.json().then(function (body) {
+        if (!res.ok) {
+          const error = new Error((body && body.error) || "Error de red");
+          error.status = res.status;
+          error.body = body;
+          throw error;
+        }
+        return body;
+      });
+    });
+  }
+
+  function applyRemoteState(payload) {
+    if (!payload || !payload.board) return;
+    applyingRemote = true;
+    boardRevision = payload.revision || boardRevision;
+    applyBoardStore(payload.board);
+    applyingRemote = false;
+    syncResetDemo();
+  }
+
   function persistManuals() {
-    writeBoardStore(snapshotBoard());
+    if (applyingRemote) return saveChain;
+    const snapshot = snapshotBoard();
+    saveChain = saveChain.then(function () {
+      return api("/api/state", {
+        method: "PUT",
+        body: JSON.stringify({ revision: boardRevision, board: snapshot }),
+      }).then(function (saved) {
+        boardRevision = saved.revision;
+      }).catch(function (error) {
+        if (error.status === 409 && error.body) {
+          applyRemoteState(error.body);
+          renderAll();
+          return;
+        }
+        showToast("No se pudo guardar en el servidor");
+      });
+    });
+    return saveChain;
   }
 
   function hasManualEntries(store) {
@@ -329,26 +376,73 @@
     state.startMxn = 0;
   }
 
-  function bootBoard() {
-    let version = null;
-    try { version = window.localStorage.getItem(SEED_VERSION_KEY); } catch (err) {}
-    if (version === SEED_VERSION && applyBoardStore(readBoardStore())) {
-      persistManuals();
-      return;
+  function userIsEditing() {
+    const modal = $("alta-modal");
+    if (modal && !modal.hidden) return true;
+    const active = document.activeElement;
+    if (!active) return false;
+    const tag = String(active.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || active.isContentEditable;
+  }
+
+  function boardLooksLikeSeed(board) {
+    if (!board || !Array.isArray(board.appointments) || board.appointments.length !== 5) return false;
+    const ids = ["real-hoy-01", "real-hoy-02", "real-hoy-03", "real-hoy-04", "real-hoy-05"];
+    for (let i = 0; i < ids.length; i += 1) {
+      if (!board.appointments[i] || board.appointments[i].id !== ids[i]) return false;
     }
-    const oldManuals = readManualStore();
-    applyRealSeed();
-    applyManualStore(oldManuals);
-    persistManuals();
-    try { window.localStorage.removeItem(MANUAL_STORE_KEY); } catch (err) {}
+    return !(board.messages && board.messages.length);
+  }
+
+  function bootBoard() {
+    return api("/api/state").then(function (payload) {
+      applyRemoteState(payload);
+      let version = null;
+      try { version = window.localStorage.getItem(SEED_VERSION_KEY); } catch (err) {}
+      if (boardLooksLikeSeed(payload.board)) {
+        const oldManuals = readManualStore();
+        const localBoard = version === SEED_VERSION ? readBoardStore() : null;
+        if (localBoard && Array.isArray(localBoard.appointments)) {
+          applyBoardStore(localBoard);
+        }
+        applyManualStore(oldManuals);
+        persistManuals();
+      }
+      try {
+        window.localStorage.removeItem(MANUAL_STORE_KEY);
+        window.localStorage.removeItem(BOARD_STORE_KEY);
+        window.localStorage.removeItem(SEED_VERSION_KEY);
+      } catch (err) {}
+    }).catch(function () {
+      applyRealSeed();
+      showToast("No se pudo leer el servidor; se muestran las citas reales locales");
+    });
+  }
+
+  function refreshFromServer() {
+    if (userIsEditing()) return Promise.resolve();
+    return api("/api/state").then(function (payload) {
+      if (!payload || payload.revision === boardRevision) return;
+      applyRemoteState(payload);
+      renderAll();
+    }).catch(function () {});
+  }
+
+  function startLiveSync() {
+    window.setInterval(refreshFromServer, 12000);
+    if (!window.EventSource) return;
+    try {
+      const source = new EventSource("/api/events");
+      source.addEventListener("state", function () { refreshFromServer(); });
+    } catch (err) {}
   }
 
   function resetDemoData() {
-    try {
-      window.localStorage.removeItem(MANUAL_STORE_KEY);
-      window.localStorage.removeItem(BOARD_STORE_KEY);
-    } catch (err) {}
-    window.location.reload();
+    api("/api/reset", { method: "POST", body: "{}" }).then(function () {
+      window.location.reload();
+    }).catch(function () {
+      showToast("No se pudo restablecer el tablero");
+    });
   }
 
   function hoursIdle(item) {
@@ -389,6 +483,19 @@
     const hours = mins / 60;
     if (hours < 24) return (Math.round(hours * 10) / 10) + " h";
     return (Math.round((hours / 24) * 10) / 10) + " d";
+  }
+
+  function formatMessageWhen(item) {
+    const stamp = item.fecha || item.receivedAt;
+    const when = new Intl.DateTimeFormat("es-MX", {
+      timeZone: "America/Mexico_City",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(stamp));
+    const kind = item.tipo === "dm" ? "DM" : item.channel === "tiktok" ? "comentario" : "";
+    return (kind ? kind + " · " : "") + when + " · " + formatWait(item);
   }
 
   function pendingMessages() {
@@ -891,7 +998,7 @@
     return (
       '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-light="' + light + '" data-mood="' + mood(item) + '" style="' + idleVars(i + 3) + '" aria-pressed="' + (state.selectedWaId === item.id ? "true" : "false") + '">' +
         orbHtml(color, true) +
-        "<b>" + escapeHtml(shortDeviceLabel(item.device)) + " · " + channelShort(item.channel) + "</b>" +
+        "<b>" + escapeHtml(item.user || shortDeviceLabel(item.device)) + " · " + channelShort(item.channel) + "</b>" +
       "</button>"
     );
   }
@@ -913,7 +1020,7 @@
       $("reply-channel").textContent = "—";
       $("reply-device").textContent = "—";
       $("reply-wait").textContent = "—";
-      $("reply-comment").textContent = "Cuando llegue un WhatsApp o TikTok, aparece aquí.";
+      $("reply-comment").textContent = "Cuando llegue un mensaje real de TikTok, aparece aquí.";
       $("reply-chips").innerHTML = "";
       $("reply-box").value = "";
       $("reply-confirm").disabled = true;
@@ -928,7 +1035,7 @@
     $("reply-channel").textContent = item.channel === "tiktok" ? "TikTok" : item.channel === "instagram" ? "Instagram" : "WhatsApp";
     $("reply-channel").className = "channel-pill " + item.channel;
     $("reply-device").textContent = item.device;
-    $("reply-wait").textContent = formatWait(item);
+    $("reply-wait").textContent = formatMessageWhen(item);
     $("reply-comment").textContent = item.comment;
     $("reply-chips").innerHTML = suggestedReplies(item).map(function (text, i) {
       return '<button type="button" class="reply-chip" data-reply-chip="' + i + '">' + escapeHtml(text) + "</button>";
@@ -1157,7 +1264,7 @@
         const orb = el.querySelector(".orb-bot");
         if (orb) orb.dataset.color = color;
         const label = el.querySelector("b");
-        if (label) label.textContent = shortDeviceLabel(item.device) + " · " + channelShort(item.channel);
+        if (label) label.textContent = (item.user || shortDeviceLabel(item.device)) + " · " + channelShort(item.channel);
       }
       if (!waitRoam.bots[item.id] && bounds) {
         waitRoam.bots[item.id] = seedWaitBot(item.id, index, items.length, bounds);
@@ -1170,7 +1277,7 @@
       if (waitRoam.bots[item.id] && bounds) constrainToL(waitRoam.bots[item.id], bounds);
       if (waitRoam.bots[item.id]) applyWaitBotPose(waitRoam.bots[item.id], performance.now(), waitBotPaused(item.id) || reduceMotion);
     });
-    if (!items.length) roam.innerHTML = '<p class="dim" style="padding:12px">Sin mensajes.</p>';
+    if (!items.length) roam.innerHTML = '<p class="dim" style="padding:12px">Esperando mensajes reales de TikTok.</p>';
     renderReplyPanel();
   }
 
@@ -2231,12 +2338,14 @@
     state.log.push({ time: clockStamp(nowReal - (3 - i) * MINUTE), text: text });
   });
 
-  bootBoard();
-  bind();
-  bindAltaManual();
-  renderAll();
-  updateClock();
-  startWaitRoam();
-  startLoops();
-  window.setInterval(updateClock, 1000);
+  bootBoard().then(function () {
+    bind();
+    bindAltaManual();
+    renderAll();
+    updateClock();
+    startWaitRoam();
+    startLoops();
+    startLiveSync();
+    window.setInterval(updateClock, 1000);
+  });
 })();
