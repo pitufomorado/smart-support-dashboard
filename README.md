@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-Luego visita `http://127.0.0.1:8080`.
+Luego visita `http://127.0.0.1:8080`. El frontend vive en `public/` y la API en `/api`.
 
 ## Citas cargadas
 

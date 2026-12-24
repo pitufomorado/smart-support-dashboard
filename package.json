@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "build": "node --check server.js && node --check lib/store.js && node --check lib/seed.js && node --check app.js"
+    "start": "node local-server.js",
+    "build": "node --check local-server.js && node --check lib/api.js && node --check lib/store.js && node --check lib/seed.js && node --check public/app.js && node --check 'api/[...path].js'"
   },
   "engines": {
     "node": ">=22"
