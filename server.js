@@ -3,7 +3,7 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { timingSafeEqual } from "node:crypto";
 import { getIdentity } from "./cursor/identity.js";
-import { cita, realSeedState, TODAY_WINDOW, UNKNOWN_PHONE } from "./lib/seed.js";
+import { cita, isSafeId, realSeedState, TODAY_WINDOW, UNKNOWN_PHONE } from "./lib/seed.js";
 import { loadBoard, readOrCreateLocalToken, saveBoard, updateBoard } from "./lib/store.js";
 
 const ROOT = resolve(process.cwd());
@@ -133,7 +133,7 @@ function normalizeTikTokMessage(raw) {
   const textValue = String(raw.texto || raw.text || raw.comment || "").trim();
   const tipoRaw = String(raw.tipo || raw.type || "comentario").trim().toLowerCase();
   const tipo = tipoRaw === "dm" || tipoRaw === "mensaje" ? "dm" : "comentario";
-  if (!externalId || !user || !textValue) return null;
+  if (!externalId || !user || !textValue || !isSafeId(externalId)) return null;
   const fecha = raw.fecha || raw.date || raw.createdAt || new Date().toISOString();
   const receivedAt = Number.isNaN(Date.parse(fecha)) ? Date.now() : Date.parse(fecha);
   const device = String(raw.equipo || raw.device || "").trim() || "Equipo por confirmar";
@@ -255,6 +255,11 @@ async function handleApi(req, res, url) {
     }
     const saved = await updateBoard(stage, (board) => {
       const id = String(body.id || ("man-cita-" + Date.now()));
+      if (!isSafeId(id)) {
+        const error = new Error("id inválido");
+        error.status = 400;
+        throw error;
+      }
       board.appointments.push(cita(
         id,
         body.ventana || TODAY_WINDOW,
@@ -346,8 +351,14 @@ async function handleApi(req, res, url) {
       return;
     }
     const saved = await updateBoard(stage, (board) => {
+      const id = String(body.id || ("man-msg-" + Date.now()));
+      if (!isSafeId(id)) {
+        const error = new Error("id inválido");
+        error.status = 400;
+        throw error;
+      }
       board.messages.unshift({
-        id: String(body.id || ("man-msg-" + Date.now())),
+        id,
         channel: body.channel || "whatsapp",
         user: body.user,
         phone: body.phone || UNKNOWN_PHONE,

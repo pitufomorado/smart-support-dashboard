@@ -129,6 +129,12 @@
       .replace(/'/g, "&#39;");
   }
 
+  function cssEscape(value) {
+    const text = String(value == null ? "" : value);
+    if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(text);
+    return text.replace(/[^A-Za-z0-9_-]/g, "\\$&");
+  }
+
   function isManualId(id) {
     return String(id || "").indexOf("man-") !== -1;
   }
@@ -635,7 +641,7 @@
     const list = $("shop-log");
     if (!list) return;
     list.innerHTML = state.log.map(function (item) {
-      return "<li><time>" + item.time + "</time>" + item.text + "</li>";
+      return "<li><time>" + escapeHtml(item.time) + "</time>" + escapeHtml(item.text) + "</li>";
     }).join("");
   }
 
@@ -650,7 +656,7 @@
 
   function orbHtml(color, withFace) {
     return (
-      '<div class="orb-bot" data-color="' + color + '">' +
+      '<div class="orb-bot" data-color="' + escapeHtml(color) + '">' +
         '<div class="orb-sphere"><span class="orb-shine"></span><span class="orb-face">' +
         '<span class="orb-eye left"></span><span class="orb-eye right"></span>' +
         (withFace ? '<span class="orb-brow left"></span><span class="orb-brow right"></span><span class="orb-mouth"></span>' : "") +
@@ -665,7 +671,7 @@
     function cardHtml(item, index) {
       const tone = brandTone(item.device);
       return (
-        '<article class="client-card tone-' + tone + (item.paid ? " is-paid" : "") + (state.selectedCitaId === item.id ? " is-open" : "") + '" data-cita-card="' + item.id + '">' +
+        '<article class="client-card tone-' + escapeHtml(tone) + (item.paid ? " is-paid" : "") + (state.selectedCitaId === item.id ? " is-open" : "") + '" data-cita-card="' + escapeHtml(item.id) + '">' +
           '<div class="client-card-bot" style="' + idleVars(index) + '">' + orbHtml(tone, true) + "<b>" + escapeHtml(item.device) + "</b></div>" +
           '<div class="client-card-copy">' +
             "<strong>" + escapeHtml(cardTitle(item)) + "</strong>" +
@@ -673,7 +679,7 @@
             "<span>" + escapeHtml(item.ventana) + "</span>" +
             "<span>" + escapeHtml(item.service) + " · " + escapeHtml(priceLabel(item.price)) + "</span>" +
           "</div>" +
-          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + item.id + '"' + (item.paid ? " disabled" : "") + ">" +
+          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + escapeHtml(item.id) + '"' + (item.paid ? " disabled" : "") + ">" +
             (item.paid ? "Cobrado" : "Cobrar") +
           "</button>" +
         "</article>"
@@ -688,11 +694,11 @@
     $("parts-wait-count").textContent = state.parts.length + (state.parts.length === 1 ? " equipo" : " equipos");
     list.innerHTML = state.parts.map(function (item) {
       return (
-        '<article class="parts-wait-card" data-part="' + item.id + '">' +
+        '<article class="parts-wait-card" data-part="' + escapeHtml(item.id) + '">' +
           "<strong>" + escapeHtml(cardTitle(item)) + "</strong>" +
           "<span>" + escapeHtml(item.device) + "</span>" +
           "<em>" + escapeHtml(item.note) + "</em>" +
-          '<button type="button" class="btn btn-green" data-part-ready="' + item.id + '">Refacción conseguida</button>' +
+          '<button type="button" class="btn btn-green" data-part-ready="' + escapeHtml(item.id) + '">Refacción conseguida</button>' +
         "</article>"
       );
     }).join("") || '<p class="dim">No hay equipos esperando refacción.</p>';
@@ -734,7 +740,7 @@
     renderAll();
     showToast("Refacción conseguida · " + item.client + " pasa al halo de " + item.day);
     window.requestAnimationFrame(function () {
-      const bot = document.querySelector('[data-future="' + citaId + '"]');
+      const bot = document.querySelector('[data-future="' + cssEscape(citaId) + '"]');
       if (bot) {
         bot.classList.add("is-promoted");
         window.setTimeout(function () { bot.classList.remove("is-promoted"); }, 1200);
@@ -828,7 +834,7 @@
       const p = pts[i];
       const color = brandTone(item.device);
       return (
-        '<button type="button" class="cita-botcito tone-' + color + (state.selectedCitaId === item.id ? " is-open" : "") + (item.paid ? " is-paid" : "") + '" data-cita="' + item.id + '" data-node="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i) + '">' +
+        '<button type="button" class="cita-botcito tone-' + escapeHtml(color) + (state.selectedCitaId === item.id ? " is-open" : "") + (item.paid ? " is-paid" : "") + '" data-cita="' + escapeHtml(item.id) + '" data-node="' + escapeHtml(item.id) + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i) + '">' +
           orbHtml(color, true) +
           "<b>" + escapeHtml(item.device) + "</b>" +
           '<i class="cita-badge">✓</i>' +
@@ -910,7 +916,7 @@
       const p = pts[i] || { x: wrapBox.width / 2, y: 24 };
       const color = brandTone(item.device);
       return (
-        '<button type="button" class="future-botcito kind-' + item.kind + " tone-" + color + (state.selectedFutureId === item.id ? " is-open" : "") + '" data-future="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i + 8) + '">' +
+        '<button type="button" class="future-botcito kind-' + escapeHtml(item.kind) + " tone-" + escapeHtml(color) + (state.selectedFutureId === item.id ? " is-open" : "") + '" data-future="' + escapeHtml(item.id) + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i + 8) + '">' +
           orbHtml(color, true) +
           '<span class="future-pill">' + escapeHtml(item.badge) + "</span>" +
         "</button>"
@@ -948,7 +954,7 @@
     $("future-pop-service").textContent = item.service;
     $("future-pop-price").textContent = hasPrice(item.price) ? formatMxn(item.price) + " MXN" : "Precio por confirmar";
     $("future-pop-notes").textContent = item.notes || "—";
-    const box = (anchor || document.querySelector('[data-future="' + id + '"]')).getBoundingClientRect();
+    const box = (anchor || document.querySelector('[data-future="' + cssEscape(id) + '"]')).getBoundingClientRect();
     const width = 248;
     const left = Math.min(window.innerWidth - width - 12, Math.max(12, box.left + box.width / 2 - width / 2));
     const top = Math.min(window.innerHeight - 210, Math.max(12, box.bottom + 8));
@@ -965,8 +971,8 @@
     if (box.width < 8 || box.height < 8) return;
     svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
     svg.innerHTML = state.appointments.map(function (item) {
-      const bot = document.querySelector('[data-cita="' + item.id + '"]');
-      const card = document.querySelector('[data-cita-card="' + item.id + '"]');
+      const bot = document.querySelector('[data-cita="' + cssEscape(item.id) + '"]');
+      const card = document.querySelector('[data-cita-card="' + cssEscape(item.id) + '"]');
       if (!bot || !card) return "";
       const b = bot.getBoundingClientRect();
       const c = card.getBoundingClientRect();
@@ -996,9 +1002,9 @@
     const light = messageLight(item);
     const color = light === "rojo" ? "coral" : light === "naranja" ? "orange" : "mint";
     return (
-      '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-light="' + light + '" data-mood="' + mood(item) + '" style="' + idleVars(i + 3) + '" aria-pressed="' + (state.selectedWaId === item.id ? "true" : "false") + '">' +
+      '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + escapeHtml(item.id) + '" data-light="' + escapeHtml(light) + '" data-mood="' + escapeHtml(mood(item)) + '" style="' + idleVars(i + 3) + '" aria-pressed="' + (state.selectedWaId === item.id ? "true" : "false") + '">' +
         orbHtml(color, true) +
-        "<b>" + escapeHtml(item.user || shortDeviceLabel(item.device)) + " · " + channelShort(item.channel) + "</b>" +
+        "<b>" + escapeHtml(item.user || shortDeviceLabel(item.device)) + " · " + escapeHtml(channelShort(item.channel)) + "</b>" +
       "</button>"
     );
   }
@@ -1217,7 +1223,7 @@
   }
 
   function applyWaitBotPose(bot, now, paused) {
-    const el = document.querySelector('[data-wa="' + bot.id + '"]');
+    const el = document.querySelector('[data-wa="' + cssEscape(bot.id) + '"]');
     if (!el) return;
     const bob = reduceMotion || paused ? 0 : Math.sin(now / 420 + bot.bob) * 3.2;
     const tilt = reduceMotion || paused ? 0 : Math.max(-9, Math.min(9, bot.vx * 0.18));
@@ -1250,10 +1256,10 @@
     });
     const bounds = measureWaitBounds();
     items.forEach(function (item, index) {
-      let el = roam.querySelector('[data-wa="' + item.id + '"]');
+      let el = roam.querySelector('[data-wa="' + cssEscape(item.id) + '"]');
       if (!el) {
         roam.insertAdjacentHTML("beforeend", messageBotHtml(item, index));
-        el = roam.querySelector('[data-wa="' + item.id + '"]');
+        el = roam.querySelector('[data-wa="' + cssEscape(item.id) + '"]');
       } else {
         const light = messageLight(item);
         const color = light === "rojo" ? "coral" : light === "naranja" ? "orange" : "mint";
@@ -1444,7 +1450,7 @@
   function launchBot() {}
 
   function nodeCenter(id) {
-    const node = document.querySelector('[data-node="' + id + '"]');
+    const node = document.querySelector('[data-node="' + cssEscape(id) + '"]');
     if (!node) {
       const radar = $("radar-stage").getBoundingClientRect();
       return { x: radar.left + radar.width / 2, y: radar.top + radar.height * 0.4 };
@@ -1466,7 +1472,7 @@
   }
 
   function playHandYank(citaId) {
-    const target = document.querySelector('[data-cita="' + citaId + '"]');
+    const target = document.querySelector('[data-cita="' + cssEscape(citaId) + '"]');
     const hand = $("boss-hand");
     const boss = $("boss-bot");
     const stage = $("radar-stage");
@@ -1617,7 +1623,7 @@
   }
 
   function pullConfirmedBot(citaId, fromRect, tone) {
-    const target = document.querySelector('[data-cita="' + citaId + '"]');
+    const target = document.querySelector('[data-cita="' + cssEscape(citaId) + '"]');
     const hand = $("boss-hand");
     const boss = $("boss-bot");
     const stage = $("radar-stage");
@@ -1665,7 +1671,7 @@
   function confirmWhatsApp(id) {
     const item = state.messages.find(function (m) { return m.id === id; });
     if (!item || item.responded) return;
-    const source = document.querySelector('[data-wa="' + id + '"]');
+    const source = document.querySelector('[data-wa="' + cssEscape(id) + '"]');
     const fromRect = source ? source.getBoundingClientRect() : null;
     const tone = brandTone(item.device);
     item.responded = true;
