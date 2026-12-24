@@ -1,0 +1,15 @@
+{
+  "name": "smart-support-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node local-server.js",
+    "build": "node --check local-server.js && node --check lib/api.js && node --check lib/store.js && node --check lib/seed.js && node --check public/app.js && node --check 'api/[...path].js'"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

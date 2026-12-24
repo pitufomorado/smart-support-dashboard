@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS board_state (
+  stage TEXT PRIMARY KEY,
+  revision BIGINT NOT NULL,
+  payload JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

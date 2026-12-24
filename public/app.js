@@ -55,14 +55,14 @@
     selectedCitaId: null,
     selectedFutureId: null,
     selectedWaId: null,
-    streak: 6,
-    mxn: 2000,
-    startMxn: 2000,
-    repairsDone: 1,
+    streak: 0,
+    mxn: 0,
+    startMxn: 0,
+    repairsDone: 0,
     monitorTick: 0,
     flights: [],
     mesaDirty: true,
-    reticleId: "cita-01",
+    reticleId: "real-hoy-01",
     yankLock: false,
     citaModalVisible: false,
     soundOn: true,
@@ -75,22 +75,13 @@
       { name: "Domicilio", value: 63 },
       { name: "Mensajes", value: 48 },
     ],
-    devices: [
-      device("eq-01", "Apple", "iPhone 15 Pro", "15P", "Pantalla con mancha y táctil fantasma", "En reparación", "PANTALLA", 9, 6, 1890),
-      device("eq-02", "Samsung", "Galaxy S24", "S24", "Batería se descarga en 3 horas", "Diagnóstico", "BATERÍA", 14, 11, 980),
-      device("eq-03", "Redmi", "Note 13 Pro+", "N13", "No carga; puerto flojo", "En reparación", "CARGA", 20, 16, 720),
-      device("eq-04", "Apple", "iPad Air", "IPAD", "Apple Pencil no responde", "Esperando refacción", "IPAD", 30, 27, 1450),
-      device("eq-05", "Oppo", "Reno 10", "RENO", "Micrófono mudo en llamadas", "En reparación", "PANTALLA", 18, 12, 640),
-      device("eq-06", "Apple", "iPhone 14 Pro", "14P", "Face ID falla con poca luz", "Listo", "PANTALLA", 26, 2, 1290),
-      device("eq-07", "Samsung", "Galaxy A54", "A54", "Se mojó y no enciende", "Diagnóstico", "MOJADO", 52, 50, 860),
-      device("eq-08", "Motorola", "Edge 40", "E40", "Reinicios al abrir cámara", "En reparación", "BATERÍA", 28, 25, 770),
-    ],
+    devices: [],
     appointments: [
-      cita("cita-01", "09:00 – 12:00", "María Fernanda López", "442 118 3301", "iPhone 13", "Pantalla", 1800, false),
-      cita("cita-02", "10:00 – 13:00", "Jorge Ramírez", "442 267 4418", "Samsung S23", "Pila", 2500, false),
-      cita("cita-03", "12:00 – 15:00", "Ana Sofía Méndez", "442 390 5520", "iPad Air 5", "Tapa", 1300, false),
-      cita("cita-04", "14:00 – 17:00", "Luis Alberto Cruz", "442 551 7734", "Redmi Note 13 Pro+", "Centro de carga", 1400, false),
-      cita("cita-05", "15:00 – 18:00", "Karla Hernández", "442 704 9182", "iPhone 14 Pro Max", "Batería", 2000, true),
+      cita("real-hoy-01", "Hoy · mié 23 dic", "Sin nombre", "—", "iPhone 11", "Cambio de display y batería", null, false),
+      cita("real-hoy-02", "Hoy · mié 23 dic", "Sin nombre", "—", "iPhone 14 Pro Max", "Reparación · servicio por detallar", null, false),
+      cita("real-hoy-03", "Hoy · mié 23 dic", "Sin nombre", "—", "Samsung Galaxy S24 Ultra", "Reparación · servicio por detallar", null, false),
+      cita("real-hoy-04", "Hoy · mié 23 dic", "Sin nombre", "—", "iPhone 13 Pro Max", "Reparación · servicio por detallar", null, false),
+      cita("real-hoy-05", "Hoy · mié 23 dic", "Sin nombre", "—", "iPhone 13", "Reparación · servicio por detallar", null, false),
     ],
     selectedDayId: null,
     futureDays: [
@@ -98,55 +89,14 @@
         id: "manana",
         pill: "Mañana",
         citas: [
-          cita("fut-01", "09:00 – 12:00", "Laura Vega", "442 201 7740", "iPhone 15", "Pantalla", 1800, false),
-          cita("fut-02", "11:00 – 14:00", "Diego Mora", "442 318 9055", "Galaxy A54", "Batería", 2000, false),
-          cita("fut-03", "15:00 – 18:00", "Elena Ruiz", "442 640 2281", "iPad 9", "Tapa", 1300, false),
-        ],
-      },
-      {
-        id: "mar22",
-        pill: "Mar 22",
-        citas: [
-          cita("fut-04", "10:00 – 13:00", "Andrés Peña", "442 477 1163", "Pixel 8", "Centro de carga", 1400, false),
-          cita("fut-05", "14:00 – 17:00", "Natalia Soto", "442 590 3378", "iPhone 12", "Pila", 2500, false),
-        ],
-      },
-      {
-        id: "mie23",
-        pill: "Mié 23",
-        citas: [
-          cita("fut-06", "12:00 – 15:00", "Omar Castillo", "442 812 6044", "Redmi Note 12", "Pantalla", 1800, false),
+          cita("real-manana-01", "jue 24 dic", "Sin nombre", "—", "iPhone 13", "Cambio de batería", null, false),
         ],
       },
     ],
-    warranties: [
-      { id: "gar-01", device: "iPhone 12", client: "Patricia León", phone: "442 190 2284", days: 4, note: "Pantalla con línea vertical a 4 días de la entrega." },
-      { id: "gar-02", device: "Galaxy A32", client: "Miguel Ríos", phone: "442 633 7712", days: 9, note: "El táctil falla en la esquina inferior. Garantía vigente." },
-      { id: "gar-03", device: "iPad 8", client: "Carmen Díaz", phone: "442 508 1196", days: 12, note: "El digitalizador volvió a perder toques. Revisar garantía." },
-    ],
-    pendientes: [
-      { id: "pen-01", device: "iPhone 14 Pro", client: "Sofía Rangel", phone: "442 288 4109", note: "Confirmar recolección después de las 16:00." },
-      { id: "pen-02", device: "Galaxy A15", client: "Héctor Luna", phone: "442 771 3048", note: "Espera llamada para reagendar el diagnóstico a domicilio." },
-    ],
-    parts: [
-      { id: "part-01", part: "Pantalla OLED", device: "iPhone 14", client: "Hugo Salas", phone: "442 390 1182", eta: "Mar 22", dayId: "mar22", day: "Mar 22", ventana: "10:00 – 13:00", service: "Pantalla", price: 1800, note: "Quiere pantalla OLED · encargada" },
-      { id: "part-02", part: "Centro de carga", device: "Redmi Note 11", client: "Lucía Ortega", phone: "442 812 4490", eta: "Mié 23", dayId: "mie23", day: "Mié 23", ventana: "12:00 – 15:00", service: "Centro de carga", price: 1400, note: "Quiere centro de carga · buscando" },
-      { id: "part-03", part: "Tapa trasera", device: "Galaxy S22", client: "Andrés Peña", phone: "442 477 1163", eta: "Jue 24", dayId: "jue24", day: "Jue 24", ventana: "15:00 – 18:00", service: "Tapa", price: 1300, note: "Quiere tapa trasera · no se ha conseguido" },
-    ],
-    messages: [
-      mensaje("wa-01", "whatsapp", "Paola Núñez", "442 267 8810", "Redmi Note 13 Pro+", "Pantalla", "Se me cayó el Redmi y la pantalla quedó estrellada. ¿Pueden pasar hoy?", 1.6),
-      mensaje("tt-01", "tiktok", "Valeria Campos", "442 118 2044", "iPhone 13", "Pantalla", "Vi su video. ¿Reparan pantalla de iPhone 13 a domicilio en Juriquilla?", 2.8),
-      mensaje("wa-02", "whatsapp", "Héctor Salinas", "442 551 0938", "iPad Air 5", "Tapa", "La tapa del iPad se abrió y ya no cierra bien. ¿Tienen refacción?", 5.4),
-      mensaje("tt-02", "tiktok", "Renata Ibarra", "442 704 6621", "iPhone 14 Pro Max", "Centro de carga", "El centro de carga ya no agarra. ¿Atienden en el Centro?", 11.0),
-      mensaje("wa-03", "whatsapp", "Lucía Ortega", "442 812 4490", "Galaxy S24", "Batería", "La batería se infló y el teléfono ya no cierra. Me urge.", 18.5),
-      mensaje("wa-04", "whatsapp", "Sofía Rangel", "442 288 4109", "iPhone 14 Pro Max", "Pila", "La pila dura menos de dos horas. ¿Cuánto sale el cambio?", 28.0),
-      mensaje("tt-03", "tiktok", "Marco Peña", "442 155 7720", "iPhone 14", "Pantalla", "¿Cuánto sale la pantalla de iPhone 14 y pueden ir a El Refugio?", 0.8),
-      mensaje("wa-05", "whatsapp", "Diana Cruz", "442 640 3318", "Galaxy A54", "Centro de carga", "El cable ya no entra bien. ¿Tienen centro de carga hoy?", 3.2),
-      mensaje("tt-04", "tiktok", "Omar Castillo", "442 812 6044", "Redmi Note 12", "Batería", "Vi el comentario de la batería inflada. ¿Atienden Redmi Note 12?", 6.7),
-      mensaje("wa-06", "whatsapp", "Elena Ruiz", "442 640 2281", "iPad 9", "Tapa", "La tapa del iPad 9 quedó abierta. ¿La cambian a domicilio?", 9.4),
-      mensaje("tt-05", "tiktok", "Natalia Soto", "442 590 3378", "iPhone 12", "Pila", "La pila del iPhone 12 ya no dura. ¿Qué horario tienen mañana?", 15.2),
-      mensaje("wa-07", "whatsapp", "Raúl Medina", "442 301 8845", "Galaxy S23", "Pantalla", "Se estrelló la pantalla del S23. ¿Pueden pasar esta tarde?", 26.5),
-    ],
+    warranties: [],
+    pendientes: [],
+    parts: [],
+    messages: [],
   };
 
   const LOG_POOL = [
@@ -162,6 +112,13 @@
   function $(id) { return document.getElementById(id); }
 
   const MANUAL_STORE_KEY = "ssd-manual-clients-v1";
+  const BOARD_STORE_KEY = "ssd-board-v2";
+  const SEED_VERSION_KEY = "ssd-seed-version";
+  const SEED_VERSION = "real-citas-2026-12-23";
+  const UNKNOWN_CLIENT = "Sin nombre";
+  const UNKNOWN_PHONE = "—";
+  const TODAY_WINDOW = "Hoy · mié 23 dic";
+  const TOMORROW_WINDOW = "jue 24 dic";
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -170,6 +127,12 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function cssEscape(value) {
+    const text = String(value == null ? "" : value);
+    if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(text);
+    return text.replace(/[^A-Za-z0-9_-]/g, "\\$&");
   }
 
   function isManualId(id) {
@@ -223,8 +186,90 @@
     return store;
   }
 
+  function snapshotBoard() {
+    return {
+      appointments: state.appointments.slice(),
+      futureDays: state.futureDays.map(function (day) {
+        return { id: day.id, pill: day.pill, citas: (day.citas || []).slice() };
+      }),
+      warranties: state.warranties.slice(),
+      pendientes: state.pendientes.slice(),
+      parts: state.parts.slice(),
+      messages: state.messages.slice(),
+      streak: state.streak,
+      repairsDone: state.repairsDone,
+    };
+  }
+
+  function readBoardStore() {
+    try {
+      const raw = window.localStorage.getItem(BOARD_STORE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return parsed;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeBoardStore(store) {
+    try {
+      window.localStorage.setItem(BOARD_STORE_KEY, JSON.stringify(store));
+      window.localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
+    } catch (err) {}
+    syncResetDemo();
+  }
+
+  let boardRevision = 0;
+  let saveChain = Promise.resolve();
+  let applyingRemote = false;
+
+  function api(path, options) {
+    return fetch(path, Object.assign({
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+    }, options || {})).then(function (res) {
+      return res.json().then(function (body) {
+        if (!res.ok) {
+          const error = new Error((body && body.error) || "Error de red");
+          error.status = res.status;
+          error.body = body;
+          throw error;
+        }
+        return body;
+      });
+    });
+  }
+
+  function applyRemoteState(payload) {
+    if (!payload || !payload.board) return;
+    applyingRemote = true;
+    boardRevision = payload.revision || boardRevision;
+    applyBoardStore(payload.board);
+    applyingRemote = false;
+    syncResetDemo();
+  }
+
   function persistManuals() {
-    writeManualStore(snapshotManualStore());
+    if (applyingRemote) return saveChain;
+    const snapshot = snapshotBoard();
+    saveChain = saveChain.then(function () {
+      return api("/api/state", {
+        method: "PUT",
+        body: JSON.stringify({ revision: boardRevision, board: snapshot }),
+      }).then(function (saved) {
+        boardRevision = saved.revision;
+      }).catch(function (error) {
+        if (error.status === 409 && error.body) {
+          applyRemoteState(error.body);
+          renderAll();
+          return;
+        }
+        showToast("No se pudo guardar en el servidor");
+      });
+    });
+    return saveChain;
   }
 
   function hasManualEntries(store) {
@@ -233,8 +278,21 @@
       data.pendientes.length + data.parts.length + data.messages.length > 0;
   }
 
+  function boardDiffersFromSeed() {
+    const seedIds = ["real-hoy-01", "real-hoy-02", "real-hoy-03", "real-hoy-04", "real-hoy-05"];
+    if (state.appointments.length !== seedIds.length) return true;
+    for (let i = 0; i < seedIds.length; i += 1) {
+      const item = state.appointments[i];
+      if (!item || item.id !== seedIds[i] || item.paid) return true;
+    }
+    const manana = state.futureDays.find(function (day) { return day.id === "manana"; });
+    if (!manana || manana.citas.length !== 1 || manana.citas[0].id !== "real-manana-01") return true;
+    if (state.futureDays.some(function (day) { return day.id !== "manana" && day.citas && day.citas.length; })) return true;
+    return state.warranties.length + state.pendientes.length + state.parts.length + state.messages.length > 0;
+  }
+
   function syncResetDemo() {
-    const show = hasManualEntries(readManualStore()) || hasManualEntries();
+    const show = hasManualEntries() || boardDiffersFromSeed();
     ["reset-demo", "alta-reset-demo"].forEach(function (id) {
       const el = $(id);
       if (el) el.hidden = !show;
@@ -248,18 +306,20 @@
     });
   }
 
-  function applyManualStore() {
-    const store = readManualStore();
-    mergeById(state.appointments, store.appointments);
-    store.futureDays.forEach(function (day) {
+  function applyManualStore(store) {
+    const data = store || readManualStore();
+    mergeById(state.appointments, (data.appointments || []).filter(function (item) { return isManualId(item && item.id); }));
+    (data.futureDays || []).forEach(function (day) {
+      const citas = (day.citas || []).filter(function (item) { return isManualId(item && item.id); });
+      if (!citas.length) return;
       const target = ensureFutureDay(day.id, day.pill);
-      mergeById(target.citas, day.citas || []);
+      mergeById(target.citas, citas);
     });
-    mergeById(state.warranties, store.warranties);
-    mergeById(state.pendientes, store.pendientes);
-    mergeById(state.parts, store.parts);
-    store.messages.forEach(function (item) {
-      if (!item || !item.id) return;
+    mergeById(state.warranties, (data.warranties || []).filter(function (item) { return isManualId(item && item.id); }));
+    mergeById(state.pendientes, (data.pendientes || []).filter(function (item) { return isManualId(item && item.id); }));
+    mergeById(state.parts, (data.parts || []).filter(function (item) { return isManualId(item && item.id); }));
+    (data.messages || []).forEach(function (item) {
+      if (!item || !item.id || !isManualId(item.id)) return;
       if (state.messages.some(function (current) { return current.id === item.id; })) return;
       if (item.responded) return;
       state.messages.unshift(item);
@@ -267,9 +327,128 @@
     syncResetDemo();
   }
 
+  function applyBoardStore(store) {
+    if (!store || !Array.isArray(store.appointments)) return false;
+    state.appointments = store.appointments;
+    if (Array.isArray(store.futureDays)) state.futureDays = store.futureDays;
+    if (Array.isArray(store.warranties)) state.warranties = store.warranties;
+    if (Array.isArray(store.pendientes)) state.pendientes = store.pendientes;
+    if (Array.isArray(store.parts)) state.parts = store.parts;
+    if (Array.isArray(store.messages)) state.messages = store.messages;
+    if (typeof store.streak === "number") state.streak = store.streak;
+    if (typeof store.repairsDone === "number") state.repairsDone = store.repairsDone;
+    return true;
+  }
+
+  function realSeedState() {
+    return {
+      appointments: [
+        cita("real-hoy-01", TODAY_WINDOW, UNKNOWN_CLIENT, UNKNOWN_PHONE, "iPhone 11", "Cambio de display y batería", null, false),
+        cita("real-hoy-02", TODAY_WINDOW, UNKNOWN_CLIENT, UNKNOWN_PHONE, "iPhone 14 Pro Max", "Reparación · servicio por detallar", null, false),
+        cita("real-hoy-03", TODAY_WINDOW, UNKNOWN_CLIENT, UNKNOWN_PHONE, "Samsung Galaxy S24 Ultra", "Reparación · servicio por detallar", null, false),
+        cita("real-hoy-04", TODAY_WINDOW, UNKNOWN_CLIENT, UNKNOWN_PHONE, "iPhone 13 Pro Max", "Reparación · servicio por detallar", null, false),
+        cita("real-hoy-05", TODAY_WINDOW, UNKNOWN_CLIENT, UNKNOWN_PHONE, "iPhone 13", "Reparación · servicio por detallar", null, false),
+      ],
+      futureDays: [
+        {
+          id: "manana",
+          pill: "Mañana",
+          citas: [
+            cita("real-manana-01", TOMORROW_WINDOW, UNKNOWN_CLIENT, UNKNOWN_PHONE, "iPhone 13", "Cambio de batería", null, false),
+          ],
+        },
+      ],
+      warranties: [],
+      pendientes: [],
+      parts: [],
+      messages: [],
+      streak: 0,
+      repairsDone: 0,
+    };
+  }
+
+  function applyRealSeed() {
+    const seed = realSeedState();
+    state.appointments = seed.appointments;
+    state.futureDays = seed.futureDays;
+    state.warranties = seed.warranties;
+    state.pendientes = seed.pendientes;
+    state.parts = seed.parts;
+    state.messages = seed.messages;
+    state.devices = [];
+    state.streak = 0;
+    state.repairsDone = 0;
+    state.mxn = 0;
+    state.startMxn = 0;
+  }
+
+  function userIsEditing() {
+    const modal = $("alta-modal");
+    if (modal && !modal.hidden) return true;
+    const active = document.activeElement;
+    if (!active) return false;
+    const tag = String(active.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || active.isContentEditable;
+  }
+
+  function boardLooksLikeSeed(board) {
+    if (!board || !Array.isArray(board.appointments) || board.appointments.length !== 5) return false;
+    const ids = ["real-hoy-01", "real-hoy-02", "real-hoy-03", "real-hoy-04", "real-hoy-05"];
+    for (let i = 0; i < ids.length; i += 1) {
+      if (!board.appointments[i] || board.appointments[i].id !== ids[i]) return false;
+    }
+    return !(board.messages && board.messages.length);
+  }
+
+  function bootBoard() {
+    return api("/api/state").then(function (payload) {
+      applyRemoteState(payload);
+      let version = null;
+      try { version = window.localStorage.getItem(SEED_VERSION_KEY); } catch (err) {}
+      if (boardLooksLikeSeed(payload.board)) {
+        const oldManuals = readManualStore();
+        const localBoard = version === SEED_VERSION ? readBoardStore() : null;
+        if (localBoard && Array.isArray(localBoard.appointments)) {
+          applyBoardStore(localBoard);
+        }
+        applyManualStore(oldManuals);
+        persistManuals();
+      }
+      try {
+        window.localStorage.removeItem(MANUAL_STORE_KEY);
+        window.localStorage.removeItem(BOARD_STORE_KEY);
+        window.localStorage.removeItem(SEED_VERSION_KEY);
+      } catch (err) {}
+    }).catch(function () {
+      applyRealSeed();
+      showToast("No se pudo leer el servidor; se muestran las citas reales locales");
+    });
+  }
+
+  function refreshFromServer() {
+    if (userIsEditing()) return Promise.resolve();
+    return api("/api/state").then(function (payload) {
+      if (!payload || payload.revision === boardRevision) return;
+      applyRemoteState(payload);
+      renderAll();
+    }).catch(function () {});
+  }
+
+  function startLiveSync() {
+    window.setInterval(refreshFromServer, 12000);
+    if (!window.EventSource) return;
+    try {
+      const source = new EventSource("/api/events");
+      source.addEventListener("state", function () { refreshFromServer(); });
+    } catch (err) {}
+  }
+
   function resetDemoData() {
-    try { window.localStorage.removeItem(MANUAL_STORE_KEY); } catch (err) {}
-    window.location.reload();
+    api("/api/reset", { method: "POST", body: "{}" }).then(function () {
+      window.location.reload();
+    }).catch(function () {
+      showToast("No se pudo restablecer el tablero");
+    });
   }
 
   function hoursIdle(item) {
@@ -312,6 +491,19 @@
     return (Math.round((hours / 24) * 10) / 10) + " d";
   }
 
+  function formatMessageWhen(item) {
+    const stamp = item.fecha || item.receivedAt;
+    const when = new Intl.DateTimeFormat("es-MX", {
+      timeZone: "America/Mexico_City",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(stamp));
+    const kind = item.tipo === "dm" ? "DM" : item.channel === "tiktok" ? "comentario" : "";
+    return (kind ? kind + " · " : "") + when + " · " + formatWait(item);
+  }
+
   function pendingMessages() {
     return state.messages.filter(function (m) { return !m.responded; });
   }
@@ -339,7 +531,7 @@
           device: item.device,
           service: item.service,
           price: item.price,
-          notes: "Cita confirmada · " + item.service + " · " + item.ventana,
+          notes: "Cita confirmada · " + item.service + " · " + (item.ventana || item.day),
         });
       });
     });
@@ -384,8 +576,36 @@
       .replace(" Air 5", " Air");
   }
 
+  function hasPrice(price) {
+    return price != null && price !== "" && !isNaN(Number(price));
+  }
+
+  function hasClientName(name) {
+    const text = String(name || "").trim();
+    return !!text && text !== UNKNOWN_PHONE && text !== UNKNOWN_CLIENT;
+  }
+
+  function clientLabel(item) {
+    return hasClientName(item && item.client) ? item.client : UNKNOWN_CLIENT;
+  }
+
+  function cardTitle(item) {
+    return hasClientName(item && item.client) ? item.client : (item.device || UNKNOWN_CLIENT);
+  }
+
+  function phoneLabel(phone) {
+    const text = String(phone || "").trim();
+    return text && text !== UNKNOWN_PHONE ? text : UNKNOWN_PHONE;
+  }
+
+  function priceLabel(price) {
+    return hasPrice(price) ? formatMxn(price) : "Precio por confirmar";
+  }
+
   function cobradoTotal() {
-    return state.appointments.reduce(function (sum, item) { return sum + (item.paid ? item.price : 0); }, 0);
+    return state.appointments.reduce(function (sum, item) {
+      return sum + (item.paid && hasPrice(item.price) ? Number(item.price) : 0);
+    }, 0);
   }
 
   function formatMxn(n) {
@@ -421,7 +641,7 @@
     const list = $("shop-log");
     if (!list) return;
     list.innerHTML = state.log.map(function (item) {
-      return "<li><time>" + item.time + "</time>" + item.text + "</li>";
+      return "<li><time>" + escapeHtml(item.time) + "</time>" + escapeHtml(item.text) + "</li>";
     }).join("");
   }
 
@@ -436,7 +656,7 @@
 
   function orbHtml(color, withFace) {
     return (
-      '<div class="orb-bot" data-color="' + color + '">' +
+      '<div class="orb-bot" data-color="' + escapeHtml(color) + '">' +
         '<div class="orb-sphere"><span class="orb-shine"></span><span class="orb-face">' +
         '<span class="orb-eye left"></span><span class="orb-eye right"></span>' +
         (withFace ? '<span class="orb-brow left"></span><span class="orb-brow right"></span><span class="orb-mouth"></span>' : "") +
@@ -451,15 +671,15 @@
     function cardHtml(item, index) {
       const tone = brandTone(item.device);
       return (
-        '<article class="client-card tone-' + tone + (item.paid ? " is-paid" : "") + (state.selectedCitaId === item.id ? " is-open" : "") + '" data-cita-card="' + item.id + '">' +
+        '<article class="client-card tone-' + escapeHtml(tone) + (item.paid ? " is-paid" : "") + (state.selectedCitaId === item.id ? " is-open" : "") + '" data-cita-card="' + escapeHtml(item.id) + '">' +
           '<div class="client-card-bot" style="' + idleVars(index) + '">' + orbHtml(tone, true) + "<b>" + escapeHtml(item.device) + "</b></div>" +
           '<div class="client-card-copy">' +
-            "<strong>" + escapeHtml(item.client) + "</strong>" +
-            "<span>" + escapeHtml(item.phone) + "</span>" +
+            "<strong>" + escapeHtml(cardTitle(item)) + "</strong>" +
+            "<span>" + escapeHtml(phoneLabel(item.phone)) + "</span>" +
             "<span>" + escapeHtml(item.ventana) + "</span>" +
-            "<span>" + escapeHtml(item.service) + " · " + formatMxn(item.price) + "</span>" +
+            "<span>" + escapeHtml(item.service) + " · " + escapeHtml(priceLabel(item.price)) + "</span>" +
           "</div>" +
-          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + item.id + '"' + (item.paid ? " disabled" : "") + ">" +
+          '<button type="button" class="btn ' + (item.paid ? "btn-ghost" : "btn-green") + '" data-collect="' + escapeHtml(item.id) + '"' + (item.paid ? " disabled" : "") + ">" +
             (item.paid ? "Cobrado" : "Cobrar") +
           "</button>" +
         "</article>"
@@ -474,11 +694,11 @@
     $("parts-wait-count").textContent = state.parts.length + (state.parts.length === 1 ? " equipo" : " equipos");
     list.innerHTML = state.parts.map(function (item) {
       return (
-        '<article class="parts-wait-card" data-part="' + item.id + '">' +
-          "<strong>" + escapeHtml(item.client) + "</strong>" +
+        '<article class="parts-wait-card" data-part="' + escapeHtml(item.id) + '">' +
+          "<strong>" + escapeHtml(cardTitle(item)) + "</strong>" +
           "<span>" + escapeHtml(item.device) + "</span>" +
           "<em>" + escapeHtml(item.note) + "</em>" +
-          '<button type="button" class="btn btn-green" data-part-ready="' + item.id + '">Refacción conseguida</button>' +
+          '<button type="button" class="btn btn-green" data-part-ready="' + escapeHtml(item.id) + '">Refacción conseguida</button>' +
         "</article>"
       );
     }).join("") || '<p class="dim">No hay equipos esperando refacción.</p>';
@@ -520,7 +740,7 @@
     renderAll();
     showToast("Refacción conseguida · " + item.client + " pasa al halo de " + item.day);
     window.requestAnimationFrame(function () {
-      const bot = document.querySelector('[data-future="' + citaId + '"]');
+      const bot = document.querySelector('[data-future="' + cssEscape(citaId) + '"]');
       if (bot) {
         bot.classList.add("is-promoted");
         window.setTimeout(function () { bot.classList.remove("is-promoted"); }, 1200);
@@ -578,13 +798,12 @@
     const item = takeHaloItem(id);
     if (!item) return;
     const newId = "cita-" + id;
-    const ventana = ["09:00 – 12:00", "10:00 – 13:00", "12:00 – 15:00", "14:00 – 17:00", "15:00 – 18:00"][state.appointments.length % 5];
-    state.appointments.push(cita(newId, item.ventana || ventana, item.client, item.phone, item.device, item.service, item.price || SERVICE_PRICE[item.service] || 1500, false));
+    state.appointments.push(cita(newId, item.ventana || TODAY_WINDOW, item.client, item.phone, item.device, item.service, hasPrice(item.price) ? item.price : null, false));
     closeFuturePopover();
     persistManuals();
-    pushLog("Pasó a hoy · " + item.client + " · " + item.device);
+    pushLog("Pasó a hoy · " + clientLabel(item) + " · " + item.device);
     renderAll();
-    showToast(item.client + " ya está en las citas de hoy");
+    showToast((hasClientName(item.client) ? item.client : item.device) + " ya está en las citas de hoy");
     window.requestAnimationFrame(function () {
       playHandYank(newId);
     });
@@ -615,7 +834,7 @@
       const p = pts[i];
       const color = brandTone(item.device);
       return (
-        '<button type="button" class="cita-botcito tone-' + color + (state.selectedCitaId === item.id ? " is-open" : "") + (item.paid ? " is-paid" : "") + '" data-cita="' + item.id + '" data-node="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i) + '">' +
+        '<button type="button" class="cita-botcito tone-' + escapeHtml(color) + (state.selectedCitaId === item.id ? " is-open" : "") + (item.paid ? " is-paid" : "") + '" data-cita="' + escapeHtml(item.id) + '" data-node="' + escapeHtml(item.id) + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i) + '">' +
           orbHtml(color, true) +
           "<b>" + escapeHtml(item.device) + "</b>" +
           '<i class="cita-badge">✓</i>' +
@@ -697,7 +916,7 @@
       const p = pts[i] || { x: wrapBox.width / 2, y: 24 };
       const color = brandTone(item.device);
       return (
-        '<button type="button" class="future-botcito kind-' + item.kind + " tone-" + color + (state.selectedFutureId === item.id ? " is-open" : "") + '" data-future="' + item.id + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i + 8) + '">' +
+        '<button type="button" class="future-botcito kind-' + escapeHtml(item.kind) + " tone-" + escapeHtml(color) + (state.selectedFutureId === item.id ? " is-open" : "") + '" data-future="' + escapeHtml(item.id) + '" style="left:' + p.x + "px;top:" + p.y + "px;" + idleVars(i + 8) + '">' +
           orbHtml(color, true) +
           '<span class="future-pill">' + escapeHtml(item.badge) + "</span>" +
         "</button>"
@@ -729,13 +948,13 @@
     pop.hidden = false;
     $("future-pop-kicker").textContent = item.badge + (item.kind === "future" ? " · Cita confirmada" : " · Seguimiento");
     $("future-pop-device").textContent = item.device;
-    $("future-pop-name").textContent = item.client;
+    $("future-pop-name").textContent = clientLabel(item);
     $("future-pop-when").textContent = item.kind === "future" ? item.day + " · " + item.ventana : item.ventana;
     $("future-pop-equipo").textContent = item.device;
     $("future-pop-service").textContent = item.service;
-    $("future-pop-price").textContent = item.price == null ? "—" : formatMxn(item.price) + " MXN";
+    $("future-pop-price").textContent = hasPrice(item.price) ? formatMxn(item.price) + " MXN" : "Precio por confirmar";
     $("future-pop-notes").textContent = item.notes || "—";
-    const box = (anchor || document.querySelector('[data-future="' + id + '"]')).getBoundingClientRect();
+    const box = (anchor || document.querySelector('[data-future="' + cssEscape(id) + '"]')).getBoundingClientRect();
     const width = 248;
     const left = Math.min(window.innerWidth - width - 12, Math.max(12, box.left + box.width / 2 - width / 2));
     const top = Math.min(window.innerHeight - 210, Math.max(12, box.bottom + 8));
@@ -752,8 +971,8 @@
     if (box.width < 8 || box.height < 8) return;
     svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
     svg.innerHTML = state.appointments.map(function (item) {
-      const bot = document.querySelector('[data-cita="' + item.id + '"]');
-      const card = document.querySelector('[data-cita-card="' + item.id + '"]');
+      const bot = document.querySelector('[data-cita="' + cssEscape(item.id) + '"]');
+      const card = document.querySelector('[data-cita-card="' + cssEscape(item.id) + '"]');
       if (!bot || !card) return "";
       const b = bot.getBoundingClientRect();
       const c = card.getBoundingClientRect();
@@ -783,17 +1002,17 @@
     const light = messageLight(item);
     const color = light === "rojo" ? "coral" : light === "naranja" ? "orange" : "mint";
     return (
-      '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + item.id + '" data-light="' + light + '" data-mood="' + mood(item) + '" style="' + idleVars(i + 3) + '" aria-pressed="' + (state.selectedWaId === item.id ? "true" : "false") + '">' +
+      '<button type="button" class="botcito wait-orb' + (state.selectedWaId === item.id ? " is-open" : "") + '" data-wa="' + escapeHtml(item.id) + '" data-light="' + escapeHtml(light) + '" data-mood="' + escapeHtml(mood(item)) + '" style="' + idleVars(i + 3) + '" aria-pressed="' + (state.selectedWaId === item.id ? "true" : "false") + '">' +
         orbHtml(color, true) +
-        "<b>" + escapeHtml(shortDeviceLabel(item.device)) + " · " + channelShort(item.channel) + "</b>" +
+        "<b>" + escapeHtml(item.user || shortDeviceLabel(item.device)) + " · " + escapeHtml(channelShort(item.channel)) + "</b>" +
       "</button>"
     );
   }
 
   function suggestedReplies(item) {
-    const price = SERVICE_PRICE[item.issue] || 1500;
+    const priceBit = hasPrice(item.price) ? " queda en " + formatMxn(item.price) + "." : ".";
     return [
-      "Hola " + item.user.split(" ")[0] + ", la " + item.issue.toLowerCase() + " de " + item.device + " queda en " + formatMxn(price) + ". ¿Te late hoy de 15:00 a 18:00?",
+      "Hola " + item.user.split(" ")[0] + ", la " + String(item.issue || "reparación").toLowerCase() + " de " + item.device + priceBit + " ¿Te late hoy de 15:00 a 18:00?",
       "¿Me confirmas el modelo exacto de tu " + item.device + " y la colonia en Querétaro?",
       "Sí, vamos a domicilio. ¿Te confirmo la cita y te paso la ventana de llegada?",
     ];
@@ -807,7 +1026,7 @@
       $("reply-channel").textContent = "—";
       $("reply-device").textContent = "—";
       $("reply-wait").textContent = "—";
-      $("reply-comment").textContent = "Cuando llegue un WhatsApp o TikTok, aparece aquí.";
+      $("reply-comment").textContent = "Cuando llegue un mensaje real de TikTok, aparece aquí.";
       $("reply-chips").innerHTML = "";
       $("reply-box").value = "";
       $("reply-confirm").disabled = true;
@@ -822,7 +1041,7 @@
     $("reply-channel").textContent = item.channel === "tiktok" ? "TikTok" : item.channel === "instagram" ? "Instagram" : "WhatsApp";
     $("reply-channel").className = "channel-pill " + item.channel;
     $("reply-device").textContent = item.device;
-    $("reply-wait").textContent = formatWait(item);
+    $("reply-wait").textContent = formatMessageWhen(item);
     $("reply-comment").textContent = item.comment;
     $("reply-chips").innerHTML = suggestedReplies(item).map(function (text, i) {
       return '<button type="button" class="reply-chip" data-reply-chip="' + i + '">' + escapeHtml(text) + "</button>";
@@ -1004,7 +1223,7 @@
   }
 
   function applyWaitBotPose(bot, now, paused) {
-    const el = document.querySelector('[data-wa="' + bot.id + '"]');
+    const el = document.querySelector('[data-wa="' + cssEscape(bot.id) + '"]');
     if (!el) return;
     const bob = reduceMotion || paused ? 0 : Math.sin(now / 420 + bot.bob) * 3.2;
     const tilt = reduceMotion || paused ? 0 : Math.max(-9, Math.min(9, bot.vx * 0.18));
@@ -1037,10 +1256,10 @@
     });
     const bounds = measureWaitBounds();
     items.forEach(function (item, index) {
-      let el = roam.querySelector('[data-wa="' + item.id + '"]');
+      let el = roam.querySelector('[data-wa="' + cssEscape(item.id) + '"]');
       if (!el) {
         roam.insertAdjacentHTML("beforeend", messageBotHtml(item, index));
-        el = roam.querySelector('[data-wa="' + item.id + '"]');
+        el = roam.querySelector('[data-wa="' + cssEscape(item.id) + '"]');
       } else {
         const light = messageLight(item);
         const color = light === "rojo" ? "coral" : light === "naranja" ? "orange" : "mint";
@@ -1051,7 +1270,7 @@
         const orb = el.querySelector(".orb-bot");
         if (orb) orb.dataset.color = color;
         const label = el.querySelector("b");
-        if (label) label.textContent = shortDeviceLabel(item.device) + " · " + channelShort(item.channel);
+        if (label) label.textContent = (item.user || shortDeviceLabel(item.device)) + " · " + channelShort(item.channel);
       }
       if (!waitRoam.bots[item.id] && bounds) {
         waitRoam.bots[item.id] = seedWaitBot(item.id, index, items.length, bounds);
@@ -1064,7 +1283,7 @@
       if (waitRoam.bots[item.id] && bounds) constrainToL(waitRoam.bots[item.id], bounds);
       if (waitRoam.bots[item.id]) applyWaitBotPose(waitRoam.bots[item.id], performance.now(), waitBotPaused(item.id) || reduceMotion);
     });
-    if (!items.length) roam.innerHTML = '<p class="dim" style="padding:12px">Sin mensajes.</p>';
+    if (!items.length) roam.innerHTML = '<p class="dim" style="padding:12px">Esperando mensajes reales de TikTok.</p>';
     renderReplyPanel();
   }
 
@@ -1185,11 +1404,11 @@
     }
     modal.hidden = false;
     $("cita-modal-device").textContent = item.device;
-    $("cita-modal-name").textContent = item.client;
-    $("cita-modal-phone").textContent = item.phone;
+    $("cita-modal-name").textContent = clientLabel(item);
+    $("cita-modal-phone").textContent = phoneLabel(item.phone);
     $("cita-modal-hora").textContent = item.ventana;
     $("cita-modal-service").textContent = item.service;
-    $("cita-modal-price").textContent = formatMxn(item.price) + " MXN";
+    $("cita-modal-price").textContent = hasPrice(item.price) ? formatMxn(item.price) + " MXN" : "Precio por confirmar";
     $("cita-modal-status").textContent = item.paid ? "Cobrada" : "Confirmada · pendiente de cobro";
     $("cita-collect").disabled = item.paid;
     $("cita-collect").dataset.collect = item.id;
@@ -1231,7 +1450,7 @@
   function launchBot() {}
 
   function nodeCenter(id) {
-    const node = document.querySelector('[data-node="' + id + '"]');
+    const node = document.querySelector('[data-node="' + cssEscape(id) + '"]');
     if (!node) {
       const radar = $("radar-stage").getBoundingClientRect();
       return { x: radar.left + radar.width / 2, y: radar.top + radar.height * 0.4 };
@@ -1253,7 +1472,7 @@
   }
 
   function playHandYank(citaId) {
-    const target = document.querySelector('[data-cita="' + citaId + '"]');
+    const target = document.querySelector('[data-cita="' + cssEscape(citaId) + '"]');
     const hand = $("boss-hand");
     const boss = $("boss-bot");
     const stage = $("radar-stage");
@@ -1319,14 +1538,14 @@
     item.paid = true;
     state.repairsDone += 1;
     state.streak += 1;
-    pushLog("Cobrado " + item.device + " · " + item.service + " · " + formatMxn(item.price));
-    launchBot("caja", "+" + formatMxn(item.price), nodeCenter(item.id));
+    pushLog("Cobrado " + item.device + " · " + item.service + " · " + priceLabel(item.price));
+    launchBot("caja", hasPrice(item.price) ? "+" + formatMxn(item.price) : "COBRADO", nodeCenter(item.id));
     persistManuals();
     renderAll();
     playHandYank(item.id);
     pulseVault();
     window.setTimeout(function () {
-      showBanner("¡REPARACIÓN COBRADA!", { tl: item.client, tr: item.device, bl: item.service, br: formatMxn(item.price) + " MXN" });
+      showBanner("¡REPARACIÓN COBRADA!", { tl: clientLabel(item), tr: item.device, bl: item.service, br: hasPrice(item.price) ? formatMxn(item.price) + " MXN" : "PRECIO POR CONFIRMAR" });
     }, reduceMotion ? 80 : 900);
   }
 
@@ -1404,7 +1623,7 @@
   }
 
   function pullConfirmedBot(citaId, fromRect, tone) {
-    const target = document.querySelector('[data-cita="' + citaId + '"]');
+    const target = document.querySelector('[data-cita="' + cssEscape(citaId) + '"]');
     const hand = $("boss-hand");
     const boss = $("boss-bot");
     const stage = $("radar-stage");
@@ -1452,12 +1671,12 @@
   function confirmWhatsApp(id) {
     const item = state.messages.find(function (m) { return m.id === id; });
     if (!item || item.responded) return;
-    const source = document.querySelector('[data-wa="' + id + '"]');
+    const source = document.querySelector('[data-wa="' + cssEscape(id) + '"]');
     const fromRect = source ? source.getBoundingClientRect() : null;
     const tone = brandTone(item.device);
     item.responded = true;
-    const price = item.price || SERVICE_PRICE[item.issue] || 1500;
-    const ventana = ["09:00 – 12:00", "10:00 – 13:00", "12:00 – 15:00", "14:00 – 17:00", "15:00 – 18:00"][state.appointments.length % 5];
+    const price = hasPrice(item.price) ? item.price : null;
+    const ventana = TODAY_WINDOW;
     const newId = (isManualId(item.id) ? "man-cita-msg-" : "cita-msg-") + Date.now();
     state.appointments.push(cita(newId, ventana, item.user, item.phone, item.device, item.issue, price, false));
     state.selectedWaId = null;
@@ -1484,40 +1703,8 @@
     renderAll();
   }
 
-  function fireEvent(manual) {
-    if (manual) {
-      window.setTimeout(function () {
-        if ($("event-overlay").hidden) {
-          showBanner("¡EVENTO DEL TALLER!", { tl: "NÚCLEO · QRO", tr: "EN VIVO", bl: "DOMICILIO · 9:00–18:00", br: "GARANTÍA · 60 DÍAS" });
-        }
-      }, 40);
-    }
-    const roll = Math.random();
-    if (roll < 0.4) {
-      const samples = [
-        { channel: "whatsapp", user: "Mila Jurica", phone: "442 145 7782", device: "iPhone XR", issue: "Batería", comment: "¿Cambian batería de iPhone XR hoy en Jurica?" },
-        { channel: "tiktok", user: "Sofía Rangel", phone: "442 288 4109", device: "Galaxy A15", issue: "Pantalla", comment: "Vi su TikTok. Galaxy A15 en logo. ¿Pasan a Candiles?" },
-        { channel: "whatsapp", user: "Iván Centro", phone: "442 619 3304", device: "iPhone 12", issue: "Centro de carga", comment: "El iPhone 12 ya no carga. ¿Atienden en el Centro?" },
-      ];
-      const sample = samples[Math.floor(Math.random() * samples.length)];
-      state.messages.unshift(mensaje("msg-live-" + Date.now(), sample.channel, sample.user, sample.phone, sample.device, sample.issue, sample.comment, 0.2));
-      pushLog("Nuevo " + (sample.channel === "tiktok" ? "TikTok" : "WhatsApp") + " de " + sample.user);
-      launchBot(sample.channel === "tiktok" ? "tiktok" : "whatsapp", "NUEVO MSG", nodeCenter(state.reticleId));
-      if (manual) showBanner("¡NUEVO MENSAJE!", { tl: sample.user, tr: sample.device, bl: "MENSAJE EN ESPERA", br: "TALLER · QRO" });
-      renderAll();
-      return;
-    }
-    const pending = activeDevices().filter(function (d) { return d.stage !== "Listo"; });
-    const item = pending[Math.floor(Math.random() * pending.length)];
-    if (item) {
-      advanceDevice(item.id);
-      return;
-    }
-    const citaItem = state.appointments[Math.floor(Math.random() * state.appointments.length)];
-    spawnBadge("CITA " + citaItem.hora, "gold", citaItem.id);
-    playHandYank(citaItem.id);
-    if (manual) showBanner("¡CITA " + citaItem.hora + "!", { tl: citaItem.client, tr: citaItem.device, bl: citaItem.service, br: "9:00–18:00" });
-    renderAll();
+  function fireEvent() {
+    return;
   }
 
   function updateClock() {
@@ -1547,17 +1734,11 @@
 
   function inferPrice(service, raw) {
     if (raw !== "" && raw != null && !isNaN(Number(raw))) return Math.max(0, Math.round(Number(raw)));
-    const text = String(service || "").toLowerCase();
-    if (text.indexOf("pantalla") !== -1) return SERVICE_PRICE.Pantalla;
-    if (text.indexOf("bater") !== -1) return SERVICE_PRICE.Batería;
-    if (text.indexOf("pila") !== -1) return SERVICE_PRICE.Pila;
-    if (text.indexOf("tapa") !== -1) return SERVICE_PRICE.Tapa;
-    if (text.indexOf("carga") !== -1) return SERVICE_PRICE["Centro de carga"];
-    return 1500;
+    return null;
   }
 
   function slugDay(pill) {
-    const known = { "Mañana": "manana", "Mar 22": "mar22", "Mié 23": "mie23", "Jue 24": "jue24" };
+    const known = { "Mañana": "manana", "Jue 24": "jue24", "Vie 25": "vie25", "Mié 23": "mie23" };
     if (known[pill]) return known[pill];
     return "man-day-" + String(pill || "dia").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, "-").replace(/^-|-$/g, "");
   }
@@ -1877,8 +2058,8 @@
         showToast("Elige o escribe una respuesta antes de enviar");
         return;
       }
-      pushLog("Respuesta simulada · " + item.user);
-      showToast("Respuesta simulada enviada a " + item.user);
+      pushLog("Respuesta registrada · " + item.user);
+      showToast("Respuesta registrada para " + item.user);
     });
     $("reply-confirm").addEventListener("click", function () {
       if (state.selectedWaId) confirmWhatsApp(state.selectedWaId);
@@ -2157,23 +2338,20 @@
     }, 4600);
 
 
-    window.setInterval(function () {
-      if (!state.liveMode) return;
-      fireEvent(false);
-    }, 17000);
-
   }
 
-  ["Tablero en línea con datos simulados", "Citas confirmadas del día cargadas", "WhatsApp en espera · semáforo 0–4 h / 4–24 h / >24 h"].forEach(function (text, i) {
+  ["Tablero en línea", "Citas reales del miércoles 23 dic cargadas", "Alta manual disponible con + Nuevo cliente"].forEach(function (text, i) {
     state.log.push({ time: clockStamp(nowReal - (3 - i) * MINUTE), text: text });
   });
 
-  applyManualStore();
-  bind();
-  bindAltaManual();
-  renderAll();
-  updateClock();
-  startWaitRoam();
-  startLoops();
-  window.setInterval(updateClock, 1000);
+  bootBoard().then(function () {
+    bind();
+    bindAltaManual();
+    renderAll();
+    updateClock();
+    startWaitRoam();
+    startLoops();
+    startLiveSync();
+    window.setInterval(updateClock, 1000);
+  });
 })();

@@ -21,7 +21,7 @@
         </div>
         <div class="brand-copy">
           <h1>Smartphone Support · Reparaciones a domicilio Qro</h1>
-          <p class="sample-tag">DATOS DE EJEMPLO / SIMULADOS</p>
+          <p class="sample-tag">CITAS REALES · MIÉ 23 DIC 2026</p>
         </div>
       </div>
 
@@ -37,12 +37,12 @@
         </div>
         <div class="metric-chip streak-chip">
           <span>Racha de entregas</span>
-          <strong id="streak-count">6</strong>
+          <strong id="streak-count">0</strong>
         </div>
       </div>
 
       <div class="top-actions">
-        <div class="daily-counter" title="Ingresos simulados del día">
+        <div class="daily-counter" title="Ingresos del día">
           <span>Hoy</span>
           <strong id="header-mxn">$0</strong>
         </div>
@@ -103,7 +103,7 @@
           <div class="msg-l-glass" aria-hidden="true"></div>
           <div class="msg-l-arm">
             <div class="msg-l-head">
-              <p class="future-kicker">Mensajes en espera</p>
+              <p class="future-kicker">Mensajes reales de TikTok</p>
               <span class="mono dim" id="msg-count">0 pendientes</span>
             </div>
             <p class="mono gold msg-l-legend">verde 0–4 h · ámbar 4–24 h · coral &gt;24 h</p>
@@ -129,7 +129,7 @@
           <div class="reply-chips" id="reply-chips"></div>
           <textarea id="reply-box" rows="1" placeholder="Escribe o elige una respuesta"></textarea>
           <div class="ficha-actions">
-            <button type="button" class="btn btn-gold" id="reply-send">Enviar respuesta (simulado)</button>
+            <button type="button" class="btn btn-gold" id="reply-send">Enviar respuesta</button>
             <button type="button" class="btn btn-green" id="reply-confirm">Confirmar cita</button>
           </div>
         </section>
@@ -168,8 +168,8 @@
     </main>
 
     <footer class="site-footer">
-      <p>Smartphone Support · Reparaciones a domicilio Qro · Garantía de 60 días · Servicio 9:00 a 18:00 · Vista previa con datos simulados
-        <button type="button" class="reset-demo" id="reset-demo" hidden>Restablecer demo</button>
+      <p>Smartphone Support · Reparaciones a domicilio Qro · Garantía de 60 días · Servicio 9:00 a 18:00 · Tablero privado del taller
+        <button type="button" class="reset-demo" id="reset-demo" hidden>Restablecer citas</button>
       </p>
     </footer>
   </div>
@@ -183,12 +183,12 @@
       <form id="alta-form" novalidate>
         <label class="alta-field">
           <span>Nombre del cliente</span>
-          <input id="alta-name" name="name" type="text" required maxlength="80" placeholder="Carlos Mendoza" autocomplete="name" />
+          <input id="alta-name" name="name" type="text" required maxlength="80" placeholder="Nombre del cliente" autocomplete="name" />
         </label>
         <div class="alta-row">
           <label class="alta-field">
             <span>Teléfono <em>opcional</em></span>
-            <input id="alta-phone" name="phone" type="tel" maxlength="24" placeholder="442 123 4567" autocomplete="tel" />
+            <input id="alta-phone" name="phone" type="tel" maxlength="24" placeholder="Opcional" autocomplete="tel" />
           </label>
           <label class="alta-field">
             <span>Origen</span>
@@ -203,15 +203,15 @@
         </div>
         <label class="alta-field">
           <span>Equipo / modelo</span>
-          <input id="alta-device" name="device" type="text" required maxlength="60" placeholder="iPhone 15 Pro" />
+          <input id="alta-device" name="device" type="text" required maxlength="60" placeholder="Modelo del equipo" />
         </label>
         <label class="alta-field">
           <span>Qué necesita / reparación</span>
-          <input id="alta-service" name="service" type="text" required maxlength="80" placeholder="Cambio de pantalla" />
+          <input id="alta-service" name="service" type="text" required maxlength="80" placeholder="Qué necesita" />
         </label>
         <label class="alta-field">
           <span>Precio estimado (MXN) <em>opcional</em></span>
-          <input id="alta-price" name="price" type="number" min="0" step="50" placeholder="1800" inputmode="numeric" />
+          <input id="alta-price" name="price" type="number" min="0" step="50" placeholder="Opcional" inputmode="numeric" />
         </label>
         <fieldset class="alta-stage">
           <legend>Dónde entra en el flujo</legend>
@@ -241,7 +241,7 @@
         <div class="alta-extra" data-stage-extra="halo" hidden>
           <div class="alta-pills" id="alta-halo-pills" role="group" aria-label="Día o etiqueta">
             <button type="button" class="alta-pill is-on" data-halo-tag="Mañana">Mañana</button>
-            <button type="button" class="alta-pill" data-halo-tag="Mar 22">Mar 22</button>
+            <button type="button" class="alta-pill" data-halo-tag="Vie 25">Vie 25</button>
             <button type="button" class="alta-pill" data-halo-tag="Garantía">Garantía</button>
             <button type="button" class="alta-pill" data-halo-tag="Pendiente">Pendiente</button>
             <button type="button" class="alta-pill" data-halo-tag="custom">Otro día</button>
@@ -267,7 +267,7 @@
         <div class="ficha-actions alta-actions">
           <button type="submit" class="btn btn-green" id="alta-submit">Agregar cliente</button>
           <button type="button" class="btn btn-ghost" id="alta-cancel">Cancelar</button>
-          <button type="button" class="reset-demo" id="alta-reset-demo" hidden>Restablecer demo</button>
+          <button type="button" class="reset-demo" id="alta-reset-demo" hidden>Restablecer citas</button>
         </div>
       </form>
     </div>
