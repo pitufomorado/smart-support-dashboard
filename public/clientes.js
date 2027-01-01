@@ -87,8 +87,8 @@
         if (carousel.reparacionesMes) {
           cards.push({
             tipo: "texto",
-            efecto: "escritura",
-            texto: "Más de " + Number(carousel.reparacionesMes).toLocaleString("es-MX") + " reparaciones",
+            efecto: "humo",
+            texto: "Más de " + Number(carousel.reparacionesMes).toLocaleString("es-MX") + " reparaciones pasadas por nuestras manos",
           });
         }
         return;
@@ -113,8 +113,8 @@
         } else {
           slide.innerHTML = '<div class="video-pending"><strong>Video pendiente</strong><span>' + escapeHtml(item.titulo || "Testimonio") + "</span></div>";
         }
-      } else if (item.efecto === "escritura") {
-        slide.innerHTML = writeMarkup(item.texto);
+      } else if (item.efecto === "humo") {
+        slide.innerHTML = smokeMarkup(item.texto);
       } else {
         slide.innerHTML = '<div class="video-copy">' + escapeHtml(item.texto) + "</div>";
       }
@@ -168,23 +168,24 @@
     carousel.timer = null;
   }
 
-  function writeMarkup(text) {
-    const letters = Array.from(String(text || "")).map(function (letter, index) {
-      const glyph = letter === " " ? "&nbsp;" : escapeHtml(letter);
-      return '<span style="--i:' + index + '">' + glyph + "</span>";
-    }).join("");
-    return '<div class="video-copy write-copy" aria-label="' + escapeHtml(text) + '">' + letters + '<i class="write-shine" aria-hidden="true"></i></div>';
+  function smokeMarkup(text) {
+    return '<div class="video-copy smoke-copy" aria-label="' + escapeHtml(text) + '">' +
+      '<span class="smoke-text">' + escapeHtml(text) + "</span>" +
+      '<i class="smoke smoke-a" aria-hidden="true"></i>' +
+      '<i class="smoke smoke-b" aria-hidden="true"></i>' +
+      '<i class="smoke smoke-c" aria-hidden="true"></i>' +
+      '<i class="write-shine" aria-hidden="true"></i></div>';
   }
 
   function playWriteEffect() {
-    $("video-track").querySelectorAll(".write-copy").forEach(function (node) {
-      node.classList.remove("is-writing");
+    $("video-track").querySelectorAll(".smoke-copy").forEach(function (node) {
+      node.classList.remove("is-smoking");
     });
     const slides = $("video-track").querySelectorAll(".video-slide");
-    const copy = slides[carousel.index] && slides[carousel.index].querySelector(".write-copy");
+    const copy = slides[carousel.index] && slides[carousel.index].querySelector(".smoke-copy");
     if (!copy) return;
     void copy.offsetWidth;
-    copy.classList.add("is-writing");
+    copy.classList.add("is-smoking");
   }
 
   async function loadCarousel() {

@@ -216,41 +216,54 @@ img, svg { max-width: 100%; display: block; }
   font-weight: 700;
   line-height: 1.25;
 }
-.write-copy {
+.smoke-copy {
   position: relative;
   overflow: hidden;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-content: center;
-  gap: 0;
 }
-.write-copy span {
-  display: inline-block;
+.smoke-text {
+  position: relative;
+  z-index: 1;
   opacity: 0;
   color: var(--text);
+  text-shadow: 0 0 10px rgba(92, 255, 214, 0.45);
 }
-.write-copy.is-writing span {
-  animation: letter-neon 0.32s ease forwards;
-  animation-delay: calc(var(--i) * 36ms);
+.smoke {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(16px);
+  opacity: 0;
 }
+.smoke-a { width: 120px; height: 70px; left: 18%; top: 28%; background: rgba(92, 255, 214, 0.55); }
+.smoke-b { width: 140px; height: 80px; right: 12%; top: 34%; background: rgba(77, 225, 255, 0.48); }
+.smoke-c { width: 160px; height: 64px; left: 28%; bottom: 22%; background: rgba(92, 255, 214, 0.38); }
+.smoke-copy.is-smoking .smoke-a { animation: smoke-drift 1.35s ease forwards; }
+.smoke-copy.is-smoking .smoke-b { animation: smoke-drift 1.45s ease 0.08s forwards; }
+.smoke-copy.is-smoking .smoke-c { animation: smoke-drift 1.3s ease 0.04s forwards; }
+.smoke-copy.is-smoking .smoke-text { animation: smoke-reveal 1.35s ease forwards; }
 .write-shine {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(105deg, transparent 32%, rgba(232, 255, 250, 0.72), transparent 68%);
   transform: translateX(-130%);
   opacity: 0;
 }
-.write-copy.is-writing .write-shine {
-  animation: shine-sweep 0.7s ease 1.05s forwards;
+.smoke-copy.is-smoking .write-shine {
+  animation: shine-sweep 0.7s ease 1.25s forwards;
 }
 .video-frame.is-turning { box-shadow: 0 0 18px rgba(92, 255, 214, 0.35); }
 
-@keyframes letter-neon {
-  0% { opacity: 0; transform: translateY(7px); filter: blur(2px); color: #ffffff; text-shadow: 0 0 0 transparent; }
-  55% { opacity: 1; transform: translateY(0); filter: none; color: #ffffff; text-shadow: 0 0 8px #5cffd6, 0 0 16px #4de1ff; }
-  100% { opacity: 1; transform: none; color: var(--text); text-shadow: 0 0 8px rgba(92, 255, 214, 0.28); }
+@keyframes smoke-drift {
+  0% { opacity: 0.9; transform: translate3d(0, 8px, 0) scale(0.86); }
+  45% { opacity: 0.72; transform: translate3d(8px, -6px, 0) scale(1.08); }
+  100% { opacity: 0; transform: translate3d(-10px, -16px, 0) scale(1.28); }
+}
+@keyframes smoke-reveal {
+  0% { opacity: 0; filter: blur(8px); transform: translateY(6px); }
+  42% { opacity: 0.55; filter: blur(3px); }
+  100% { opacity: 1; filter: none; transform: none; text-shadow: 0 0 10px rgba(92, 255, 214, 0.5); }
 }
 @keyframes shine-sweep {
   0% { opacity: 0; transform: translateX(-130%); }
@@ -320,6 +333,7 @@ img, svg { max-width: 100%; display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-frame::before, .video-pending, .video-track, .write-copy span, .write-shine { animation: none; transition: none; }
-  .write-copy span { opacity: 1; }
+  .video-frame::before, .video-pending, .video-track, .smoke, .smoke-text, .write-shine { animation: none; transition: none; }
+  .smoke-text { opacity: 1; filter: none; }
+  .smoke { opacity: 0; }
 }
