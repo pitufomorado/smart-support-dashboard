@@ -1,4 +1,8 @@
 {
   "framework": null,
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/clientes", "destination": "/clientes.html" },
+    { "source": "/c", "destination": "/clientes.html" }
+  ]
 }

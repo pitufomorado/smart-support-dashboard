@@ -14,6 +14,7 @@ const STATIC_TYPES = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".svg": "image/svg+xml",
+  ".json": "application/json; charset=utf-8",
 };
 
 const PUBLIC_FILES = new Set([
@@ -22,11 +23,20 @@ const PUBLIC_FILES = new Set([
   "styles.css",
   "favicon.ico",
   "assets/logo_jefe.png",
+  "clientes.html",
+  "clientes.js",
+  "clientes.css",
+  "data/precios.json",
+  "manifest.webmanifest",
+  "sw.js",
+  "assets/icon-192.png",
+  "assets/icon-512.png",
 ]);
 
 function serveStatic(req, res, url) {
   let relative = decodeURIComponent(url.pathname);
   if (relative === "/") relative = "/index.html";
+  if (relative === "/clientes" || relative === "/clientes/" || relative === "/c" || relative === "/c/") relative = "/clientes.html";
   const clean = normalize(relative).replace(/^[/\\]+/, "");
   if (!PUBLIC_FILES.has(clean)) {
     res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });

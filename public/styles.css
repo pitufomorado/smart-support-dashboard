@@ -1943,6 +1943,12 @@ ol { padding: 0; list-style: none; }
   text-underline-offset: 2px;
 }
 .site-footer .reset-demo { margin-left: 8px; }
+.client-inbox, .review-moderation { margin-top: 10px; }
+.client-booking-card, .review-mod-card {
+  display: grid; gap: 4px; padding: 8px; border: 1px solid var(--line-soft); border-radius: 12px; margin-top: 6px;
+}
+.client-booking-card .row-actions, .review-mod-card .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.client-inbox a { color: var(--jade); }
 
 .site-footer {
   font-family: var(--mono);

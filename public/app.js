@@ -97,6 +97,8 @@
     pendientes: [],
     parts: [],
     messages: [],
+    clientBookings: [],
+    reviews: [],
   };
 
   const LOG_POOL = [
@@ -195,11 +197,13 @@
       warranties: state.warranties.slice(),
       pendientes: state.pendientes.slice(),
       parts: state.parts.slice(),
-      messages: state.messages.slice(),
-      streak: state.streak,
-      repairsDone: state.repairsDone,
-    };
-  }
+    messages: state.messages.slice(),
+    clientBookings: (state.clientBookings || []).slice(),
+    reviews: (state.reviews || []).slice(),
+    streak: state.streak,
+    repairsDone: state.repairsDone,
+  };
+}
 
   function readBoardStore() {
     try {
@@ -335,6 +339,8 @@
     if (Array.isArray(store.pendientes)) state.pendientes = store.pendientes;
     if (Array.isArray(store.parts)) state.parts = store.parts;
     if (Array.isArray(store.messages)) state.messages = store.messages;
+    if (Array.isArray(store.clientBookings)) state.clientBookings = store.clientBookings;
+    if (Array.isArray(store.reviews)) state.reviews = store.reviews;
     if (typeof store.streak === "number") state.streak = store.streak;
     if (typeof store.repairsDone === "number") state.repairsDone = store.repairsDone;
     return true;
@@ -361,11 +367,13 @@
       warranties: [],
       pendientes: [],
       parts: [],
-      messages: [],
-      streak: 0,
-      repairsDone: 0,
-    };
-  }
+    messages: [],
+    clientBookings: [],
+    reviews: [],
+    streak: 0,
+    repairsDone: 0,
+  };
+}
 
   function applyRealSeed() {
     const seed = realSeedState();
@@ -1419,8 +1427,72 @@
     if (modal) modal.hidden = true;
   }
 
+  function pendingClientBookings() {
+    return (state.clientBookings || []).filter(function (item) { return item.status === "pendiente"; });
+  }
+
+  function pendingReviews() {
+    return (state.reviews || []).filter(function (item) { return item.status === "pendiente"; });
+  }
+
+  function renderClientInbox() {
+    const list = $("client-booking-list");
+    const count = $("client-booking-count");
+    if (!list || !count) return;
+    const items = pendingClientBookings();
+    count.textContent = String(items.length);
+    list.innerHTML = items.map(function (item) {
+      const price = item.price == null ? "Precio a cotizar" : formatMxn(item.price);
+      return (
+        '<article class="client-booking-card" data-booking="' + escapeHtml(item.id) + '">' +
+          "<strong>Nueva cita por confirmar</strong>" +
+          "<span>" + escapeHtml(item.brand + " " + item.model) + " · " + escapeHtml(item.repair) + "</span>" +
+          "<span>" + escapeHtml(item.option || "Precio a cotizar") + " · " + escapeHtml(price) + "</span>" +
+          "<span>" + escapeHtml(item.day + " · " + (item.rangeLabel || item.range)) + "</span>" +
+          "<span>" + escapeHtml(item.name) + " · " + escapeHtml(item.phone) + "</span>" +
+          (item.mapsUrl ? '<a href="' + escapeHtml(item.mapsUrl) + '" target="_blank" rel="noopener">Ubicación</a>' : "") +
+          '<div class="row-actions">' +
+            '<button type="button" class="btn btn-green" data-booking-confirm="' + escapeHtml(item.id) + '">Confirmar</button>' +
+            '<button type="button" class="btn btn-gold" data-booking-move="' + escapeHtml(item.id) + '">Reprogramar</button>' +
+            '<button type="button" class="btn btn-ghost" data-booking-cancel="' + escapeHtml(item.id) + '">Cancelar</button>' +
+          "</div>" +
+        "</article>"
+      );
+    }).join("") || '<p class="dim">No hay citas de clientes por confirmar.</p>';
+  }
+
+  function renderReviewModeration() {
+    const list = $("review-mod-list");
+    const count = $("review-mod-count");
+    if (!list || !count) return;
+    const items = pendingReviews();
+    count.textContent = String(items.length);
+    list.innerHTML = items.map(function (item) {
+      return (
+        '<article class="review-mod-card" data-review="' + escapeHtml(item.id) + '">' +
+          "<strong>" + escapeHtml(item.name || "Cliente") + " · " + escapeHtml(String(item.stars)) + " estrellas</strong>" +
+          "<span>" + escapeHtml(item.comment) + "</span>" +
+          '<div class="row-actions">' +
+            '<button type="button" class="btn btn-green" data-review-approve="' + escapeHtml(item.id) + '">Aprobar</button>' +
+            '<button type="button" class="btn btn-gold" data-review-reject="' + escapeHtml(item.id) + '">Rechazar</button>' +
+            '<button type="button" class="btn btn-ghost" data-review-delete="' + escapeHtml(item.id) + '">Borrar</button>' +
+          "</div>" +
+        "</article>"
+      );
+    }).join("") || '<p class="dim">No hay reseñas pendientes.</p>';
+  }
+
+  function refreshBoardFromApi() {
+    return api("/api/state").then(function (payload) {
+      applyRemoteState(payload);
+      renderAll();
+    });
+  }
+
   function renderAll() {
     renderClientCards();
+    renderClientInbox();
+    renderReviewModeration();
     renderPartsWait();
     fitRadarStage();
     renderNodes();
@@ -1984,6 +2056,36 @@
     $("parts-wait-list").addEventListener("click", function (event) {
       const btn = event.target.closest("[data-part-ready]");
       if (btn) promotePart(btn.dataset.partReady);
+    });
+    $("client-booking-list").addEventListener("click", function (event) {
+      const confirmBtn = event.target.closest("[data-booking-confirm]");
+      const moveBtn = event.target.closest("[data-booking-move]");
+      const cancelBtn = event.target.closest("[data-booking-cancel]");
+      if (confirmBtn) {
+        api("/api/clientes/citas/" + encodeURIComponent(confirmBtn.dataset.bookingConfirm) + "/confirmar", { method: "POST", body: "{}" }).then(refreshBoardFromApi);
+        return;
+      }
+      if (cancelBtn) {
+        api("/api/clientes/citas/" + encodeURIComponent(cancelBtn.dataset.bookingCancel) + "/cancelar", { method: "POST", body: "{}" }).then(refreshBoardFromApi);
+        return;
+      }
+      if (moveBtn) {
+        const day = window.prompt("Nuevo día (AAAA-MM-DD)");
+        const range = window.prompt("Nuevo rango: 9-13, 13-15 o 15-18");
+        if (!day || !range) return;
+        api("/api/clientes/citas/" + encodeURIComponent(moveBtn.dataset.bookingMove) + "/reprogramar", {
+          method: "POST",
+          body: JSON.stringify({ day: day, range: range }),
+        }).then(refreshBoardFromApi);
+      }
+    });
+    $("review-mod-list").addEventListener("click", function (event) {
+      const approve = event.target.closest("[data-review-approve]");
+      const reject = event.target.closest("[data-review-reject]");
+      const remove = event.target.closest("[data-review-delete]");
+      if (approve) api("/api/clientes/resenas/" + encodeURIComponent(approve.dataset.reviewApprove) + "/aprobar", { method: "POST", body: "{}" }).then(refreshBoardFromApi);
+      if (reject) api("/api/clientes/resenas/" + encodeURIComponent(reject.dataset.reviewReject) + "/rechazar", { method: "POST", body: "{}" }).then(refreshBoardFromApi);
+      if (remove) api("/api/clientes/resenas/" + encodeURIComponent(remove.dataset.reviewDelete), { method: "DELETE" }).then(refreshBoardFromApi);
     });
     document.addEventListener("click", function (event) {
       if (!state.selectedFutureId) return;
