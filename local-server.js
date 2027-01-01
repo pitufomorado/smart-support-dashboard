@@ -19,6 +19,9 @@ const STATIC_TYPES = {
   ".mp4": "video/mp4",
   ".webm": "video/webm",
   ".mov": "video/quicktime",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
+  ".webmanifest": "application/manifest+json",
 };
 
 const PUBLIC_FILES = new Set([
@@ -38,6 +41,7 @@ const PUBLIC_FILES = new Set([
   "sw.js",
   "assets/icon-192.png",
   "assets/icon-512.png",
+  "assets/fonts/NotoSansDisplay-Bold.ttf",
   "videos/testimonios.json",
   "videos/LEEME.txt",
 ]);
@@ -46,12 +50,21 @@ function isPublicVideo(clean) {
   return /^videos\/[A-Za-z0-9._-]+\.(mp4|webm|mov)$/.test(clean);
 }
 
+function isModelAsset(clean) {
+  return /^assets\/modelos\/[A-Za-z0-9._-]+\.png$/.test(clean);
+}
+
+function cacheControl(clean) {
+  if (clean === "sw.js" || /\.(html|js|css|json|webmanifest)$/.test(clean)) return "no-store";
+  return "public, max-age=3600";
+}
+
 function serveStatic(req, res, url) {
   let relative = decodeURIComponent(url.pathname);
   if (relative === "/") relative = "/index.html";
   if (relative === "/clientes" || relative === "/clientes/" || relative === "/c" || relative === "/c/") relative = "/clientes.html";
   const clean = normalize(relative).replace(/^[/\\]+/, "");
-  if (!PUBLIC_FILES.has(clean) && !isPublicVideo(clean)) {
+  if (!PUBLIC_FILES.has(clean) && !isPublicVideo(clean) && !isModelAsset(clean)) {
     res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
     res.end("No encontrado");
     return;
@@ -62,7 +75,10 @@ function serveStatic(req, res, url) {
     res.end("No encontrado");
     return;
   }
-  res.writeHead(200, { "content-type": STATIC_TYPES[extname(filePath)] || "application/octet-stream" });
+  res.writeHead(200, {
+    "content-type": STATIC_TYPES[extname(filePath)] || "application/octet-stream",
+    "cache-control": cacheControl(clean),
+  });
   res.end(readFileSync(filePath));
 }
 
