@@ -24,6 +24,8 @@ const STATIC_TYPES = {
   ".ttf": "font/ttf",
   ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json",
+  ".webp": "image/webp",
+  ".md": "text/markdown; charset=utf-8",
 };
 
 const PUBLIC_FILES = new Set([
@@ -46,6 +48,10 @@ const PUBLIC_FILES = new Set([
   "assets/fonts/NotoSansDisplay-Bold.ttf",
   "videos/testimonios.json",
   "videos/LEEME.txt",
+  "c.html",
+  "c/index.html",
+  "clientes/index.html",
+  "img/modelos/CREDITOS.md",
 ]);
 
 function isPublicVideo(clean) {
@@ -74,7 +80,8 @@ function parseRange(header, size) {
 }
 
 function isModelAsset(clean) {
-  return /^assets\/modelos\/[A-Za-z0-9._-]+\.png$/.test(clean);
+  return /^assets\/modelos\/[A-Za-z0-9._-]+\.png$/.test(clean) ||
+    /^img\/modelos\/[A-Za-z0-9._-]+\.webp$/.test(clean);
 }
 
 function cacheControl(clean) {
@@ -85,7 +92,12 @@ function cacheControl(clean) {
 function serveStatic(req, res, url) {
   let relative = decodeURIComponent(url.pathname);
   if (relative === "/") relative = "/index.html";
-  if (relative === "/clientes" || relative === "/clientes/" || relative === "/c" || relative === "/c/") relative = "/clientes.html";
+  if (relative === "/c" || relative === "/clientes" || relative === "/clientes/") {
+    res.writeHead(302, { location: "/c/", "cache-control": "no-store" });
+    res.end();
+    return;
+  }
+  if (relative === "/c/") relative = "/c/index.html";
   const clean = normalize(relative).replace(/^[/\\]+/, "");
   if (!PUBLIC_FILES.has(clean) && !isPublicVideo(clean) && !isModelAsset(clean)) {
     res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });

@@ -67,15 +67,17 @@
 
   function safeVideoSrc(src) {
     const value = String(src || "").trim();
-    if (!/^videos\/[A-Za-z0-9._-]+\.(mp4|webm|mov)$/.test(value)) return "";
-    return value;
+    const clean = value.replace(/^\//, "");
+    if (!/^videos\/[A-Za-z0-9._-]+\.(mp4|webm|mov)$/.test(clean)) return "";
+    return "/" + clean;
   }
 
   function safePosterSrc(src, videoSrc) {
     const value = String(src || "").trim();
-    if (/^videos\/[A-Za-z0-9._-]+\.(jpg|jpeg|webp)$/.test(value)) return value;
-    const derived = String(videoSrc || "").replace(/\.(mp4|webm|mov)$/i, ".jpg");
-    if (/^videos\/[A-Za-z0-9._-]+\.jpg$/.test(derived)) return derived;
+    const clean = value.replace(/^\//, "");
+    if (/^videos\/[A-Za-z0-9._-]+\.(jpg|jpeg|webp)$/.test(clean)) return "/" + clean;
+    const derived = String(videoSrc || "").replace(/^\//, "").replace(/\.(mp4|webm|mov)$/i, ".jpg");
+    if (/^videos\/[A-Za-z0-9._-]+\.jpg$/.test(derived)) return "/" + derived;
     return "";
   }
 
@@ -274,7 +276,7 @@
     const afterHtml = letterSpans(after);
     return '<div class="video-copy drive-copy" aria-label="' + escapeHtml(source) + '">' +
       '<span class="drive-text">' + beforeHtml + count + afterHtml + "</span>" +
-      '<img class="drive-swift" src="assets/swift-right.png" alt="" />' +
+      '<img class="drive-swift" src="/assets/swift-right.png" alt="" />' +
       '<i class="drive-trail" aria-hidden="true"></i></div>';
   }
 
@@ -320,8 +322,8 @@
       carousel.videos.push({
         id: "taller-cajuela",
         titulo: "Taller móvil: reparamos donde estés",
-        src: "videos/taller_cajuela.mp4",
-        poster: "videos/taller_cajuela.jpg",
+        src: "/videos/taller_cajuela.mp4",
+        poster: "/videos/taller_cajuela.jpg",
         pie: "Taller móvil: reparamos donde estés",
         duracionMs: 9700,
         silencio: true,
@@ -329,8 +331,8 @@
       carousel.videos.push({
         id: "trabajo-iphones",
         titulo: "Trabajo real en Querétaro",
-        src: "videos/trabajo_iphones.mp4",
-        poster: "videos/trabajo_iphones.jpg",
+        src: "/videos/trabajo_iphones.mp4",
+        poster: "/videos/trabajo_iphones.jpg",
         pie: "Trabajo real en Querétaro",
         duracionMs: 10000,
         silencio: true,
@@ -412,16 +414,44 @@
     return models.filter(function (model) { return model !== "Otro modelo"; }).concat(["iPad", "Otro modelo"]);
   }
 
+  const MODEL_PHOTOS = {
+    "iPhone|11": "iphone-11.webp",
+    "iPhone|11 Pro": "iphone-11-pro.webp",
+    "iPhone|11 Pro Max": "iphone-11-pro-max.webp",
+    "iPhone|12": "iphone-12.webp",
+    "iPhone|12 Pro": "iphone-12-pro.webp",
+    "iPhone|12 Pro Max": "iphone-12-pro-max.webp",
+    "iPhone|13": "iphone-13.webp",
+    "iPhone|13 Pro": "iphone-13-pro.webp",
+    "iPhone|13 Pro Max": "iphone-13-pro-max.webp",
+    "iPhone|14": "iphone-14.webp",
+    "iPhone|14 Pro": "iphone-14-pro.webp",
+    "iPhone|14 Pro Max": "iphone-14-pro-max.webp",
+    "iPhone|15": "iphone-15.webp",
+    "iPhone|15 Pro": "iphone-15-pro.webp",
+    "iPhone|15 Pro Max": "iphone-15-pro-max.webp",
+    "iPhone|16": "iphone-16.webp",
+    "iPhone|16 Pro": "iphone-16-pro.webp",
+    "iPhone|16 Pro Max": "iphone-16-pro-max.webp",
+    "iPhone|17": "iphone-17.webp",
+    "iPhone|17 Pro": "iphone-17-pro.webp",
+    "iPhone|17 Pro Max": "iphone-17-pro-max.webp",
+    "iPhone|iPad": "iphone-ipad.webp",
+    "Samsung|S23 Ultra": "samsung-s23-ultra.webp",
+  };
+
   function modelImageSrc(brandId, model) {
+    const photo = MODEL_PHOTOS[brandId + "|" + model];
+    if (photo) return "/img/modelos/" + photo;
     if (brandId === "iPhone") {
-      if (model === "iPad") return "assets/modelos/iphone-ipad.png";
-      if (model === "Otro modelo") return "assets/modelos/iphone-otro-modelo.png";
-      return "assets/modelos/iphone-" + String(model).toLowerCase().replace(/\s+/g, "-") + ".png";
+      if (model === "iPad") return "/assets/modelos/iphone-ipad.png";
+      if (model === "Otro modelo") return "/assets/modelos/iphone-otro-modelo.png";
+      return "/assets/modelos/iphone-" + String(model).toLowerCase().replace(/\s+/g, "-") + ".png";
     }
-    if (brandId === "Samsung" && model === "S23 Ultra") return "assets/modelos/samsung-s23-ultra.png";
-    if (brandId === "Vivo" && model === "V30 Lite") return "assets/modelos/vivo-v30-lite.png";
+    if (brandId === "Samsung" && model === "S23 Ultra") return "/assets/modelos/samsung-s23-ultra.png";
+    if (brandId === "Vivo" && model === "V30 Lite") return "/assets/modelos/vivo-v30-lite.png";
     const brandSlug = String(brandId).toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    return "assets/modelos/" + brandSlug + "-otro-modelo.png";
+    return "/assets/modelos/" + brandSlug + "-otro-modelo.png";
   }
 
   function modelLabel(brandId, model) {
@@ -440,7 +470,7 @@
         return "<button type=\"button\" class=\"model-btn\" data-model=\"" + escapeHtml(model) + "\">" +
           "<img src=\"" + escapeHtml(modelImageSrc(brand.id, model)) + "\" alt=\"\" />" +
           "<span>" + escapeHtml(modelLabel(brand.id, model)) + "</span></button>";
-      }).join("") + "</div><div id=\"model-detail\"></div>";
+      }).join("") + "</div><p class=\"photo-credits\"><a href=\"/img/modelos/CREDITOS.md\">Créditos de imágenes</a></p><div id=\"model-detail\"></div>";
     $("flow-body").querySelectorAll(".model-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         showModelDetail(brand, btn.getAttribute("data-model"));
@@ -472,7 +502,7 @@
     const from = car.getBoundingClientRect();
     const to = btn.getBoundingClientRect();
     const flyer = document.createElement("img");
-    flyer.src = "assets/swift-right.png";
+    flyer.src = "/assets/swift-right.png";
     flyer.alt = "";
     flyer.className = "swift-flight";
     flyer.style.left = from.left + "px";
@@ -521,7 +551,7 @@
       refreshing = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(function (registration) {
+    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(function (registration) {
       registration.update().catch(function () {});
     }).catch(function () {});
   }

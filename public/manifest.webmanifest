@@ -1,9 +1,10 @@
 {
+  "id": "/c/",
   "name": "Reparaciones a domicilio Qro",
   "short_name": "Reparaciones Qro",
   "description": "Cotiza y agenda tu reparación a domicilio en Querétaro.",
-  "start_url": "/clientes",
-  "scope": "/",
+  "start_url": "/c/",
+  "scope": "/c/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071014",

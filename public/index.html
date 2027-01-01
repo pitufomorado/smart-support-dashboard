@@ -7,6 +7,20 @@
   <title>Smartphone Support · Reparaciones a domicilio Qro</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      var path = location.pathname;
+      if (path === "/c" || path === "/c/" || path === "/c.html" || path === "/clientes" || path === "/clientes/" || path.indexOf("/c/") === 0) {
+        location.replace("/clientes.html");
+        return;
+      }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (reg) { reg.update(); });
+        }).catch(function () {});
+      }
+    })();
+  </script>
 </head>
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
