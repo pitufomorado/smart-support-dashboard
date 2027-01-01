@@ -27,6 +27,7 @@ const PUBLIC_FILES = new Set([
   "styles.css",
   "favicon.ico",
   "assets/logo_jefe.png",
+  "assets/swift.png",
   "clientes.html",
   "clientes.js",
   "clientes.css",

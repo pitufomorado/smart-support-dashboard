@@ -38,8 +38,7 @@
       btn.className = "brand-btn";
       btn.innerHTML = ICONS[brand.icon] + "<span>" + brand.label + "</span>";
       btn.addEventListener("click", function () {
-        $("flow-body").textContent = brand.label;
-        showScreen("flow");
+        driveToBrand(brand, btn);
       });
       grid.appendChild(btn);
     });
@@ -244,8 +243,77 @@
     startCarousel();
   }, { passive: true });
 
-  $("flow-back").addEventListener("click", function () { showScreen("home"); });
+  const ride = { busy: false, catalog: null, flipTimer: null };
+
+  function flipMascot() {
+    const stage = $("mascot-stage");
+    if (!stage || stage.classList.contains("is-flip")) return;
+    stage.classList.remove("is-flip");
+    void stage.offsetWidth;
+    stage.classList.add("is-flip");
+    window.setTimeout(function () { stage.classList.remove("is-flip"); }, 740);
+  }
+
+  function startMascotLife() {
+    window.setTimeout(flipMascot, 700);
+    ride.flipTimer = window.setInterval(flipMascot, 7000);
+    $("mascot-btn").addEventListener("click", function () {
+      flipMascot();
+    });
+  }
+
+  function openModels(brand) {
+    const models = (ride.catalog && ride.catalog.modelos && ride.catalog.modelos[brand.id]) || ["Otro modelo"];
+    const title = brand.id === "iPhone" ? "Apple" : brand.label;
+    $("flow-body").innerHTML = "<h2>" + escapeHtml(title) + "</h2><div class=\"model-grid\">" +
+      models.map(function (model) {
+        return "<button type=\"button\" class=\"model-btn\">" + escapeHtml(model) + "</button>";
+      }).join("") + "</div>";
+    showScreen("flow");
+  }
+
+  function driveToBrand(brand, btn) {
+    if (ride.busy) return;
+    ride.busy = true;
+    const car = $("swift");
+    const from = car.getBoundingClientRect();
+    const to = btn.getBoundingClientRect();
+    const flyer = document.createElement("img");
+    flyer.src = "assets/swift.png";
+    flyer.alt = "";
+    flyer.className = "swift-flight";
+    flyer.style.left = from.left + "px";
+    flyer.style.top = from.top + "px";
+    document.body.appendChild(flyer);
+    car.style.visibility = "hidden";
+    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    window.requestAnimationFrame(function () {
+      flyer.style.left = (to.left + to.width / 2 - 36) + "px";
+      flyer.style.top = (to.top + to.height / 2 - 18) + "px";
+      flyer.style.transform = "rotate(" + (angle + 180) + "deg)";
+    });
+    window.setTimeout(function () {
+      btn.classList.add("is-arrive");
+      flyer.remove();
+      openModels(brand);
+      ride.busy = false;
+    }, 760);
+  }
+
+  $("flow-back").addEventListener("click", function () {
+    showScreen("home");
+    $("swift").style.visibility = "visible";
+    document.querySelectorAll(".brand-btn.is-arrive").forEach(function (btn) {
+      btn.classList.remove("is-arrive");
+    });
+  });
   renderBrands();
   loadCarousel();
+  startMascotLife();
+  fetch("/data/precios.json").then(function (res) { return res.json(); }).then(function (data) {
+    ride.catalog = data;
+  }).catch(function () {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 })();
