@@ -71,6 +71,14 @@
     return value;
   }
 
+  function safePosterSrc(src, videoSrc) {
+    const value = String(src || "").trim();
+    if (/^videos\/[A-Za-z0-9._-]+\.(jpg|jpeg|webp)$/.test(value)) return value;
+    const derived = String(videoSrc || "").replace(/\.(mp4|webm|mov)$/i, ".jpg");
+    if (/^videos\/[A-Za-z0-9._-]+\.jpg$/.test(derived)) return derived;
+    return "";
+  }
+
   function videoById(id) {
     return carousel.videos.find(function (item) { return item.id === id; }) || null;
   }
@@ -86,6 +94,7 @@
             tipo: "video",
             titulo: video.titulo,
             src: video.src,
+            poster: video.poster || "",
             pie: video.pie || "",
             duracionMs: Number(video.duracionMs) || 0,
             silencio: video.silencio === true,
@@ -135,7 +144,27 @@
           const caption = item.pie
             ? '<p class="video-caption">' + escapeHtml(item.pie) + "</p>"
             : "";
-          slide.innerHTML = '<video muted loop playsinline autoplay preload="auto" src="' + escapeHtml(src) + '"></video>' + caption;
+          const poster = safePosterSrc(item.poster, src);
+          const posterAttr = poster ? ' poster="' + escapeHtml(poster) + '"' : "";
+          const posterImg = poster
+            ? '<img class="video-poster" src="' + escapeHtml(poster) + '" alt="" />'
+            : "";
+          slide.innerHTML = posterImg +
+            '<video muted defaultMuted loop playsinline webkit-playsinline autoplay preload="auto"' +
+            posterAttr + ' src="' + escapeHtml(src) + '"></video>' + caption;
+          const video = slide.querySelector("video");
+          if (video) {
+            video.muted = true;
+            video.defaultMuted = true;
+            video.playsInline = true;
+            video.setAttribute("muted", "");
+            video.setAttribute("playsinline", "");
+            video.setAttribute("webkit-playsinline", "");
+            video.setAttribute("autoplay", "");
+            video.addEventListener("error", function () {
+              slide.classList.add("is-video-error");
+            });
+          }
         } else {
           slide.innerHTML = '<div class="video-pending"><strong>Video pendiente</strong><span>' + escapeHtml(item.titulo || "Testimonio") + "</span></div>";
         }
@@ -178,15 +207,19 @@
     const video = currentVideo();
     if (video) {
       video.muted = card && card.silencio ? true : !carousel.soundOn;
+      video.defaultMuted = video.muted;
       video.loop = true;
       video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
+      if (video.muted) video.setAttribute("muted", "");
       video.play().catch(function () {});
     }
   }
 
   function slideWait(card) {
     if (card && card.tipo === "video" && safeVideoSrc(card.src)) {
-      return Math.max(9000, Number(card.duracionMs) || 0, carousel.intervalMs);
+      return Math.max(9700, Number(card.duracionMs) || 0, carousel.intervalMs);
     }
     if (card && card.efecto === "swift") return Math.max(5200, carousel.intervalMs);
     return carousel.intervalMs;
@@ -285,15 +318,26 @@
         { id: "limpieza-plaza", titulo: "Señora de limpieza de Plaza del Parque", src: "" },
       ];
       carousel.videos.push({
+        id: "taller-cajuela",
+        titulo: "Taller móvil: reparamos donde estés",
+        src: "videos/taller_cajuela.mp4",
+        poster: "videos/taller_cajuela.jpg",
+        pie: "Taller móvil: reparamos donde estés",
+        duracionMs: 9700,
+        silencio: true,
+      });
+      carousel.videos.push({
         id: "trabajo-iphones",
         titulo: "Trabajo real en Querétaro",
         src: "videos/trabajo_iphones.mp4",
+        poster: "videos/trabajo_iphones.jpg",
         pie: "Trabajo real en Querétaro",
         duracionMs: 10000,
         silencio: true,
       });
       config.tarjetas = [
         { tipo: "reparaciones-mes" },
+        { tipo: "video", id: "taller-cajuela" },
         { tipo: "video", id: "policia-plaza" },
         { tipo: "video", id: "limpieza-plaza" },
         { tipo: "video", id: "trabajo-iphones" },

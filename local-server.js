@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { createReadStream, readFileSync, existsSync, statSync } from "node:fs";
 import { extname, normalize, resolve, sep } from "node:path";
 import { handleApiSafe } from "./lib/api.js";
 
@@ -19,6 +19,8 @@ const STATIC_TYPES = {
   ".mp4": "video/mp4",
   ".webm": "video/webm",
   ".mov": "video/quicktime",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".ttf": "font/ttf",
   ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json",
@@ -47,7 +49,28 @@ const PUBLIC_FILES = new Set([
 ]);
 
 function isPublicVideo(clean) {
-  return /^videos\/[A-Za-z0-9._-]+\.(mp4|webm|mov)$/.test(clean);
+  return /^videos\/[A-Za-z0-9._-]+\.(mp4|webm|mov|jpg|jpeg)$/.test(clean);
+}
+
+function parseRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(String(header || "").trim());
+  if (!match) return null;
+  let start = match[1] === "" ? null : Number(match[1]);
+  let end = match[2] === "" ? null : Number(match[2]);
+  if (start == null && end == null) return null;
+  if (start == null) {
+    const suffix = end;
+    if (!Number.isInteger(suffix) || suffix <= 0) return null;
+    start = Math.max(0, size - suffix);
+    end = size - 1;
+  } else {
+    if (!Number.isInteger(start) || start < 0) return null;
+    if (end == null) end = size - 1;
+    if (!Number.isInteger(end) || end < start) return null;
+    end = Math.min(end, size - 1);
+  }
+  if (start >= size) return { unsatisfiable: true };
+  return { start, end };
 }
 
 function isModelAsset(clean) {
@@ -75,10 +98,45 @@ function serveStatic(req, res, url) {
     res.end("No encontrado");
     return;
   }
-  res.writeHead(200, {
-    "content-type": STATIC_TYPES[extname(filePath)] || "application/octet-stream",
+  const stat = statSync(filePath);
+  const type = STATIC_TYPES[extname(filePath)] || "application/octet-stream";
+  const isMedia = /\.(mp4|webm|mov)$/i.test(filePath);
+  const headers = {
+    "content-type": type,
     "cache-control": cacheControl(clean),
-  });
+    "accept-ranges": "bytes",
+  };
+  if (isMedia && req.headers.range) {
+    const range = parseRange(req.headers.range, stat.size);
+    if (!range || range.unsatisfiable) {
+      res.writeHead(416, {
+        "content-type": type,
+        "content-range": "bytes */" + stat.size,
+        "accept-ranges": "bytes",
+      });
+      res.end();
+      return;
+    }
+    headers["content-range"] = "bytes " + range.start + "-" + range.end + "/" + stat.size;
+    headers["content-length"] = String(range.end - range.start + 1);
+    res.writeHead(206, headers);
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    createReadStream(filePath, { start: range.start, end: range.end }).pipe(res);
+    return;
+  }
+  headers["content-length"] = String(stat.size);
+  res.writeHead(200, headers);
+  if (req.method === "HEAD") {
+    res.end();
+    return;
+  }
+  if (isMedia) {
+    createReadStream(filePath).pipe(res);
+    return;
+  }
   res.end(readFileSync(filePath));
 }
 

@@ -1,4 +1,4 @@
-const VERSION = "19";
+const VERSION = "21";
 const CACHE = "reparaciones-qro-v" + VERSION;
 const ASSETS = [
   "/clientes",
@@ -32,6 +32,10 @@ function isAppShell(url) {
     url.pathname === "/data/destacados.json";
 }
 
+function isVideoRequest(url) {
+  return /^\/videos\/[A-Za-z0-9._-]+\.(mp4|webm|mov)$/i.test(url.pathname);
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
@@ -53,10 +57,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (isVideoRequest(url) || event.request.headers.has("range")) return;
   const navigate = event.request.mode === "navigate" || isAppShell(url);
   event.respondWith(
     fetch(event.request, { cache: "no-store" }).then((response) => {
-      if (response && response.ok) {
+      if (response && response.ok && response.status === 200) {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
       }
