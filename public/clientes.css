@@ -70,7 +70,7 @@ img, svg { max-width: 100%; display: block; }
 
 .screen-home {
   display: grid;
-  grid-template-rows: auto minmax(0, 1.15fr) minmax(168px, 0.95fr);
+  grid-template-rows: auto minmax(0, 1.05fr) minmax(176px, 0.92fr);
   gap: 8px;
 }
 
@@ -233,7 +233,7 @@ img, svg { max-width: 100%; display: block; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 7px;
   min-height: 0;
 }
 
@@ -241,34 +241,40 @@ img, svg { max-width: 100%; display: block; }
   min-height: 0;
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--card);
   color: var(--text);
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 6px;
-  padding: 8px 6px;
+  gap: 4px;
+  padding: 6px 6px;
   font: inherit;
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   cursor: pointer;
   box-shadow: inset 0 0 18px rgba(92, 255, 214, 0.04);
 }
 .brand-btn:active { transform: scale(0.98); }
 .brand-btn svg {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   fill: var(--neon);
 }
 .brand-btn svg.logo-samsung {
-  width: min(118px, 82%);
-  height: 22px;
+  width: min(124px, 86%);
+  height: 24px;
 }
 .brand-btn svg.logo-oppo {
-  width: min(92px, 72%);
-  height: 22px;
+  width: min(98px, 76%);
+  height: 24px;
 }
+.brand-btn svg.logo-vivo {
+  width: min(92px, 74%);
+  height: 24px;
+}
+.model-help, .quote-note { margin: 10px 0 0; color: var(--muted); }
+.quote-note { color: var(--neon); font-weight: 700; }
 
 .video-carousel {
   min-height: 0;
@@ -458,11 +464,12 @@ img, svg { max-width: 100%; display: block; }
 
 @media (max-height: 700px) {
   .home-brand h1 { font-size: 0.72rem; }
-  .screen-home { grid-template-rows: auto minmax(0, 1.2fr) minmax(140px, 0.9fr); }
-  .brand-btn svg { width: 24px; height: 24px; }
-  .brand-btn svg.logo-samsung { width: min(104px, 82%); height: 18px; }
-  .brand-btn svg.logo-oppo { width: min(80px, 72%); height: 18px; }
-  .brand-btn { font-size: 0.86rem; border-radius: 16px; }
+  .screen-home { grid-template-rows: auto minmax(0, 1.1fr) minmax(148px, 0.88fr); }
+  .brand-btn svg { width: 28px; height: 28px; }
+  .brand-btn svg.logo-samsung { width: min(108px, 86%); height: 20px; }
+  .brand-btn svg.logo-oppo { width: min(86px, 76%); height: 20px; }
+  .brand-btn svg.logo-vivo { width: min(80px, 74%); height: 20px; }
+  .brand-btn { font-size: 0.82rem; border-radius: 14px; padding: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
