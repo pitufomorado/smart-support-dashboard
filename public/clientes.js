@@ -194,7 +194,7 @@
     if (at >= 0) index += marker.length;
     return '<div class="video-copy drive-copy" aria-label="' + escapeHtml(source) + '">' +
       '<span class="drive-text">' + letterSpans(before) + count + letterSpans(after) + "</span>" +
-      '<img class="drive-swift" src="assets/swift.png" alt="" />' +
+      '<img class="drive-swift" src="assets/swift-right.png" alt="" />' +
       '<i class="drive-trail" aria-hidden="true"></i></div>';
   }
 
@@ -330,7 +330,7 @@
     const from = car.getBoundingClientRect();
     const to = btn.getBoundingClientRect();
     const flyer = document.createElement("img");
-    flyer.src = "assets/swift.png";
+    flyer.src = "assets/swift-right.png";
     flyer.alt = "";
     flyer.className = "swift-flight";
     flyer.style.left = from.left + "px";
@@ -343,7 +343,7 @@
     window.requestAnimationFrame(function () {
       flyer.style.left = (to.left + to.width / 2 - 36) + "px";
       flyer.style.top = (to.top + to.height / 2 - 18) + "px";
-      flyer.style.transform = "rotate(" + (angle + 180) + "deg)";
+      flyer.style.transform = "rotate(" + angle + "deg)";
     });
     window.setTimeout(function () {
       btn.classList.add("is-arrive");

@@ -1,4 +1,4 @@
-const CACHE = "reparaciones-qro-v13";
+const CACHE = "reparaciones-qro-v15";
 const ASSETS = [
   "/clientes",
   "/clientes.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "/data/destacados.json",
   "/assets/logo_jefe.png",
   "/assets/swift.png",
+  "/assets/swift-right.png",
   "/assets/icon-192.png",
   "/assets/icon-512.png",
   "/favicon.ico"

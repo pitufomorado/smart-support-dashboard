@@ -76,7 +76,7 @@ img, svg { max-width: 100%; display: block; }
 
 .home-brand {
   display: grid;
-  grid-template-columns: 58px 1fr 82px;
+  grid-template-columns: 54px 1fr 98px;
   align-items: center;
   gap: 6px;
   min-height: 58px;
@@ -142,13 +142,15 @@ img, svg { max-width: 100%; display: block; }
   position: relative;
   display: grid;
   place-items: center;
-  width: 82px;
-  height: 46px;
+  width: 98px;
+  height: 54px;
+  overflow: visible;
 }
 .swift {
-  width: 78px;
-  height: auto;
+  width: 96px;
+  height: 54px;
   object-fit: contain;
+  object-position: center;
   animation: swift-idle 1.1s ease-in-out infinite;
   filter: drop-shadow(0 0 6px rgba(92, 255, 214, 0.2));
 }
@@ -393,7 +395,6 @@ img, svg { max-width: 100%; display: block; }
   margin-top: -22px;
   opacity: 0;
   pointer-events: none;
-  transform: scaleX(-1);
   filter: drop-shadow(0 0 8px rgba(92, 255, 214, 0.8));
 }
 .drive-trail {
