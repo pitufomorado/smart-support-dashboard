@@ -81,7 +81,16 @@
     order.forEach(function (item) {
       if (item.tipo === "video") {
         const video = videoById(item.id);
-        if (video) cards.push({ tipo: "video", titulo: video.titulo, src: video.src });
+        if (video) {
+          cards.push({
+            tipo: "video",
+            titulo: video.titulo,
+            src: video.src,
+            pie: video.pie || "",
+            duracionMs: Number(video.duracionMs) || 0,
+            silencio: video.silencio === true,
+          });
+        }
         return;
       }
       if (item.tipo === "reparaciones-mes") {
@@ -110,7 +119,11 @@
       if (item.tipo === "video") {
         const src = safeVideoSrc(item.src);
         if (src) {
-          slide.innerHTML = '<video muted loop playsinline preload="metadata" src="' + escapeHtml(src) + '"></video>';
+          slide.classList.add("has-video");
+          const caption = item.pie
+            ? '<p class="video-caption">' + escapeHtml(item.pie) + "</p>"
+            : "";
+          slide.innerHTML = '<video muted loop playsinline autoplay preload="auto" src="' + escapeHtml(src) + '"></video>' + caption;
         } else {
           slide.innerHTML = '<div class="video-pending"><strong>Video pendiente</strong><span>' + escapeHtml(item.titulo || "Testimonio") + "</span></div>";
         }
@@ -147,21 +160,32 @@
       video.muted = !carousel.soundOn;
     });
     const card = carousel.cards[carousel.index];
-    $("sound-btn").hidden = !(card && card.tipo === "video");
+    const playable = card && card.tipo === "video" && safeVideoSrc(card.src);
+    $("sound-btn").hidden = !(playable && !card.silencio);
     playWriteEffect();
     const video = currentVideo();
     if (video) {
-      video.muted = !carousel.soundOn;
+      video.muted = card && card.silencio ? true : !carousel.soundOn;
+      video.loop = true;
+      video.playsInline = true;
       video.play().catch(function () {});
     }
+  }
+
+  function slideWait(card) {
+    if (card && card.tipo === "video" && safeVideoSrc(card.src)) {
+      return Math.max(9000, Number(card.duracionMs) || 0, carousel.intervalMs);
+    }
+    return carousel.intervalMs;
   }
 
   function startCarousel() {
     stopCarousel();
     if (carousel.cards.length < 2) return;
-    carousel.timer = window.setInterval(function () {
+    carousel.timer = window.setTimeout(function () {
       showSlide(carousel.index + 1);
-    }, carousel.intervalMs);
+      startCarousel();
+    }, slideWait(carousel.cards[carousel.index]));
   }
 
   function stopCarousel() {
@@ -232,9 +256,18 @@
         { id: "policia-plaza", titulo: "Policía de Plaza del Parque", src: "" },
         { id: "limpieza-plaza", titulo: "Señora de limpieza de Plaza del Parque", src: "" },
       ];
+      carousel.videos.push({
+        id: "trabajo-iphones",
+        titulo: "Trabajo real en Querétaro",
+        src: "videos/trabajo_iphones.mp4",
+        pie: "Trabajo real en Querétaro",
+        duracionMs: 10000,
+        silencio: true,
+      });
       config.tarjetas = [
         { tipo: "video", id: "policia-plaza" },
         { tipo: "video", id: "limpieza-plaza" },
+        { tipo: "video", id: "trabajo-iphones" },
         { tipo: "reparaciones-mes" },
         { tipo: "texto", texto: "Más de 15 años en Plaza del Parque" },
         { tipo: "texto", texto: "Servicio a domicilio sin costo extra en zonas céntricas" },

@@ -287,6 +287,7 @@ img, svg { max-width: 100%; display: block; }
 .video-frame {
   position: relative;
   min-height: 0;
+  height: 100%;
   border-radius: 18px;
   overflow: hidden;
   background: rgba(4, 12, 16, 0.88);
@@ -326,6 +327,36 @@ img, svg { max-width: 100%; display: block; }
   height: 100%;
   object-fit: cover;
   background: #000;
+}
+.video-slide.has-video {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+.video-slide.has-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.video-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(7, 16, 20, 0.62);
+  color: #eefaf7;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  pointer-events: none;
 }
 .video-pending {
   width: 100%;

@@ -4,6 +4,7 @@
   "tarjetas": [
     { "tipo": "video", "id": "policia-plaza" },
     { "tipo": "video", "id": "limpieza-plaza" },
+    { "tipo": "video", "id": "trabajo-iphones" },
     { "tipo": "reparaciones-mes" },
     { "tipo": "texto", "texto": "Más de 15 años en Plaza del Parque" },
     { "tipo": "texto", "texto": "Servicio a domicilio sin costo extra en zonas céntricas" }
@@ -20,6 +21,15 @@
       "titulo": "Señora de limpieza de Plaza del Parque",
       "archivo": "limpieza-plaza.mp4",
       "src": ""
+    },
+    {
+      "id": "trabajo-iphones",
+      "titulo": "Trabajo real en Querétaro",
+      "archivo": "trabajo_iphones.mp4",
+      "src": "videos/trabajo_iphones.mp4",
+      "pie": "Trabajo real en Querétaro",
+      "duracionMs": 10000,
+      "silencio": true
     }
   ]
 }
