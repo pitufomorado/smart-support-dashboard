@@ -1,0 +1,218 @@
+{
+  "moneda": "MXN",
+  "nota": "Precios instalados. Si un modelo o reparación no tiene precio, se muestra Precio a cotizar.",
+  "whatsappTaller": "",
+  "rangos": [
+    { "id": "9-13", "label": "9 am–1 pm" },
+    { "id": "13-15", "label": "1–3 pm" },
+    { "id": "15-18", "label": "3–6 pm" }
+  ],
+  "marcas": ["iPhone", "Samsung", "Motorola", "Huawei", "Xiaomi", "Oppo", "Vivo", "Otra"],
+  "reparaciones": [
+    { "id": "pantalla", "label": "Pantalla / display" },
+    { "id": "bateria", "label": "Batería" },
+    { "id": "carga", "label": "Centro de carga" },
+    { "id": "bocina", "label": "Bocina" },
+    { "id": "camara", "label": "Cámara" },
+    { "id": "otro", "label": "Otro" }
+  ],
+  "modelos": {
+    "iPhone": ["11", "11 Pro", "11 Pro Max", "12", "12 Pro", "12 Pro Max", "13", "13 Pro", "13 Pro Max", "14", "14 Pro", "14 Pro Max", "15", "15 Pro", "15 Pro Max", "16", "16 Pro", "16 Pro Max", "17", "17 Pro", "17 Pro Max", "Otro modelo"],
+    "Samsung": ["S23 Ultra", "Otro modelo"],
+    "Motorola": ["Otro modelo"],
+    "Xiaomi": ["Otro modelo"],
+    "Oppo": ["Otro modelo"],
+    "Huawei": ["Otro modelo"],
+    "Vivo": ["V30 Lite", "Otro modelo"],
+    "Otra": ["Otro modelo"]
+  },
+  "precios": {
+    "iPhone": {
+      "11": {
+        "pantalla": [
+          { "id": "lcd-basica", "label": "LCD básica", "precio": 900 },
+          { "id": "original", "label": "Original", "precio": 1500 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano · aparece como pieza desconocida", "precio": 800 }
+        ]
+      },
+      "11 Pro": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1100 },
+          { "id": "oled", "label": "OLED", "precio": 1500 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": null, "disponible": false }
+        ]
+      },
+      "11 Pro Max": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1100 },
+          { "id": "oled", "label": "OLED", "precio": 1600 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": null, "disponible": false }
+        ]
+      },
+      "12": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1100 },
+          { "id": "oled", "label": "OLED", "precio": 1300 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 1500 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1100 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 1800 }
+        ]
+      },
+      "12 Pro": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1100 },
+          { "id": "oled", "label": "OLED", "precio": 1300 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 1500 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1100 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 1800 }
+        ]
+      },
+      "12 Pro Max": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1200 },
+          { "id": "oled", "label": "OLED", "precio": 1600 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 1900 }
+        ],
+        "bateria": [
+          { "id": "unica", "label": "Cambio de batería", "precio": 1500 }
+        ]
+      },
+      "13": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1200 },
+          { "id": "oled", "label": "OLED", "precio": 1500 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 1750 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1400 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 2000 }
+        ]
+      },
+      "13 Pro": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1300 },
+          { "id": "oled", "label": "OLED", "precio": 1600 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 2200 }
+        ]
+      },
+      "13 Pro Max": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1500 },
+          { "id": "oled", "label": "OLED", "precio": 1700 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 2300 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1600 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 2300 }
+        ]
+      },
+      "14": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1400 },
+          { "id": "oled", "label": "OLED", "precio": 1700 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 2000 }
+        ]
+      },
+      "14 Pro": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1500 },
+          { "id": "oled", "label": "OLED", "precio": 1700 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 2300 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1500 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 2200 }
+        ]
+      },
+      "14 Pro Max": {
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1600 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 2200 }
+        ]
+      },
+      "15": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1400 },
+          { "id": "oled", "label": "OLED", "precio": 1700 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 2300 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1500 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 2200 }
+        ]
+      },
+      "15 Pro": {
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1600 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 2200 }
+        ]
+      },
+      "15 Pro Max": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1500 },
+          { "id": "oled", "label": "OLED", "precio": 2400 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 2900 }
+        ],
+        "bateria": [
+          { "id": "economica", "label": "Económica genuina de segunda mano", "precio": 1800 },
+          { "id": "premium", "label": "Premium · aparece como pieza original y 20% más rendimiento", "precio": 2400 }
+        ]
+      },
+      "16 Pro": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1500 },
+          { "id": "oled", "label": "OLED", "precio": 2500 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 3400 }
+        ]
+      },
+      "16 Pro Max": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1700 },
+          { "id": "oled", "label": "OLED", "precio": 2700 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 3600 }
+        ]
+      },
+      "17": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1700 },
+          { "id": "oled", "label": "OLED", "precio": 2700 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 3400 }
+        ]
+      },
+      "17 Pro": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1700 },
+          { "id": "oled", "label": "OLED", "precio": 2700 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 3600 }
+        ]
+      },
+      "17 Pro Max": {
+        "pantalla": [
+          { "id": "incell", "label": "Incell", "precio": 1900 },
+          { "id": "oled", "label": "OLED", "precio": 2900 },
+          { "id": "soft-oled", "label": "Soft OLED", "precio": 3800 }
+        ]
+      }
+    },
+    "Samsung": {
+      "S23 Ultra": {
+        "bateria": [
+          { "id": "unica", "label": "Cambio de batería", "precio": 1400 }
+        ]
+      }
+    },
+    "Vivo": {
+      "V30 Lite": {
+        "pantalla": [
+          { "id": "display", "label": "Display instalado", "precio": 1400 }
+        ]
+      }
+    }
+  }
+}

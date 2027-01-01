@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05090d" />
+  <title>Reparaciones a domicilio Qro</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reparaciones a domicilio Qro" />
+  <link rel="stylesheet" href="clientes.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="phone-bg" aria-hidden="true"></div>
+
+      <section class="screen screen-home is-on" id="screen-home" data-screen="home">
+        <header class="home-brand">
+          <button type="button" class="mascot-btn" id="mascot-btn" aria-label="Saludar">
+            <span class="mascot-stage" id="mascot-stage">
+              <img class="mascot" id="mascot" src="assets/logo_jefe.png" alt="" width="54" height="54" />
+              <i class="phone-glow" aria-hidden="true"></i>
+              <i class="neon-trail" aria-hidden="true"></i>
+            </span>
+          </button>
+          <h1>Reparaciones a domicilio Qro</h1>
+          <span class="swift-slot" id="swift-slot">
+            <img class="swift" id="swift" src="assets/swift.png" alt="" width="96" height="54" />
+            <i class="headlight" aria-hidden="true"></i>
+          </span>
+        </header>
+        <div class="brand-grid" id="brand-grid"></div>
+        <section class="video-carousel" id="video-carousel" aria-label="Destacados">
+          <div class="video-frame" id="video-frame">
+            <div class="video-track" id="video-track"></div>
+            <button type="button" class="sound-btn" id="sound-btn">Activar sonido</button>
+          </div>
+          <div class="video-dots" id="video-dots"></div>
+        </section>
+      </section>
+
+      <section class="screen" id="screen-flow" data-screen="flow" hidden>
+        <button type="button" class="back-btn" id="flow-back">Atrás</button>
+        <div id="flow-body"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="clientes.js"></script>
+</body>
+</html>

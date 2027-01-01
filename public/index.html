@@ -153,9 +153,22 @@
               <div class="caja-mxn" id="caja-mxn" aria-live="polite"></div>
               <p class="caja-sub"><span class="green" id="caja-delta">+$0 cobrado hoy</span></p>
               <p class="mono dim" id="caja-meta">0 cobradas · horario 9:00–18:00</p>
+              <label class="month-count">Reparaciones en la página de clientes
+                <input id="reparaciones-mes" type="number" min="1" step="1" placeholder="8888" />
+              </label>
+              <button type="button" class="btn btn-ghost" id="guardar-reparaciones-mes">Guardar número</button>
             </div>
           </div>
         </article>
+
+        <section class="panel client-inbox" aria-label="Nuevas citas por confirmar">
+          <div class="parts-wait-head">
+            <p class="future-kicker">Nueva cita por confirmar</p>
+            <span class="mono dim" id="client-booking-count">0</span>
+          </div>
+          <p class="mono dim"><a href="/clientes">Página de clientes</a></p>
+          <div class="parts-wait-list" id="client-booking-list"></div>
+        </section>
 
         <section class="panel parts-wait" aria-label="Esperando refacción">
           <div class="parts-wait-head">
@@ -164,6 +177,14 @@
           </div>
           <div class="parts-wait-list" id="parts-wait-list"></div>
         </section>
+      </section>
+
+      <section class="panel review-moderation" aria-label="Reseñas por revisar">
+        <div class="parts-wait-head">
+          <p class="future-kicker">Reseñas por revisar</p>
+          <span class="mono dim" id="review-mod-count">0</span>
+        </div>
+        <div class="parts-wait-list" id="review-mod-list"></div>
       </section>
     </main>
 

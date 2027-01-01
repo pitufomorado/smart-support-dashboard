@@ -1,0 +1,4 @@
+{
+  "nota": "Número que muestra la tarjeta «Más de N reparaciones pasadas por nuestras manos». El tablero puede cambiarlo. Si queda vacío y el tablero tampoco tiene número, la tarjeta se oculta.",
+  "reparaciones": 8888
+}
