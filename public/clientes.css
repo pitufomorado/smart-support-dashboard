@@ -11,7 +11,7 @@
 
 @font-face {
   font-family: "Noto Sans Display";
-  src: url("assets/fonts/NotoSansDisplay-Bold.ttf") format("truetype");
+  src: url("/assets/fonts/NotoSansDisplay-Bold.ttf") format("truetype");
   font-weight: 700 900;
   font-style: normal;
   font-display: swap;
@@ -331,6 +331,15 @@ img, svg { max-width: 100%; display: block; }
 .brand-btn svg.logo-vivo {
   width: min(92px, 74%);
   height: 24px;
+}
+.photo-credits {
+  margin: 14px 0 4px;
+  text-align: center;
+}
+.photo-credits a {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-decoration: none;
 }
 .model-help, .quote-note { margin: 10px 0 0; color: var(--muted); }
 .quote-note { color: var(--neon); font-weight: 700; }

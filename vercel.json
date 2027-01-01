@@ -1,7 +1,13 @@
 {
   "framework": null,
   "outputDirectory": "public",
+  "redirects": [
+    { "source": "/c", "destination": "/c/", "permanent": false },
+    { "source": "/clientes", "destination": "/c/", "permanent": false },
+    { "source": "/clientes/", "destination": "/c/", "permanent": false }
+  ],
   "rewrites": [
+    { "source": "/c/", "destination": "/c/index.html" },
     { "source": "/clientes", "destination": "/clientes.html" },
     { "source": "/c", "destination": "/clientes.html" }
   ]

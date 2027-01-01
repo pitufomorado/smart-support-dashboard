@@ -7,6 +7,21 @@
   <title>Smartphone Support · Reparaciones a domicilio Qro</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      var path = location.pathname;
+      var customer = path === "/c" || path === "/c/" || path === "/c.html" || path === "/c/index.html" || path === "/clientes" || path === "/clientes/" || path === "/clientes.html" || path.indexOf("/c/") === 0;
+      if (customer) {
+        location.replace(path === "/c/" || path === "/c/index.html" ? "/clientes.html" : "/c/");
+        return;
+      }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (reg) { reg.update(); });
+        }).catch(function () {});
+      }
+    })();
+  </script>
 </head>
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
@@ -166,7 +181,7 @@
             <p class="future-kicker">Nueva cita por confirmar</p>
             <span class="mono dim" id="client-booking-count">0</span>
           </div>
-          <p class="mono dim"><a href="/clientes">Página de clientes</a></p>
+          <p class="mono dim"><a href="/c/">Página de clientes</a></p>
           <div class="parts-wait-list" id="client-booking-list"></div>
         </section>
 
