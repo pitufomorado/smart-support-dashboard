@@ -551,7 +551,7 @@
       refreshing = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(function (registration) {
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(function (registration) {
       registration.update().catch(function () {});
     }).catch(function () {});
   }

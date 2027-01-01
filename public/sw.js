@@ -1,4 +1,4 @@
-const VERSION = "23";
+const VERSION = "24";
 const CACHE = "reparaciones-qro-v" + VERSION;
 const ASSETS = [
   "/c/",
@@ -49,25 +49,39 @@ function isVideoRequest(url) {
 }
 
 function fallbackFor(url) {
-  if (isCustomerPath(url.pathname)) return caches.match("/clientes.html");
+  if (isCustomerPath(url.pathname)) {
+    return caches.match("/c/index.html").then((cached) => cached || caches.match("/clientes.html"));
+  }
   if (isDashboardPath(url.pathname)) return caches.match("/index.html");
   return caches.match(url.pathname, { ignoreSearch: true });
 }
 
 function customerDocument() {
-  return fetch("/clientes.html", { cache: "no-store" }).then((response) => {
+  return fetch("/c/index.html", { cache: "no-store" }).then((response) => {
     if (response && response.ok) return response;
-    return caches.match("/clientes.html");
-  }).catch(() => caches.match("/clientes.html").then((cached) => cached || Response.error()));
+    return fetch("/clientes.html", { cache: "no-store" });
+  }).then((response) => {
+    if (response && response.ok) return response;
+    return caches.match("/c/index.html").then((cached) => cached || caches.match("/clientes.html"));
+  }).catch(() => caches.match("/c/index.html").then((cached) => cached || caches.match("/clientes.html")).then((cached) => cached || Response.error()));
 }
 
 function isDashboardResponse(response) {
   try {
     const finalPath = new URL(response.url).pathname;
-    return isDashboardPath(finalPath);
+    if (isDashboardPath(finalPath)) return true;
   } catch {
-    return false;
+    /* ignore */
   }
+  return false;
+}
+
+function dashboardDocument(response) {
+  if (!response) return Promise.resolve(false);
+  if (isDashboardResponse(response)) return Promise.resolve(true);
+  const type = response.headers.get("content-type") || "";
+  if (type.indexOf("text/html") === -1) return Promise.resolve(false);
+  return response.clone().text().then((html) => html.indexOf("CITAS REALES") !== -1 || html.indexOf("id=\"app\"") !== -1).catch(() => false);
 }
 
 self.addEventListener("install", (event) => {
@@ -109,8 +123,8 @@ self.addEventListener("fetch", (event) => {
   const navigate = event.request.mode === "navigate" || isAppShell(url);
   event.respondWith(
     fetch(event.request, { cache: "no-store" }).then((response) => {
-      if (navigate && isCustomerPath(url.pathname) && isDashboardResponse(response)) {
-        return customerDocument();
+      if (navigate && isCustomerPath(url.pathname)) {
+        return dashboardDocument(response).then((dashboard) => dashboard ? customerDocument() : response);
       }
       if (response && response.ok && response.status === 200 && event.request.mode !== "navigate") {
         const copy = response.clone();

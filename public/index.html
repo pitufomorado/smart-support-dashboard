@@ -10,8 +10,9 @@
   <script>
     (function () {
       var path = location.pathname;
-      if (path === "/c" || path === "/c/" || path === "/c.html" || path === "/clientes" || path === "/clientes/" || path.indexOf("/c/") === 0) {
-        location.replace("/clientes.html");
+      var customer = path === "/c" || path === "/c/" || path === "/c.html" || path === "/c/index.html" || path === "/clientes" || path === "/clientes/" || path === "/clientes.html" || path.indexOf("/c/") === 0;
+      if (customer) {
+        location.replace(path === "/c/" || path === "/c/index.html" ? "/clientes.html" : "/c/");
         return;
       }
       if ("serviceWorker" in navigator) {
@@ -180,7 +181,7 @@
             <p class="future-kicker">Nueva cita por confirmar</p>
             <span class="mono dim" id="client-booking-count">0</span>
           </div>
-          <p class="mono dim"><a href="/clientes">Página de clientes</a></p>
+          <p class="mono dim"><a href="/c/">Página de clientes</a></p>
           <div class="parts-wait-list" id="client-booking-list"></div>
         </section>
 
