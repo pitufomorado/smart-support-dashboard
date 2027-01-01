@@ -1,4 +1,4 @@
-const CACHE = "reparaciones-qro-v12";
+const CACHE = "reparaciones-qro-v13";
 const ASSETS = [
   "/clientes",
   "/clientes.html",

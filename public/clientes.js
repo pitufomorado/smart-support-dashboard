@@ -88,7 +88,7 @@
         if (carousel.reparacionesMes) {
           cards.push({
             tipo: "texto",
-            efecto: "humo",
+            efecto: "swift",
             texto: "Más de " + Number(carousel.reparacionesMes).toLocaleString("es-MX") + " reparaciones pasadas por nuestras manos",
           });
         }
@@ -114,8 +114,8 @@
         } else {
           slide.innerHTML = '<div class="video-pending"><strong>Video pendiente</strong><span>' + escapeHtml(item.titulo || "Testimonio") + "</span></div>";
         }
-      } else if (item.efecto === "humo") {
-        slide.innerHTML = smokeMarkup(item.texto);
+      } else if (item.efecto === "swift") {
+        slide.innerHTML = driveMarkup(item.texto);
       } else {
         slide.innerHTML = '<div class="video-copy">' + escapeHtml(item.texto) + "</div>";
       }
@@ -169,24 +169,44 @@
     carousel.timer = null;
   }
 
-  function smokeMarkup(text) {
-    return '<div class="video-copy smoke-copy" aria-label="' + escapeHtml(text) + '">' +
-      '<span class="smoke-text">' + escapeHtml(text) + "</span>" +
-      '<i class="smoke smoke-a" aria-hidden="true"></i>' +
-      '<i class="smoke smoke-b" aria-hidden="true"></i>' +
-      '<i class="smoke smoke-c" aria-hidden="true"></i>' +
-      '<i class="write-shine" aria-hidden="true"></i></div>';
+  function driveMarkup(text) {
+    const source = String(text || "");
+    const marker = "8,888";
+    const at = source.indexOf(marker);
+    const before = at >= 0 ? source.slice(0, at) : source;
+    const after = at >= 0 ? source.slice(at + marker.length) : "";
+    const letters = Array.from(before + after);
+    const step = letters.length ? 1450 / letters.length : 40;
+    let index = 0;
+    function letterSpans(chunk) {
+      return Array.from(chunk).map(function (letter) {
+        const glyph = letter === " " ? "&nbsp;" : escapeHtml(letter);
+        const delay = Math.round(index * step);
+        index += 1;
+        return '<span style="--d:' + delay + 'ms">' + glyph + "</span>";
+      }).join("");
+    }
+    const countDelay = Math.round(Array.from(before).length * step);
+    const count = at >= 0
+      ? '<b class="drive-count" style="--d:' + countDelay + 'ms">' + marker +
+        '<i class="spark spark-a"></i><i class="spark spark-b"></i><i class="spark spark-c"></i><i class="spark spark-d"></i></b>'
+      : "";
+    if (at >= 0) index += marker.length;
+    return '<div class="video-copy drive-copy" aria-label="' + escapeHtml(source) + '">' +
+      '<span class="drive-text">' + letterSpans(before) + count + letterSpans(after) + "</span>" +
+      '<img class="drive-swift" src="assets/swift.png" alt="" />' +
+      '<i class="drive-trail" aria-hidden="true"></i></div>';
   }
 
   function playWriteEffect() {
-    $("video-track").querySelectorAll(".smoke-copy").forEach(function (node) {
-      node.classList.remove("is-smoking");
+    $("video-track").querySelectorAll(".drive-copy").forEach(function (node) {
+      node.classList.remove("is-driving");
     });
     const slides = $("video-track").querySelectorAll(".video-slide");
-    const copy = slides[carousel.index] && slides[carousel.index].querySelector(".smoke-copy");
+    const copy = slides[carousel.index] && slides[carousel.index].querySelector(".drive-copy");
     if (!copy) return;
     void copy.offsetWidth;
-    copy.classList.add("is-smoking");
+    copy.classList.add("is-driving");
   }
 
   async function loadCarousel() {
