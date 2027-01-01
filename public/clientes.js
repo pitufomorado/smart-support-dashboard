@@ -94,17 +94,29 @@
         return;
       }
       if (item.tipo === "reparaciones-mes") {
-        if (carousel.reparacionesMes) {
-          cards.push({
-            tipo: "texto",
-            efecto: "swift",
-            texto: "Más de " + Number(carousel.reparacionesMes).toLocaleString("es-MX") + " reparaciones pasadas por nuestras manos",
-          });
-        }
+        const total = carousel.reparacionesMes || 8888;
+        cards.push({
+          tipo: "texto",
+          efecto: "swift",
+          texto: "Más de " + formatRepairs(total) + " reparaciones pasadas por nuestras manos",
+        });
         return;
       }
       if (item.tipo === "texto" && item.texto) cards.push({ tipo: "texto", texto: item.texto });
     });
+    return prioritizeRepairCard(cards);
+  }
+
+  function formatRepairs(value) {
+    return String(Number(value) || 8888).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function prioritizeRepairCard(cards) {
+    const index = cards.findIndex(function (card) { return card.efecto === "swift"; });
+    if (index > 0) {
+      const card = cards.splice(index, 1)[0];
+      cards.unshift(card);
+    }
     return cards;
   }
 
@@ -176,6 +188,7 @@
     if (card && card.tipo === "video" && safeVideoSrc(card.src)) {
       return Math.max(9000, Number(card.duracionMs) || 0, carousel.intervalMs);
     }
+    if (card && card.efecto === "swift") return Math.max(5200, carousel.intervalMs);
     return carousel.intervalMs;
   }
 
@@ -189,13 +202,14 @@
   }
 
   function stopCarousel() {
-    if (carousel.timer) window.clearInterval(carousel.timer);
+    if (carousel.timer) window.clearTimeout(carousel.timer);
     carousel.timer = null;
   }
 
   function driveMarkup(text) {
     const source = String(text || "");
-    const marker = "8,888";
+    const markerMatch = source.match(/\d{1,3}(?:,\d{3})+|\d{4,}/);
+    const marker = markerMatch ? markerMatch[0] : "8,888";
     const at = source.indexOf(marker);
     const before = at >= 0 ? source.slice(0, at) : source;
     const after = at >= 0 ? source.slice(at + marker.length) : "";
@@ -231,21 +245,35 @@
       '<i class="drive-trail" aria-hidden="true"></i></div>';
   }
 
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   function playWriteEffect() {
     $("video-track").querySelectorAll(".drive-copy").forEach(function (node) {
       node.classList.remove("is-driving");
+      node.classList.remove("is-armed");
+      node.classList.remove("is-revealed");
     });
     const slides = $("video-track").querySelectorAll(".video-slide");
     const copy = slides[carousel.index] && slides[carousel.index].querySelector(".drive-copy");
     if (!copy) return;
+    if (prefersReducedMotion()) {
+      copy.classList.add("is-revealed");
+      return;
+    }
+    copy.classList.add("is-armed");
     void copy.offsetWidth;
     copy.classList.add("is-driving");
+    window.setTimeout(function () {
+      copy.classList.add("is-revealed");
+    }, 2400);
   }
 
   async function loadCarousel() {
     let config = { videos: [], tarjetas: [] };
     try {
-      const res = await fetch("/videos/testimonios.json");
+      const res = await fetch("/videos/testimonios.json", { cache: "no-store" });
       config = await res.json();
       carousel.videos = Array.isArray(config.videos) ? config.videos : [];
       carousel.intervalMs = Number(config.intervaloMs) >= 4000 && Number(config.intervaloMs) <= 5000
@@ -265,25 +293,34 @@
         silencio: true,
       });
       config.tarjetas = [
+        { tipo: "reparaciones-mes" },
         { tipo: "video", id: "policia-plaza" },
         { tipo: "video", id: "limpieza-plaza" },
         { tipo: "video", id: "trabajo-iphones" },
-        { tipo: "reparaciones-mes" },
         { tipo: "texto", texto: "Más de 15 años en Plaza del Parque" },
         { tipo: "texto", texto: "Servicio a domicilio sin costo extra en zonas céntricas" },
       ];
     }
-    try {
-      const highlights = await fetch("/api/public/destacados");
-      const data = await highlights.json();
-      const number = Number(data && (data.reparaciones != null ? data.reparaciones : data.reparacionesMes));
-      carousel.reparacionesMes = Number.isInteger(number) && number > 0 ? number : null;
-    } catch (err) {
-      carousel.reparacionesMes = null;
+    carousel.reparacionesMes = await loadRepairCount();
+    if (!Array.isArray(config.tarjetas) || !config.tarjetas.some(function (item) { return item && item.tipo === "reparaciones-mes"; })) {
+      config.tarjetas = [{ tipo: "reparaciones-mes" }].concat(config.tarjetas || []);
     }
     carousel.cards = buildCards(config);
     renderCarousel();
     startCarousel();
+  }
+
+  async function loadRepairCount() {
+    const sources = ["/api/public/destacados", "/data/destacados.json"];
+    for (let i = 0; i < sources.length; i += 1) {
+      try {
+        const highlights = await fetch(sources[i], { cache: "no-store" });
+        const data = await highlights.json();
+        const number = Number(data && (data.reparaciones != null ? data.reparaciones : data.reparacionesMes));
+        if (Number.isInteger(number) && number > 0) return number;
+      } catch (err) {}
+    }
+    return 8888;
   }
 
   $("sound-btn").addEventListener("click", function () {
@@ -331,6 +368,23 @@
     return models.filter(function (model) { return model !== "Otro modelo"; }).concat(["iPad", "Otro modelo"]);
   }
 
+  function modelImageSrc(brandId, model) {
+    if (brandId === "iPhone") {
+      if (model === "iPad") return "assets/modelos/iphone-ipad.png";
+      if (model === "Otro modelo") return "assets/modelos/iphone-otro-modelo.png";
+      return "assets/modelos/iphone-" + String(model).toLowerCase().replace(/\s+/g, "-") + ".png";
+    }
+    if (brandId === "Samsung" && model === "S23 Ultra") return "assets/modelos/samsung-s23-ultra.png";
+    if (brandId === "Vivo" && model === "V30 Lite") return "assets/modelos/vivo-v30-lite.png";
+    const brandSlug = String(brandId).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    return "assets/modelos/" + brandSlug + "-otro-modelo.png";
+  }
+
+  function modelLabel(brandId, model) {
+    if (brandId === "iPhone" && model !== "iPad" && model !== "Otro modelo") return "iPhone " + model;
+    return model;
+  }
+
   function openModels(brand) {
     const models = brand.id === "iPhone"
       ? appleModels()
@@ -339,7 +393,9 @@
     const quote = brand.id === "Vivo" ? "<p class=\"quote-note\">Precio a cotizar</p>" : "";
     $("flow-body").innerHTML = "<h2>" + escapeHtml(title) + "</h2>" + quote + "<div class=\"model-grid\">" +
       models.map(function (model) {
-        return "<button type=\"button\" class=\"model-btn\" data-model=\"" + escapeHtml(model) + "\">" + escapeHtml(model) + "</button>";
+        return "<button type=\"button\" class=\"model-btn\" data-model=\"" + escapeHtml(model) + "\">" +
+          "<img src=\"" + escapeHtml(modelImageSrc(brand.id, model)) + "\" alt=\"\" />" +
+          "<span>" + escapeHtml(modelLabel(brand.id, model)) + "</span></button>";
       }).join("") + "</div><div id=\"model-detail\"></div>";
     $("flow-body").querySelectorAll(".model-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -408,5 +464,21 @@
   fetch("/data/precios.json").then(function (res) { return res.json(); }).then(function (data) {
     ride.catalog = data;
   }).catch(function () {});
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
+  if ("serviceWorker" in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.addEventListener("message", function (event) {
+      if (!event.data || event.data.type !== "SW_UPDATED" || !hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(function (registration) {
+      registration.update().catch(function () {});
+    }).catch(function () {});
+  }
 })();

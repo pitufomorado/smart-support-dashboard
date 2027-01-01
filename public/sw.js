@@ -1,4 +1,5 @@
-const CACHE = "reparaciones-qro-v17";
+const VERSION = "19";
+const CACHE = "reparaciones-qro-v" + VERSION;
 const ASSETS = [
   "/clientes",
   "/clientes.html",
@@ -11,29 +12,59 @@ const ASSETS = [
   "/assets/logo_jefe.png",
   "/assets/swift.png",
   "/assets/swift-right.png",
+  "/assets/fonts/NotoSansDisplay-Bold.ttf",
   "/assets/icon-192.png",
   "/assets/icon-512.png",
   "/favicon.ico"
 ];
 
+function isAppShell(url) {
+  return url.pathname === "/c" ||
+    url.pathname === "/c/" ||
+    url.pathname === "/clientes" ||
+    url.pathname === "/clientes/" ||
+    url.pathname === "/clientes.html" ||
+    url.pathname === "/clientes.js" ||
+    url.pathname === "/clientes.css" ||
+    url.pathname === "/sw.js" ||
+    url.pathname === "/manifest.webmanifest" ||
+    url.pathname === "/videos/testimonios.json" ||
+    url.pathname === "/data/destacados.json";
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
+      .then((clients) => {
+        clients.forEach((client) => client.postMessage({ type: "SW_UPDATED", version: VERSION }));
+      })
   );
 });
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.pathname.startsWith("/api/")) return;
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  const navigate = event.request.mode === "navigate" || isAppShell(url);
   event.respondWith(
-    fetch(event.request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+    fetch(event.request, { cache: "no-store" }).then((response) => {
+      if (response && response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+      }
       return response;
-    }).catch(() => caches.match(event.request).then((cached) => cached || caches.match("/clientes.html")))
+    }).catch(() => caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      if (navigate) return caches.match("/clientes.html");
+      return Response.error();
+    }))
   );
 });

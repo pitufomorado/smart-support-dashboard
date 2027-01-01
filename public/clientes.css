@@ -9,6 +9,14 @@
   --phone: 430px;
 }
 
+@font-face {
+  font-family: "Noto Sans Display";
+  src: url("assets/fonts/NotoSansDisplay-Bold.ttf") format("truetype");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
@@ -34,6 +42,8 @@ img, svg { max-width: 100%; display: block; }
 .phone {
   position: relative;
   width: min(100vw, var(--phone));
+  height: 100vh;
+  height: 100svh;
   height: 100dvh;
   overflow: hidden;
   background: #071014;
@@ -72,23 +82,49 @@ img, svg { max-width: 100%; display: block; }
   display: grid;
   grid-template-rows: auto minmax(0, 1.05fr) minmax(176px, 0.92fr);
   gap: 8px;
+  overflow: hidden;
+}
+.screen[data-screen="flow"] {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .home-brand {
   display: grid;
   grid-template-columns: 54px 1fr 98px;
   align-items: center;
-  gap: 6px;
-  min-height: 58px;
+  gap: 4px;
+  min-height: 62px;
   padding-top: 2px;
 }
 .home-brand h1 {
   margin: 0;
-  font-size: 0.78rem;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   text-align: center;
+  font-family: "Noto Sans Display", "Arial Black", "Avenir Next", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--neon);
+  line-height: 1;
+  text-shadow:
+    0 0 8px rgba(92, 255, 214, 0.55),
+    0 0 18px rgba(92, 255, 214, 0.28);
+}
+.brand-title-main {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.055em;
   white-space: nowrap;
+}
+.brand-title-sub {
+  display: block;
+  font-size: 0.92rem;
+  letter-spacing: 0.36em;
+  padding-left: 0.36em;
 }
 .mascot-btn {
   width: 58px;
@@ -190,16 +226,37 @@ img, svg { max-width: 100%; display: block; }
   border-color: var(--neon);
   box-shadow: 0 0 18px rgba(92, 255, 214, 0.55);
 }
-.model-grid { display: grid; gap: 8px; margin-top: 12px; }
+.model-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
 .model-btn {
-  min-height: 52px;
-  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 118px;
+  border-radius: 14px;
   border: 1px solid var(--line);
   background: rgba(255,255,255,0.03);
   color: var(--text);
   font: inherit;
-  text-align: left;
-  padding: 0 14px;
+  text-align: center;
+  padding: 8px 4px 8px;
+  cursor: pointer;
+}
+.model-btn img {
+  width: 100%;
+  height: 78px;
+  object-fit: contain;
+}
+.model-btn span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 @keyframes mascot-float {
@@ -408,7 +465,7 @@ img, svg { max-width: 100%; display: block; }
   white-space: nowrap;
 }
 .drive-letter, .drive-count {
-  opacity: 0;
+  opacity: 1;
   color: var(--text);
 }
 .drive-letter {
@@ -420,10 +477,22 @@ img, svg { max-width: 100%; display: block; }
   margin: 0 0.2em;
   color: var(--neon);
 }
-.drive-copy.is-driving .drive-letter,
-.drive-copy.is-driving .drive-count {
-  animation: letter-pass 0.28s ease forwards;
-  animation-delay: var(--d);
+@media (prefers-reduced-motion: no-preference) {
+  .drive-copy.is-armed:not(.is-revealed) .drive-letter,
+  .drive-copy.is-armed:not(.is-revealed) .drive-count {
+    opacity: 0;
+  }
+  .drive-copy.is-driving:not(.is-revealed) .drive-letter,
+  .drive-copy.is-driving:not(.is-revealed) .drive-count {
+    -webkit-animation: letter-pass 0.28s ease forwards;
+    animation: letter-pass 0.28s ease forwards;
+    -webkit-animation-delay: var(--d);
+    animation-delay: var(--d);
+  }
+}
+.drive-copy.is-revealed .drive-letter,
+.drive-copy.is-revealed .drive-count {
+  opacity: 1;
 }
 .drive-swift {
   position: absolute;
@@ -451,8 +520,14 @@ img, svg { max-width: 100%; display: block; }
   box-shadow: 0 0 8px #5cffd6;
   pointer-events: none;
 }
-.drive-copy.is-driving .drive-swift { animation: swift-cross 1.5s linear forwards; }
-.drive-copy.is-driving .drive-trail { animation: trail-cross 1.5s linear forwards; }
+.drive-copy.is-driving .drive-swift {
+  -webkit-animation: swift-cross 1.5s linear forwards;
+  animation: swift-cross 1.5s linear forwards;
+}
+.drive-copy.is-driving .drive-trail {
+  -webkit-animation: trail-cross 1.5s linear forwards;
+  animation: trail-cross 1.5s linear forwards;
+}
 .spark {
   position: absolute;
   width: 4px;
@@ -467,8 +542,16 @@ img, svg { max-width: 100%; display: block; }
 .spark-b { right: 10%; top: -4px; }
 .spark-c { left: 42%; bottom: -8px; }
 .spark-d { right: 28%; bottom: -6px; }
-.drive-copy.is-driving .spark { animation: weld-spark 0.48s ease 1.52s forwards; }
-.drive-copy.is-driving .drive-count { animation: letter-pass 0.28s ease forwards, count-glow 0.5s ease 1.52s forwards; animation-delay: var(--d), 1.52s; }
+.drive-copy.is-driving .spark {
+  -webkit-animation: weld-spark 0.48s ease 1.52s forwards;
+  animation: weld-spark 0.48s ease 1.52s forwards;
+}
+.drive-copy.is-driving .drive-count {
+  -webkit-animation: letter-pass 0.28s ease forwards, count-glow 0.5s ease 1.52s forwards;
+  animation: letter-pass 0.28s ease forwards, count-glow 0.5s ease 1.52s forwards;
+  -webkit-animation-delay: var(--d), 1.52s;
+  animation-delay: var(--d), 1.52s;
+}
 .video-frame.is-turning { box-shadow: 0 0 18px rgba(92, 255, 214, 0.35); }
 
 @keyframes letter-pass {
@@ -545,7 +628,8 @@ img, svg { max-width: 100%; display: block; }
 }
 
 @media (max-height: 700px) {
-  .home-brand h1 { font-size: 0.72rem; }
+  .brand-title-main { font-size: 0.68rem; letter-spacing: 0.04em; }
+  .brand-title-sub { font-size: 0.8rem; }
   .screen-home { grid-template-rows: auto minmax(0, 1.1fr) minmax(148px, 0.88fr); }
   .brand-btn svg { width: 28px; height: 28px; }
   .brand-btn svg.logo-samsung { width: min(108px, 86%); height: 20px; }
@@ -555,7 +639,11 @@ img, svg { max-width: 100%; display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-frame::before, .video-pending, .video-track, .drive-letter, .drive-count, .drive-swift, .drive-trail, .spark, .mascot-stage, .swift, .phone-glow, .headlight { animation: none; transition: none; }
-  .drive-letter, .drive-count { opacity: 1; }
+  .video-frame::before, .video-pending, .video-track, .drive-letter, .drive-count, .drive-swift, .drive-trail, .spark, .mascot-stage, .swift, .phone-glow, .headlight {
+    -webkit-animation: none;
+    animation: none;
+    transition: none;
+  }
+  .drive-letter, .drive-count { opacity: 1 !important; }
   .drive-swift, .drive-trail, .spark { opacity: 0; }
 }
