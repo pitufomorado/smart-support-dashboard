@@ -1,396 +1,51 @@
 (function () {
   "use strict";
 
-  const state = {
-    catalog: null,
-    brand: "",
-    model: "",
-    repair: "",
-    option: "",
-    price: null,
-    lat: null,
-    lng: null,
-    map: null,
-    marker: null,
+  const BRANDS = [
+    { id: "iPhone", label: "Apple", icon: "apple" },
+    { id: "Samsung", label: "Samsung", icon: "samsung" },
+    { id: "Motorola", label: "Motorola", icon: "motorola" },
+    { id: "LG", label: "LG", icon: "lg" },
+    { id: "Huawei", label: "Huawei", icon: "huawei" },
+    { id: "Xiaomi", label: "Xiaomi", icon: "xiaomi" },
+    { id: "Otra", label: "Otra", icon: "otra" },
+  ];
+
+  const ICONS = {
+    apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
+    samsung: '<svg class="logo-samsung" viewBox="0 10.05 24 3.9" aria-hidden="true"><path d="M19.8166 10.2808l.0459 2.6934h-.023l-.7793-2.6934h-1.2837v3.3925h.8481l-.0458-2.785h.023l.8366 2.785h1.2264v-3.3925zm-16.149 0l-.6418 3.427h.9284l.4699-3.1175h.0229l.4585 3.1174h.9169l-.6304-3.4269zm5.1805 0l-.424 2.6132h-.023l-.424-2.6132H6.5788l-.0688 3.427h.8596l.023-3.0832h.0114l.573 3.0831h.8711l.5731-3.083h.023l.0228 3.083h.8596l-.0802-3.4269zm-7.2664 2.4527c.0343.0802.0229.1949.0114.2522-.0229.1146-.1031.2292-.3324.2292-.2177 0-.3438-.126-.3438-.3095v-.3323H0v.2636c0 .7679.6074.9971 1.2493.9971.6189 0 1.1346-.2178 1.2149-.7794.0458-.298.0114-.4928 0-.5616-.1605-.722-1.467-.9283-1.5588-1.3295-.0114-.0688-.0114-.1375 0-.1834.023-.1146.1032-.2292.3095-.2292.2063 0 .321.126.321.3095v.2063h.8595v-.2407c0-.745-.6762-.8596-1.1576-.8596-.6074 0-1.1117.2063-1.2034.7564-.023.149-.0344.2866.0114.4585.1376.7106 1.364.9169 1.5358 1.3524m11.152 0c.0343.0803.0228.1834.0114.2522-.023.1146-.1032.2292-.3324.2292-.2178 0-.3438-.126-.3438-.3095v-.3323h-.917v.2636c0 .7564.596.9857 1.2379.9857.6189 0 1.1232-.2063 1.2034-.7794.0459-.298.0115-.4814 0-.5616-.1375-.7106-1.4327-.9284-1.5243-1.318-.0115-.0688-.0115-.1376 0-.1835.0229-.1146.1031-.2292.3094-.2292.1948 0 .321.126.321.3095v.2063h.848v-.2407c0-.745-.6647-.8596-1.146-.8596-.6075 0-1.1004.1948-1.192.7564-.023.149-.023.2866.0114.4585.1376.7106 1.341.9054 1.513 1.3524m2.8882.4585c.2407 0 .3094-.1605.3323-.2522.0115-.0343.0115-.0917.0115-.126v-2.533h.871v2.4642c0 .0688 0 .1948-.0114.2292-.0573.6419-.5616.8482-1.192.8482-.6303 0-1.1346-.2063-1.192-.8482 0-.0344-.0114-.1604-.0114-.2292v-2.4642h.871v2.533c0 .0458 0 .0916.0115.126 0 .0917.0688.2522.3095.2522m7.1518-.0344c.2522 0 .3324-.1605.3553-.2522.0115-.0343.0115-.0917.0115-.126v-.4929h-.3553v-.5043H24v.917c0 .0687 0 .1145-.0115.2292-.0573.6303-.596.8481-1.2034.8481-.6075 0-1.1461-.2178-1.2034-.8481-.0115-.1147-.0115-.1605-.0115-.2293v-1.444c0-.0574.0115-.172.0115-.2293.0802-.6419.596-.8482 1.2034-.8482s1.1347.2063 1.2034.8482c.0115.1031.0115.2292.0115.2292v.1146h-.8596v-.1948s0-.0803-.0115-.1261c-.0114-.0802-.0802-.2521-.3438-.2521-.2521 0-.321.1604-.3438.2521-.0115.0458-.0115.1032-.0115.1605v1.5702c0 .0458 0 .0916.0115.126 0 .0917.0917.2522.3323.2522"/></svg>',
+    motorola: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12C24.002 5.375 18.632.002 12.007 0H12zm7.327 18.065s-.581-2.627-1.528-4.197c-.514-.857-1.308-1.553-2.368-1.532-.745 0-1.399.423-2.2 1.553-.469.77-.882 1.573-1.235 2.403 0 0-.29-.675-.63-1.343a8.038 8.038 0 0 0-.605-1.049c-.804-1.13-1.455-1.539-2.2-1.553-1.049-.021-1.854.675-2.364 1.528-.948 1.574-1.528 4.197-1.528 4.197h-.864l4.606-15.12 3.56 11.804.024.021.024-.021 3.56-11.804 4.61 15.113h-.862z"/></svg>',
+    lg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.522 14.078h3.27v1.33h-4.847v-6.83h1.577v5.5zm6.74-1.274h1.284v1.195c-.236.09-.698.18-1.137.18-1.42 0-1.893-.721-1.893-2.186 0-1.398.45-2.221 1.869-2.221.791 0 1.24.248 1.612.722l.982-.903c-.6-.855-1.646-1.114-2.629-1.114-2.208 0-3.368 1.205-3.368 3.504 0 2.288 1.047 3.528 3.358 3.528 1.06 0 2.096-.27 2.66-.665V11.53h-2.739v1.274zM5.291 6.709a5.29 5.29 0 1 1 0 10.582 5.291 5.291 0 1 1 0-10.582m3.16 8.457a4.445 4.445 0 0 0 1.31-3.161v-.242l-.22.001H6.596v.494h2.662l-.001.015a3.985 3.985 0 0 1-3.965 3.708 3.95 3.95 0 0 1-2.811-1.165 3.952 3.952 0 0 1-1.164-2.811c0-1.061.414-2.059 1.164-2.81a3.951 3.951 0 0 1 2.81-1.164l.252.003v-.495l-.251-.003a4.475 4.475 0 0 0-4.47 4.469c0 1.194.465 2.316 1.309 3.161a4.444 4.444 0 0 0 3.16 1.31 4.444 4.444 0 0 0 3.162-1.31m-2.91-1.297V9.644H5.04v4.72h1.556v-.495H5.543zm-1.265-3.552a.676.676 0 1 0-.675.674.676.676 0 0 0 .675-.674"/></svg>',
+    huawei: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.67 6.14S1.82 7.91 1.72 9.78v.35c.08 1.51 1.22 2.4 1.22 2.4 1.83 1.79 6.26 4.04 7.3 4.55 0 0 .06.03.1-.01l.02-.04v-.04C7.52 10.8 3.67 6.14 3.67 6.14zM9.65 18.6c-.02-.08-.1-.08-.1-.08l-7.38.26c.8 1.43 2.15 2.53 3.56 2.2.96-.25 3.16-1.78 3.88-2.3.06-.05.04-.09.04-.09zm.08-.78C6.49 15.63.21 12.28.21 12.28c-.15.46-.2.9-.21 1.3v.07c0 1.07.4 1.82.4 1.82.8 1.69 2.34 2.2 2.34 2.2.7.3 1.4.31 1.4.31.12.02 4.4 0 5.54 0 .05 0 .08-.05.08-.05v-.06c0-.03-.03-.05-.03-.05zM9.06 3.19a3.42 3.42 0 00-2.57 3.15v.41c.03.6.16 1.05.16 1.05.66 2.9 3.86 7.65 4.55 8.65.05.05.1.03.1.03a.1.1 0 00.06-.1c1.06-10.6-1.11-13.42-1.11-13.42-.32.02-1.19.23-1.19.23zm8.299 2.27s-.49-1.8-2.44-2.28c0 0-.57-.14-1.17-.22 0 0-2.18 2.81-1.12 13.43.01.07.06.08.06.08.07.03.1-.03.1-.03.72-1.03 3.9-5.76 4.55-8.64 0 0 .36-1.4.02-2.34zm-2.92 13.07s-.07 0-.09.05c0 0-.01.07.03.1.7.51 2.85 2 3.88 2.3 0 0 .16.05.43.06h.14c.69-.02 1.9-.37 3-2.26l-7.4-.25zm7.83-8.41c.14-2.06-1.94-3.97-1.94-3.98 0 0-3.85 4.66-6.67 10.8 0 0-.03.08.02.13l.04.01h.06c1.06-.53 5.46-2.77 7.28-4.54 0 0 1.15-.93 1.21-2.42zm1.52 2.14s-6.28 3.37-9.52 5.55c0 0-.05.04-.03.11 0 0 .03.06.07.06 1.16 0 5.56 0 5.67-.02 0 0 .57-.02 1.27-.29 0 0 1.56-.5 2.37-2.27 0 0 .73-1.45.17-3.14z"/></svg>',
+    xiaomi: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.016 0 4.756.255 2.493 2.516.23 4.776 0 8.033 0 12.012c0 3.98.23 7.235 2.494 9.497C4.757 23.77 8.017 24 12 24c3.983 0 7.243-.23 9.506-2.491C23.77 19.247 24 15.99 24 12.012c0-3.984-.233-7.243-2.502-9.504C19.234.252 15.978 0 12 0zM4.906 7.405h5.624c1.47 0 3.007.068 3.764.827.746.746.827 2.233.83 3.676v4.54a.15.15 0 0 1-.152.147h-1.947a.15.15 0 0 1-.152-.148V11.83c-.002-.806-.048-1.634-.464-2.051-.358-.36-1.026-.441-1.72-.458H7.158a.15.15 0 0 0-.151.147v6.98a.15.15 0 0 1-.152.148H4.906a.15.15 0 0 1-.15-.148V7.554a.15.15 0 0 1 .15-.149zm12.131 0h1.949a.15.15 0 0 1 .15.15v8.892a.15.15 0 0 1-.15.148h-1.949a.15.15 0 0 1-.151-.148V7.554a.15.15 0 0 1 .151-.149zM8.92 10.948h2.046c.083 0 .15.066.15.147v5.352a.15.15 0 0 1-.15.148H8.92a.15.15 0 0 1-.152-.148v-5.352a.15.15 0 0 1 .152-.147Z"/></svg>',
+    otra: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm1.2 4.2v1.8h7.6V8.2H8.2zm0 3.4v1.8h7.6v-1.8H8.2zm0 3.4v1.8h4.8V15H8.2z"/></svg>',
   };
 
   function $(id) { return document.getElementById(id); }
 
-  function escapeHtml(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function money(value) {
-    return "$" + Number(value).toLocaleString("es-MX");
-  }
-
-  const STEP_ORDER = ["brand", "model", "repair", "option"];
-  const STEP_NAMES = { brand: "Marca", model: "Modelo", repair: "Reparación", option: "Opción" };
-
-  function setStep(step) {
-    const index = Math.max(0, STEP_ORDER.indexOf(step));
-    state.step = STEP_ORDER[index];
-    $("quote-track").style.transform = "translateX(-" + (index * 25) + "%)";
-    $("progress-bar").style.width = ((index + 1) * 25) + "%";
-    $("step-label").textContent = "Paso " + (index + 1) + " de 4 · " + STEP_NAMES[state.step];
-  }
-
-  function canOpenStep(step) {
-    if (step === "brand") return true;
-    if (step === "model") return !!state.brand;
-    if (step === "repair") return !!state.brand && !!state.model;
-    if (step === "option") return !!state.brand && !!state.model && !!state.repair;
-    return false;
-  }
-
-  function choiceButton(label, detail, onClick) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "choice";
-    btn.innerHTML = escapeHtml(label) + (detail ? "<small>" + escapeHtml(detail) + "</small>" : "");
-    btn.addEventListener("click", onClick);
-    return btn;
+  function showScreen(name) {
+    $("screen-home").hidden = name !== "home";
+    $("screen-home").classList.toggle("is-on", name === "home");
+    $("screen-flow").hidden = name === "home";
   }
 
   function renderBrands() {
     const grid = $("brand-grid");
     grid.innerHTML = "";
-    state.catalog.marcas.forEach(function (brand) {
-      grid.appendChild(choiceButton(brand, "", function () {
-        state.brand = brand;
-        state.model = "";
-        renderModels();
-        setStep("model");
-      }));
-    });
-  }
-
-  function renderModels() {
-    const grid = $("model-grid");
-    const other = $("model-other");
-    grid.innerHTML = "";
-    const models = (state.catalog.modelos && state.catalog.modelos[state.brand]) || ["Otro modelo"];
-    models.forEach(function (model) {
-      grid.appendChild(choiceButton(model, "", function () {
-        if (model === "Otro modelo") {
-          other.hidden = false;
-          other.focus();
-          state.model = other.value.trim();
-          return;
-        }
-        other.hidden = true;
-        state.model = model;
-        renderRepairs();
-        setStep("repair");
-      }));
-    });
-    other.onchange = function () {
-      state.model = other.value.trim();
-      if (!state.model) return;
-      renderRepairs();
-      setStep("repair");
-    };
-  }
-
-  function renderRepairs() {
-    const grid = $("repair-grid");
-    grid.innerHTML = "";
-    state.catalog.reparaciones.forEach(function (repair) {
-      grid.appendChild(choiceButton(repair.label, "", function () {
-        state.repair = repair.id;
-        renderOptions();
-        setStep("option");
-      }));
-    });
-  }
-
-  function optionsForSelection() {
-    const byBrand = state.catalog.precios[state.brand] || {};
-    const byModel = byBrand[state.model] || {};
-    return byModel[state.repair] || [];
-  }
-
-  function renderOptions() {
-    const grid = $("option-grid");
-    grid.innerHTML = "";
-    const options = optionsForSelection().filter(function (item) { return item.disponible !== false; });
-    $("battery-note").hidden = state.repair !== "bateria";
-    if (!options.length) {
-      state.option = "Precio a cotizar";
-      state.price = null;
-      grid.appendChild(choiceButton("Precio a cotizar", "Agenda o pide cotización", function () {}));
-    } else {
-      options.forEach(function (item) {
-        const priced = item.precio == null ? "Precio a cotizar" : money(item.precio);
-        grid.appendChild(choiceButton(item.label, priced, function () {
-          state.option = item.label;
-          state.price = item.precio == null ? null : item.precio;
-          updateSummary();
-          document.querySelectorAll("#option-grid .choice").forEach(function (el) { el.classList.remove("is-on"); });
-        }));
+    BRANDS.forEach(function (brand, index) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "brand-btn" + (index === BRANDS.length - 1 ? " span-2" : "");
+      btn.innerHTML = ICONS[brand.icon] + "<span>" + brand.label + "</span>";
+      btn.addEventListener("click", function () {
+        $("flow-body").textContent = brand.label;
+        showScreen("flow");
       });
-    }
-    updateSummary();
-  }
-
-  function repairLabel() {
-    const found = (state.catalog.reparaciones || []).find(function (item) { return item.id === state.repair; });
-    return found ? found.label : state.repair;
-  }
-
-  function updateSummary() {
-    const priceText = state.price == null ? "Precio a cotizar" : money(state.price) + " MXN";
-    $("quote-summary").innerHTML =
-      "<b>" + escapeHtml(state.brand + " " + state.model) + "</b><br>" +
-      escapeHtml(repairLabel()) + " · " + escapeHtml(state.option || "Elige una opción") + "<br>" +
-      escapeHtml(priceText);
-    updateWhatsApp();
-  }
-
-  function bookingSummary() {
-    const range = document.querySelector('input[name="range"]:checked');
-    return [
-      "Hola, quiero agendar una reparación.",
-      "Nombre: " + ($("book-name").value.trim() || "—"),
-      "WhatsApp: " + ($("book-phone").value.trim() || "—"),
-      "Equipo: " + (state.brand || "—") + " " + (state.model || ""),
-      "Reparación: " + (repairLabel() || "—"),
-      "Opción: " + (state.option || "Precio a cotizar"),
-      "Precio: " + (state.price == null ? "Precio a cotizar" : money(state.price) + " MXN"),
-      "Día: " + ($("book-day").value || "—"),
-      "Rango: " + (range ? range.parentNode.textContent.trim() : "—"),
-      "Ubicación: " + (state.lat != null ? "https://www.google.com/maps?q=" + state.lat + "," + state.lng : "—"),
-      $("book-address").value.trim() ? "Dirección: " + $("book-address").value.trim() : "",
-    ].filter(Boolean).join("\n");
-  }
-
-  function updateWhatsApp() {
-    const phone = String(state.catalog && state.catalog.whatsappTaller || "").replace(/\D/g, "");
-    const text = encodeURIComponent(bookingSummary());
-    $("wa-backup").href = phone ? "https://wa.me/" + phone + "?text=" + text : "https://wa.me/?text=" + text;
-  }
-
-  function setPin(lat, lng) {
-    state.lat = lat;
-    state.lng = lng;
-    const link = $("maps-link");
-    link.hidden = false;
-    link.href = "https://www.google.com/maps?q=" + lat + "," + lng;
-    $("location-status").textContent = "Ubicación lista. Puedes mover el pin en el mapa.";
-    if (!state.map || !window.L) return;
-    if (!state.marker) {
-      state.marker = window.L.marker([lat, lng], { draggable: true }).addTo(state.map);
-      state.marker.on("dragend", function () {
-        const pos = state.marker.getLatLng();
-        setPin(pos.lat, pos.lng);
-      });
-    } else {
-      state.marker.setLatLng([lat, lng]);
-    }
-    state.map.setView([lat, lng], 16);
-    updateWhatsApp();
-  }
-
-  function loadLeaflet() {
-    if (window.L) return Promise.resolve();
-    return new Promise(function (resolve, reject) {
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      document.head.appendChild(css);
-      const script = document.createElement("script");
-      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      script.onload = resolve;
-      script.onerror = reject;
-      document.body.appendChild(script);
+      grid.appendChild(btn);
     });
   }
 
-  function initMap() {
-    if (!window.L) {
-      $("location-status").textContent = "El mapa no cargó. Usa tu ubicación y se generará el link de Google Maps.";
-      return;
-    }
-    if (state.map) {
-      state.map.invalidateSize();
-      return;
-    }
-    state.map = window.L.map("map").setView([20.5888, -100.3899], 13);
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-    }).addTo(state.map);
-    state.map.on("click", function (event) {
-      setPin(event.latlng.lat, event.latlng.lng);
-    });
-  }
-
-  function showError(text) {
-    const el = $("booking-error");
-    el.hidden = !text;
-    el.textContent = text || "";
-  }
-
-  async function loadReviews() {
-    const box = $("review-list");
-    try {
-      const res = await fetch("/api/public/resenas");
-      const data = await res.json();
-      const reviews = data.reviews || [];
-      if (!reviews.length) {
-        box.innerHTML = '<p class="hint">Todavía no hay reseñas publicadas.</p>';
-        return;
-      }
-      box.innerHTML = reviews.map(function (item) {
-        return '<article class="review"><b>' + escapeHtml(item.name) + "</b> · " + escapeHtml(String(item.stars)) + " estrellas<p>" + escapeHtml(item.comment) + "</p></article>";
-      }).join("");
-    } catch (err) {
-      box.innerHTML = '<p class="hint">Todavía no hay reseñas publicadas.</p>';
-    }
-  }
-
-  function setupInstallHint() {
-    const hint = $("install-hint");
-    if (!hint) return;
-    let deferred = null;
-    window.addEventListener("beforeinstallprompt", function (event) {
-      event.preventDefault();
-      deferred = event;
-      hint.hidden = false;
-    });
-    hint.addEventListener("click", async function () {
-      if (deferred) {
-        deferred.prompt();
-        deferred = null;
-        hint.hidden = true;
-        return;
-      }
-      hint.hidden = false;
-    });
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-    if (!standalone) hint.hidden = false;
-  }
-
-  async function boot() {
-    const today = new Date();
-    $("book-day").min = today.toISOString().slice(0, 10);
-    const res = await fetch("/data/precios.json");
-    state.catalog = await res.json();
-    renderBrands();
-    setStep("brand");
-    loadReviews();
-    setupInstallHint();
-    const agenda = $("agenda");
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(function (entries) {
-        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
-        observer.disconnect();
-        loadLeaflet().then(initMap).catch(function () { initMap(); });
-      }, { rootMargin: "180px" });
-      observer.observe(agenda);
-    } else {
-      loadLeaflet().then(initMap).catch(function () { initMap(); });
-    }
-    const viewport = $("quote-viewport");
-    let startX = 0;
-    viewport.addEventListener("touchstart", function (event) {
-      startX = event.changedTouches[0].clientX;
-    }, { passive: true });
-    viewport.addEventListener("touchend", function (event) {
-      const delta = event.changedTouches[0].clientX - startX;
-      const index = STEP_ORDER.indexOf(state.step || "brand");
-      if (delta < -48 && index < 3 && canOpenStep(STEP_ORDER[index + 1])) setStep(STEP_ORDER[index + 1]);
-      if (delta > 48 && index > 0) setStep(STEP_ORDER[index - 1]);
-    }, { passive: true });
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
-
-    $("model-help-btn").addEventListener("click", function () {
-      $("model-help").hidden = !$("model-help").hidden;
-    });
-    document.querySelectorAll("[data-back]").forEach(function (btn) {
-      btn.addEventListener("click", function () { setStep(btn.getAttribute("data-back")); });
-    });
-    $("use-location").addEventListener("click", function () {
-      if (!navigator.geolocation) {
-        $("location-status").textContent = "Este navegador no comparte ubicación. Marca el punto en el mapa.";
-        return;
-      }
-      $("location-status").textContent = "Buscando tu ubicación…";
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        setPin(pos.coords.latitude, pos.coords.longitude);
-      }, function () {
-        $("location-status").textContent = "No se pudo leer la ubicación. Marca el punto en el mapa.";
-      }, { enableHighAccuracy: true, timeout: 12000 });
-    });
-    ["book-name", "book-phone", "book-day", "book-address"].forEach(function (id) {
-      $(id).addEventListener("input", updateWhatsApp);
-    });
-    document.querySelectorAll('input[name="range"]').forEach(function (input) {
-      input.addEventListener("change", updateWhatsApp);
-    });
-    $("booking-form").addEventListener("submit", async function (event) {
-      event.preventDefault();
-      showError("");
-      if (!state.brand || !state.model || !state.repair) {
-        showError("Primero cotiza marca, modelo y reparación.");
-        return;
-      }
-      if (state.lat == null || state.lng == null) {
-        showError("Marca tu ubicación en el mapa o usa tu ubicación.");
-        return;
-      }
-      const range = document.querySelector('input[name="range"]:checked');
-      const payload = {
-        name: $("book-name").value.trim(),
-        phone: $("book-phone").value.trim(),
-        brand: state.brand,
-        model: state.model,
-        repair: repairLabel(),
-        option: state.option || "Precio a cotizar",
-        price: state.price,
-        day: $("book-day").value,
-        range: range ? range.value : "",
-        address: $("book-address").value.trim(),
-        lat: state.lat,
-        lng: state.lng,
-      };
-      try {
-        const res = await fetch("/api/public/citas", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showError(data.error || "No se pudo guardar la cita.");
-          return;
-        }
-        $("booking-form").hidden = true;
-        $("booking-confirm").hidden = false;
-      } catch (err) {
-        showError("No se pudo guardar la cita. Intenta de nuevo.");
-      }
-    });
-    $("review-form").addEventListener("submit", async function (event) {
-      event.preventDefault();
-      const res = await fetch("/api/public/resenas", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          name: $("review-name").value.trim(),
-          stars: Number($("review-stars").value),
-          comment: $("review-comment").value.trim(),
-        }),
-      });
-      if (res.ok) {
-        $("review-form").reset();
-        $("review-ok").hidden = false;
-      }
-    });
-  }
-
-  boot();
+  $("flow-back").addEventListener("click", function () { showScreen("home"); });
+  renderBrands();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 })();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#071014" />
-  <title>Cotiza y agenda · Smartphone Support Qro</title>
+  <meta name="theme-color" content="#05090d" />
+  <title>Reparaciones a domicilio Qro</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -14,181 +14,23 @@
   <link rel="stylesheet" href="clientes.css" />
 </head>
 <body>
-  <div class="glow glow-a" aria-hidden="true"></div>
-  <div class="glow glow-b" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="phone-bg" aria-hidden="true"></div>
 
-  <header class="top">
-    <a class="brand" href="#inicio">
-      <img src="assets/logo_jefe.png" alt="" width="42" height="42" />
-      <span>
-        <strong>Smartphone Support</strong>
-        <small>Reparaciones a domicilio Qro</small>
-      </span>
-    </a>
-    <a class="btn btn-neon" href="#cotizar">Cotiza y agenda</a>
-  </header>
-  <button type="button" class="install-hint" id="install-hint" hidden>Agrégala a tu pantalla de inicio</button>
+      <section class="screen screen-home is-on" id="screen-home" data-screen="home">
+        <header class="home-brand">
+          <img src="assets/logo_jefe.png" alt="" width="92" height="92" />
+          <h1>Reparaciones a domicilio Qro</h1>
+        </header>
+        <div class="brand-grid" id="brand-grid"></div>
+      </section>
 
-  <main>
-    <section class="hero" id="inicio">
-      <p class="eyebrow">Plaza del Parque · Querétaro · 15+ años</p>
-      <h1>Tu celular, reparado a domicilio.</h1>
-      <p class="lead">Servicio a domicilio sin costo extra en zonas céntricas. Citas de 9 am a 6 pm.</p>
-      <div class="hero-actions">
-        <a class="btn btn-neon" href="#cotizar">Cotiza y agenda</a>
-        <a class="btn btn-ghost" href="#agenda">Agenda tu cita</a>
-      </div>
-      <figure class="media-slot">
-        <div class="placeholder">Foto pendiente</div>
-        <figcaption>Espacio para la foto o el video del dueño reparando celulares en su carro.</figcaption>
-      </figure>
-    </section>
-
-    <section class="panel" id="cotizar">
-      <p class="eyebrow">Cotizador</p>
-      <h2>Arma tu reparación paso a paso</h2>
-      <p class="step-label" id="step-label">Paso 1 de 4 · Marca</p>
-      <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
-      <div class="quote-viewport" id="quote-viewport">
-      <div class="quote-track" id="quote-track">
-      <div class="step-block" data-step="brand">
-        <div class="choice-grid" id="brand-grid"></div>
-      </div>
-
-      <div class="step-block" data-step="model">
-        <button type="button" class="text-link" id="model-help-btn">¿No sabes tu modelo?</button>
-        <div class="help-card" id="model-help" hidden>
-          <p><b>iPhone:</b> Ajustes &gt; General &gt; Información.</p>
-          <p><b>Android:</b> Ajustes &gt; Acerca del teléfono.</p>
-          <p><b>iPad:</b> el número de modelo empieza con A y está en la parte de atrás, abajo.</p>
-        </div>
-        <label class="field">Modelo
-          <input id="model-other" type="text" maxlength="60" placeholder="Escribe el modelo" hidden />
-        </label>
-        <div class="choice-grid" id="model-grid"></div>
-        <button type="button" class="btn btn-ghost" data-back="brand">Atrás</button>
-      </div>
-
-      <div class="step-block" data-step="repair">
-        <div class="choice-grid" id="repair-grid"></div>
-        <button type="button" class="btn btn-ghost" data-back="model">Atrás</button>
-      </div>
-
-      <div class="step-block" data-step="option">
-        <div class="choice-grid" id="option-grid"></div>
-        <p class="hint" id="battery-note" hidden>La instalación de batería toma aproximadamente 35 minutos.</p>
-        <div class="quote-summary" id="quote-summary"></div>
-        <button type="button" class="btn btn-ghost" data-back="repair">Atrás</button>
-      </div>
-      </div>
-      </div>
-    </section>
-
-    <section class="panel" id="agenda">
-      <p class="eyebrow">Agenda tu cita</p>
-      <h2>Elige día, rango y ubicación</h2>
-      <p class="hint">Manejamos rangos de horario; te confirmamos la hora exacta.</p>
-      <form id="booking-form">
-        <label class="field">Día
-          <input id="book-day" type="date" required />
-        </label>
-        <fieldset class="range-set">
-          <legend>Rango de horario</legend>
-          <label><input type="radio" name="range" value="9-13" required /> 9 am–1 pm</label>
-          <label><input type="radio" name="range" value="13-15" /> 1–3 pm</label>
-          <label><input type="radio" name="range" value="15-18" /> 3–6 pm</label>
-        </fieldset>
-        <label class="field">Nombre
-          <input id="book-name" type="text" maxlength="80" required autocomplete="name" />
-        </label>
-        <label class="field">WhatsApp
-          <input id="book-phone" type="tel" maxlength="24" required autocomplete="tel" />
-        </label>
-        <div class="location-box">
-          <button type="button" class="btn btn-neon" id="use-location">Usar mi ubicación</button>
-          <p class="hint" id="location-status">Toca el mapa para ajustar el pin.</p>
-          <div id="map" role="application" aria-label="Mapa para ajustar la ubicación"></div>
-          <a id="maps-link" class="text-link" href="#" target="_blank" rel="noopener" hidden>Abrir en Google Maps</a>
-        </div>
-        <label class="field">Dirección <span>opcional</span>
-          <input id="book-address" type="text" maxlength="160" placeholder="Calle, colonia o referencia" />
-        </label>
-        <p class="form-error" id="booking-error" hidden></p>
-        <button type="submit" class="btn btn-neon btn-block">Enviar cita</button>
-        <a class="btn btn-ghost btn-block" id="wa-backup" href="#" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>
-      </form>
-      <div class="confirm-card" id="booking-confirm" hidden>
-        <h3>Cita recibida</h3>
-        <p>Quedó como nueva cita por confirmar. Te contactamos para cerrar la hora exacta.</p>
-      </div>
-    </section>
-
-    <section class="panel" id="videos">
-      <p class="eyebrow">Testimonios</p>
-      <h2>Lo que dicen en Plaza del Parque</h2>
-      <div class="video-grid">
-        <article class="video-card">
-          <div class="placeholder">Video pendiente</div>
-          <p>Espacio para el video del policía de Plaza del Parque.</p>
-        </article>
-        <article class="video-card">
-          <div class="placeholder">Video pendiente</div>
-          <p>Espacio para el video de la señora de limpieza de Plaza del Parque.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="panel" id="resenas">
-      <p class="eyebrow">Reseñas</p>
-      <h2>Opiniones de clientes</h2>
-      <div id="review-list" class="review-list"><p class="hint">Todavía no hay reseñas publicadas.</p></div>
-      <form id="review-form" class="review-form">
-        <label class="field">Tu nombre
-          <input id="review-name" type="text" maxlength="60" placeholder="Opcional" />
-        </label>
-        <label class="field">Estrellas
-          <select id="review-stars" required>
-            <option value="5">5</option>
-            <option value="4">4</option>
-            <option value="3">3</option>
-            <option value="2">2</option>
-            <option value="1">1</option>
-          </select>
-        </label>
-        <label class="field">Comentario
-          <textarea id="review-comment" rows="3" maxlength="400" required></textarea>
-        </label>
-        <button type="submit" class="btn btn-neon">Enviar reseña</button>
-        <p class="hint">La reseña se publica cuando el taller la aprueba.</p>
-        <p class="form-ok" id="review-ok" hidden>Recibimos tu reseña. Queda en revisión.</p>
-      </form>
-    </section>
-
-    <section class="panel" id="partners">
-      <p class="eyebrow">Partners</p>
-      <h2>Espacios para logos y videos</h2>
-      <div class="partner-grid">
-        <div class="placeholder">Logo pendiente</div>
-        <div class="placeholder">Logo pendiente</div>
-        <div class="placeholder">Video pendiente</div>
-      </div>
-    </section>
-
-    <section class="faq">
-      <details>
-        <summary>Preguntas frecuentes</summary>
-        <p>Las reparaciones incluyen garantía de 60 días. Si algo no queda bien, lo revisamos.</p>
-      </details>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <p>TikTok <a href="https://www.tiktok.com/@reparaiphone" target="_blank" rel="noopener">@reparaiphone</a></p>
-    <p>Zona Querétaro · Citas de 9 am a 6 pm</p>
-  </footer>
-
-  <div class="dock">
-    <a class="btn btn-neon" id="dock-agendar" href="#agenda">Agendar</a>
+      <section class="screen" id="screen-flow" data-screen="flow" hidden>
+        <button type="button" class="back-btn" id="flow-back">Atrás</button>
+        <div id="flow-body"></div>
+      </section>
+    </div>
   </div>
 
   <script src="clientes.js"></script>
