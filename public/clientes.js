@@ -179,21 +179,30 @@
     const step = letters.length ? 1450 / letters.length : 40;
     let index = 0;
     function letterSpans(chunk) {
-      return Array.from(chunk).map(function (letter) {
-        const glyph = letter === " " ? "&nbsp;" : escapeHtml(letter);
-        const delay = Math.round(index * step);
-        index += 1;
-        return '<span style="--d:' + delay + 'ms">' + glyph + "</span>";
+      return String(chunk).split(/(\s+)/).map(function (part) {
+        if (!part) return "";
+        if (/^\s+$/.test(part)) {
+          index += Array.from(part).length;
+          return "";
+        }
+        const letters = Array.from(part).map(function (letter) {
+          const delay = Math.round(index * step);
+          index += 1;
+          return '<span class="drive-letter" style="--d:' + delay + 'ms">' + escapeHtml(letter) + "</span>";
+        }).join("");
+        return '<span class="drive-word">' + letters + "</span>";
       }).join("");
     }
+    const beforeHtml = letterSpans(before);
     const countDelay = Math.round(Array.from(before).length * step);
     const count = at >= 0
       ? '<b class="drive-count" style="--d:' + countDelay + 'ms">' + marker +
         '<i class="spark spark-a"></i><i class="spark spark-b"></i><i class="spark spark-c"></i><i class="spark spark-d"></i></b>'
       : "";
     if (at >= 0) index += marker.length;
+    const afterHtml = letterSpans(after);
     return '<div class="video-copy drive-copy" aria-label="' + escapeHtml(source) + '">' +
-      '<span class="drive-text">' + letterSpans(before) + count + letterSpans(after) + "</span>" +
+      '<span class="drive-text">' + beforeHtml + count + afterHtml + "</span>" +
       '<img class="drive-swift" src="assets/swift-right.png" alt="" />' +
       '<i class="drive-trail" aria-hidden="true"></i></div>';
   }

@@ -369,10 +369,19 @@ img, svg { max-width: 100%; display: block; }
   flex-wrap: wrap;
   justify-content: center;
   align-content: center;
+  column-gap: 0.35em;
+  row-gap: 0.12em;
 }
-.drive-text span, .drive-count {
+.drive-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.drive-letter, .drive-count {
   opacity: 0;
   color: var(--text);
+}
+.drive-letter {
+  display: inline-block;
 }
 .drive-count {
   position: relative;
@@ -380,7 +389,7 @@ img, svg { max-width: 100%; display: block; }
   margin: 0 0.2em;
   color: var(--neon);
 }
-.drive-copy.is-driving .drive-text span,
+.drive-copy.is-driving .drive-letter,
 .drive-copy.is-driving .drive-count {
   animation: letter-pass 0.28s ease forwards;
   animation-delay: var(--d);
@@ -515,7 +524,7 @@ img, svg { max-width: 100%; display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-frame::before, .video-pending, .video-track, .drive-text span, .drive-count, .drive-swift, .drive-trail, .spark, .mascot-stage, .swift, .phone-glow, .headlight { animation: none; transition: none; }
-  .drive-text span, .drive-count { opacity: 1; }
+  .video-frame::before, .video-pending, .video-track, .drive-letter, .drive-count, .drive-swift, .drive-trail, .spark, .mascot-stage, .swift, .phone-glow, .headlight { animation: none; transition: none; }
+  .drive-letter, .drive-count { opacity: 1; }
   .drive-swift, .drive-trail, .spark { opacity: 0; }
 }
