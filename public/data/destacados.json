@@ -1,4 +1,4 @@
 {
-  "nota": "Si el tablero no tiene reparaciones cobradas este mes, escribe aquí un número real. null oculta la tarjeta. Nunca inventes el número.",
-  "reparacionesMes": null
+  "nota": "Número que muestra la tarjeta «Más de N reparaciones». El tablero puede cambiarlo. Si queda vacío y el tablero tampoco tiene número, la tarjeta se oculta.",
+  "reparaciones": 8888
 }

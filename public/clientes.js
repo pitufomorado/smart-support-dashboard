@@ -85,7 +85,11 @@
       }
       if (item.tipo === "reparaciones-mes") {
         if (carousel.reparacionesMes) {
-          cards.push({ tipo: "texto", texto: "Más de " + carousel.reparacionesMes + " reparaciones este mes" });
+          cards.push({
+            tipo: "texto",
+            efecto: "escritura",
+            texto: "Más de " + Number(carousel.reparacionesMes).toLocaleString("es-MX") + " reparaciones",
+          });
         }
         return;
       }
@@ -109,6 +113,8 @@
         } else {
           slide.innerHTML = '<div class="video-pending"><strong>Video pendiente</strong><span>' + escapeHtml(item.titulo || "Testimonio") + "</span></div>";
         }
+      } else if (item.efecto === "escritura") {
+        slide.innerHTML = writeMarkup(item.texto);
       } else {
         slide.innerHTML = '<div class="video-copy">' + escapeHtml(item.texto) + "</div>";
       }
@@ -141,6 +147,7 @@
     });
     const card = carousel.cards[carousel.index];
     $("sound-btn").hidden = !(card && card.tipo === "video");
+    playWriteEffect();
     const video = currentVideo();
     if (video) {
       video.muted = !carousel.soundOn;
@@ -159,6 +166,25 @@
   function stopCarousel() {
     if (carousel.timer) window.clearInterval(carousel.timer);
     carousel.timer = null;
+  }
+
+  function writeMarkup(text) {
+    const letters = Array.from(String(text || "")).map(function (letter, index) {
+      const glyph = letter === " " ? "&nbsp;" : escapeHtml(letter);
+      return '<span style="--i:' + index + '">' + glyph + "</span>";
+    }).join("");
+    return '<div class="video-copy write-copy" aria-label="' + escapeHtml(text) + '">' + letters + '<i class="write-shine" aria-hidden="true"></i></div>';
+  }
+
+  function playWriteEffect() {
+    $("video-track").querySelectorAll(".write-copy").forEach(function (node) {
+      node.classList.remove("is-writing");
+    });
+    const slides = $("video-track").querySelectorAll(".video-slide");
+    const copy = slides[carousel.index] && slides[carousel.index].querySelector(".write-copy");
+    if (!copy) return;
+    void copy.offsetWidth;
+    copy.classList.add("is-writing");
   }
 
   async function loadCarousel() {
@@ -186,7 +212,7 @@
     try {
       const highlights = await fetch("/api/public/destacados");
       const data = await highlights.json();
-      const number = Number(data && data.reparacionesMes);
+      const number = Number(data && (data.reparaciones != null ? data.reparaciones : data.reparacionesMes));
       carousel.reparacionesMes = Number.isInteger(number) && number > 0 ? number : null;
     } catch (err) {
       carousel.reparacionesMes = null;
