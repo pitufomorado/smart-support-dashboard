@@ -391,7 +391,8 @@ img, svg { max-width: 100%; display: block; }
   overflow: hidden;
   min-height: 0;
 }
-.video-slide.has-video video {
+.video-slide.has-video video,
+.video-slide.has-video .video-poster {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -399,8 +400,12 @@ img, svg { max-width: 100%; display: block; }
   object-fit: cover;
   border-radius: 16px;
 }
+.video-slide.has-video .video-poster { z-index: 0; }
+.video-slide.has-video video { z-index: 1; background: transparent; }
+.video-slide.has-video.is-video-error video { opacity: 0; }
 .video-caption {
   position: absolute;
+  z-index: 3;
   left: 12px;
   right: 12px;
   bottom: 10px;

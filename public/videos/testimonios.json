@@ -3,6 +3,7 @@
   "intervaloMs": 4500,
   "tarjetas": [
     { "tipo": "reparaciones-mes" },
+    { "tipo": "video", "id": "taller-cajuela" },
     { "tipo": "video", "id": "policia-plaza" },
     { "tipo": "video", "id": "limpieza-plaza" },
     { "tipo": "video", "id": "trabajo-iphones" },
@@ -23,10 +24,21 @@
       "src": ""
     },
     {
+      "id": "taller-cajuela",
+      "titulo": "Taller móvil: reparamos donde estés",
+      "archivo": "taller_cajuela.mp4",
+      "src": "videos/taller_cajuela.mp4",
+      "poster": "videos/taller_cajuela.jpg",
+      "pie": "Taller móvil: reparamos donde estés",
+      "duracionMs": 9700,
+      "silencio": true
+    },
+    {
       "id": "trabajo-iphones",
       "titulo": "Trabajo real en Querétaro",
       "archivo": "trabajo_iphones.mp4",
       "src": "videos/trabajo_iphones.mp4",
+      "poster": "videos/trabajo_iphones.jpg",
       "pie": "Trabajo real en Querétaro",
       "duracionMs": 10000,
       "silencio": true
