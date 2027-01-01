@@ -59,6 +59,7 @@
     mxn: 0,
     startMxn: 0,
     repairsDone: 0,
+    reparacionesMesManual: null,
     monitorTick: 0,
     flights: [],
     mesaDirty: true,
@@ -202,6 +203,7 @@
     reviews: (state.reviews || []).slice(),
     streak: state.streak,
     repairsDone: state.repairsDone,
+    reparacionesMesManual: state.reparacionesMesManual,
   };
 }
 
@@ -343,6 +345,9 @@
     if (Array.isArray(store.reviews)) state.reviews = store.reviews;
     if (typeof store.streak === "number") state.streak = store.streak;
     if (typeof store.repairsDone === "number") state.repairsDone = store.repairsDone;
+    state.reparacionesMesManual = Number.isInteger(store.reparacionesMesManual) && store.reparacionesMesManual > 0
+      ? store.reparacionesMesManual
+      : null;
     return true;
   }
 
@@ -1400,6 +1405,10 @@
     const paidCount = state.appointments.filter(function (item) { return item.paid; }).length;
     $("caja-meta").textContent = paidCount + " cobradas · 9:00–18:00";
     $("streak-count").textContent = String(state.streak);
+    const monthInput = $("reparaciones-mes");
+    if (monthInput && document.activeElement !== monthInput) {
+      monthInput.value = state.reparacionesMesManual ? String(state.reparacionesMesManual) : "";
+    }
   }
 
 
@@ -1608,6 +1617,7 @@
     const item = state.appointments.find(function (c) { return c.id === id; });
     if (!item || item.paid) return;
     item.paid = true;
+    item.paidAt = new Date().toISOString();
     state.repairsDone += 1;
     state.streak += 1;
     pushLog("Cobrado " + item.device + " · " + item.service + " · " + priceLabel(item.price));
@@ -2049,6 +2059,13 @@
     });
     $("future-pop-close").addEventListener("click", function () {
       closeFuturePopover();
+    });
+    $("guardar-reparaciones-mes").addEventListener("click", function () {
+      const raw = $("reparaciones-mes").value.trim();
+      const number = Number(raw);
+      state.reparacionesMesManual = raw && Number.isInteger(number) && number > 0 ? number : null;
+      persistManuals();
+      renderCaja();
     });
     $("future-pop-today").addEventListener("click", function () {
       if (state.selectedFutureId) promoteHaloToToday(state.selectedFutureId);

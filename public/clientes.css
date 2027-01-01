@@ -70,8 +70,8 @@ img, svg { max-width: 100%; display: block; }
 
 .screen-home {
   display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 10px;
+  grid-template-rows: auto minmax(0, 1.15fr) minmax(168px, 0.95fr);
+  gap: 8px;
 }
 
 .home-brand {
@@ -81,8 +81,8 @@ img, svg { max-width: 100%; display: block; }
   padding-top: 4px;
 }
 .home-brand img {
-  width: 92px;
-  height: 92px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
   filter: drop-shadow(0 0 16px rgba(92, 255, 214, 0.28));
 }
@@ -131,7 +131,120 @@ img, svg { max-width: 100%; display: block; }
   width: min(118px, 82%);
   height: 22px;
 }
-.brand-btn.span-2 { grid-column: 1 / -1; }
+.brand-btn svg.logo-oppo {
+  width: min(92px, 72%);
+  height: 22px;
+}
+
+.video-carousel {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+}
+.video-frame {
+  position: relative;
+  min-height: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(4, 12, 16, 0.88);
+  isolation: isolate;
+}
+.video-frame::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, #5cffd6, #4de1ff, transparent 28%, #5cffd6 62%, #4de1ff);
+  animation: neon-spin 3.2s linear infinite;
+  z-index: 0;
+}
+.video-frame::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 16px;
+  background: #071014;
+  z-index: 1;
+}
+.video-track, .sound-btn { position: relative; z-index: 2; }
+.video-track {
+  height: 100%;
+  display: flex;
+  transition: transform 0.45s ease;
+}
+.video-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px 12px 42px;
+}
+.video-slide video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+.video-pending {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  border: 1px dashed rgba(92, 255, 214, 0.45);
+  border-radius: 14px;
+  color: var(--neon);
+  text-align: center;
+  animation: pending-pulse 1.8s ease-in-out infinite;
+}
+.video-pending strong {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+}
+.video-pending span { color: var(--muted); font-size: 0.82rem; }
+.video-copy {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.video-frame.is-turning { box-shadow: 0 0 18px rgba(92, 255, 214, 0.35); }
+.sound-btn[hidden] { display: none; }
+.sound-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(7, 16, 20, 0.88);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+}
+.video-dots { display: flex; justify-content: center; gap: 6px; }
+.video-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.22);
+}
+.video-dots i.is-on { background: var(--neon); box-shadow: 0 0 8px rgba(92, 255, 214, 0.6); }
+
+@keyframes neon-spin { to { transform: rotate(360deg); } }
+@keyframes pending-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(92, 255, 214, 0.05); opacity: 0.82; }
+  50% { box-shadow: 0 0 18px rgba(92, 255, 214, 0.28); opacity: 1; }
+}
 
 .back-btn {
   min-height: 44px;
@@ -157,9 +270,15 @@ img, svg { max-width: 100%; display: block; }
 }
 
 @media (max-height: 700px) {
-  .home-brand img { width: 76px; height: 76px; }
+  .home-brand img { width: 60px; height: 60px; }
   .home-brand h1 { font-size: 1.08rem; }
+  .screen-home { grid-template-rows: auto minmax(0, 1.2fr) minmax(140px, 0.9fr); }
   .brand-btn svg { width: 24px; height: 24px; }
   .brand-btn svg.logo-samsung { width: min(104px, 82%); height: 18px; }
+  .brand-btn svg.logo-oppo { width: min(80px, 72%); height: 18px; }
   .brand-btn { font-size: 0.86rem; border-radius: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-frame::before, .video-pending, .video-track { animation: none; transition: none; }
 }

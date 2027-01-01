@@ -1,0 +1,4 @@
+{
+  "nota": "Si el tablero no tiene reparaciones cobradas este mes, escribe aquí un número real. null oculta la tarjeta. Nunca inventes el número.",
+  "reparacionesMes": null
+}

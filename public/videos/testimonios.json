@@ -1,0 +1,25 @@
+{
+  "nota": "Pon cada archivo en public/videos/ y escribe su ruta en src. Ejemplo: videos/policia-plaza.mp4. Deja src vacío mientras el video no esté listo: la página muestra Video pendiente.",
+  "intervaloMs": 4500,
+  "tarjetas": [
+    { "tipo": "video", "id": "policia-plaza" },
+    { "tipo": "video", "id": "limpieza-plaza" },
+    { "tipo": "reparaciones-mes" },
+    { "tipo": "texto", "texto": "Más de 15 años en Plaza del Parque" },
+    { "tipo": "texto", "texto": "Servicio a domicilio sin costo extra en zonas céntricas" }
+  ],
+  "videos": [
+    {
+      "id": "policia-plaza",
+      "titulo": "Policía de Plaza del Parque",
+      "archivo": "policia-plaza.mp4",
+      "src": ""
+    },
+    {
+      "id": "limpieza-plaza",
+      "titulo": "Señora de limpieza de Plaza del Parque",
+      "archivo": "limpieza-plaza.mp4",
+      "src": ""
+    }
+  ]
+}

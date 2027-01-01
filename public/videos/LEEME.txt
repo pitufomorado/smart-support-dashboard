@@ -1,0 +1,14 @@
+Videos de testimonios
+=====================
+
+1. Copia el archivo a esta carpeta, por ejemplo:
+   public/videos/policia-plaza.mp4
+   public/videos/limpieza-plaza.mp4
+
+2. Abre public/videos/testimonios.json y pon la ruta en src:
+   "src": "videos/policia-plaza.mp4"
+
+3. Si src queda vacío, la página muestra el aviso animado "Video pendiente".
+
+El primer video es el del policía de Plaza del Parque.
+El segundo es el de la señora de limpieza de Plaza del Parque.

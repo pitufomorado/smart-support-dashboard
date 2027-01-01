@@ -15,6 +15,10 @@ const STATIC_TYPES = {
   ".ico": "image/x-icon",
   ".svg": "image/svg+xml",
   ".json": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mov": "video/quicktime",
 };
 
 const PUBLIC_FILES = new Set([
@@ -27,18 +31,25 @@ const PUBLIC_FILES = new Set([
   "clientes.js",
   "clientes.css",
   "data/precios.json",
+  "data/destacados.json",
   "manifest.webmanifest",
   "sw.js",
   "assets/icon-192.png",
   "assets/icon-512.png",
+  "videos/testimonios.json",
+  "videos/LEEME.txt",
 ]);
+
+function isPublicVideo(clean) {
+  return /^videos\/[A-Za-z0-9._-]+\.(mp4|webm|mov)$/.test(clean);
+}
 
 function serveStatic(req, res, url) {
   let relative = decodeURIComponent(url.pathname);
   if (relative === "/") relative = "/index.html";
   if (relative === "/clientes" || relative === "/clientes/" || relative === "/c" || relative === "/c/") relative = "/clientes.html";
   const clean = normalize(relative).replace(/^[/\\]+/, "");
-  if (!PUBLIC_FILES.has(clean)) {
+  if (!PUBLIC_FILES.has(clean) && !isPublicVideo(clean)) {
     res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
     res.end("No encontrado");
     return;
